@@ -1,0 +1,38 @@
+<p-toast></p-toast>
+
+<div class="hr-page">
+  <div class="hr-page-header">
+    <div>
+      <h1 class="hr-page-title">{{ 'hr.settings.title' | translate }}</h1>
+      <p class="hr-page-subtitle">{{ 'hr.settings.hint' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="settings-layout">
+    <!-- Work calendar -->
+    <div class="hr-card">
+      <div class="hr-card-header">
+        <h3>{{ 'hr.settings.workCalendar' | translate }}</h3>
+      </div>
+      <p class="text-sm text-surface-400 mb-4">{{ 'hr.settings.workCalendarHint' | translate }}</p>
+
+      <div class="day-grid">
+        @for (day of days; track day.value) {
+          <button class="day-btn" [class.day-active]="isChecked(day.value)" (click)="toggleDay(day.value)">
+            {{ day.labelKey | translate }}
+          </button>
+        }
+      </div>
+
+      <div class="mt-4 text-xs text-surface-400">
+        {{ 'hr.settings.selectedDays' | translate }}: {{ workDays().length }}
+      </div>
+    </div>
+
+    <!-- Save -->
+    <div class="flex justify-end mt-4">
+      <button pButton [label]="'common.save' | translate" icon="pi pi-check"
+        (click)="save()" [loading]="saving()"></button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,33 @@
+@use '../hr-shared';
+
+.settings-layout {
+  max-width: 600px;
+}
+
+.day-grid {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.day-btn {
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1.5px solid var(--surface-border, #e5e7eb);
+  background: transparent;
+  color: var(--text-color-secondary, #6b7280);
+  transition: all 0.15s;
+  min-width: 60px;
+  text-align: center;
+
+  &:hover { background: var(--surface-hover); }
+}
+
+.day-active {
+  background: #1a1d26 !important;
+  color: #fff !important;
+  border-color: #1a1d26 !important;
+}

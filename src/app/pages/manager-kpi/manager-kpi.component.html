@@ -133,7 +133,7 @@
           <div class="kpi-stat">
             <div class="ks-header">
               <span class="ks-label"><i class="pi pi-wallet"></i> Revenue</span>
-              <span class="ks-values">{{ formatCurrency(kpi.revenue) }} / {{ kpi.goal?.targetRevenue ? formatCurrency(kpi.goal!.targetRevenue) : '—' }}</span>
+              <span class="ks-values">{{ kpi.revenue | amd }} / {{ kpi.goal?.targetRevenue ? (kpi.goal!.targetRevenue | amd) : '—' }}</span>
             </div>
             <div class="ks-bar-wrap">
               <div class="ks-bar-fill revenue"
@@ -143,23 +143,40 @@
             <span class="ks-pct">{{ pct(kpi.revenue, kpi.goal?.targetRevenue ?? 0) }}%</span>
           </div>
 
+          <!-- Deal stats row -->
+          <div class="deal-stats-row">
+            <div class="ds-item">
+              <span class="ds-label"><i class="pi pi-trophy"></i> Won this month</span>
+              <span class="ds-value">{{ kpi.wonThisMonth.value | amd }}</span>
+              <span class="ds-sub">{{ kpi.wonThisMonth.count }} deals</span>
+            </div>
+            <div class="ds-item">
+              <span class="ds-label"><i class="pi pi-chart-line"></i> Open deals</span>
+              <span class="ds-value">{{ kpi.openDeals }}</span>
+            </div>
+            <div class="ds-item" [class.ds-alert]="kpi.overdueNextSteps > 0">
+              <span class="ds-label"><i class="pi pi-clock"></i> Overdue next steps</span>
+              <span class="ds-value">{{ kpi.overdueNextSteps }}</span>
+            </div>
+          </div>
+
           <!-- Commission (flat-rate on entire revenue) -->
           <div class="commission-box" [style.border-color]="kpi.tier.color" [style.background]="kpiTierBg(kpi.tier.color)">
             <div class="cb-top">
               <div class="cb-left">
                 <span class="cb-label">Commission · <strong>{{ kpi.tier.name }}</strong></span>
-                <span class="cb-amount" [style.color]="kpi.tier.color">{{ formatCurrency(kpi.commission) }}</span>
+                <span class="cb-amount" [style.color]="kpi.tier.color">{{ kpi.commission | amd }}</span>
               </div>
               <i class="pi pi-trophy cb-icon" [style.color]="kpi.tier.color"></i>
             </div>
             <!-- Flat-rate formula -->
             <div class="cb-formula">
               <span class="cb-formula-text">
-                {{ formatCurrency(kpi.revenue) }}
+                {{ kpi.revenue | amd }}
                 <span class="cb-op">×</span>
                 <strong [style.color]="kpi.tier.color">{{ (kpi.tier.rate * 100).toFixed(0) }}%</strong>
                 <span class="cb-op">=</span>
-                <strong [style.color]="kpi.tier.color">{{ formatCurrency(kpi.commission) }}</strong>
+                <strong [style.color]="kpi.tier.color">{{ kpi.commission | amd }}</strong>
               </span>
             </div>
           </div>
@@ -197,7 +214,7 @@
               <div class="tt-next-labels">
                 <span class="tt-next-current" [style.color]="kpi.tier.color">{{ kpi.tier.name }}</span>
                 <span class="tt-next-remain" [style.color]="next.color">
-                  {{ formatCurrency(amountToNextTier(manager._id)) }} to <strong>{{ next.name }}</strong>
+                  {{ amountToNextTier(manager._id) | amd }} to <strong>{{ next.name }}</strong>
                 </span>
               </div>
               <div class="tt-next-bar-wrap">
@@ -363,9 +380,9 @@
             <td><strong>{{ order.orderNumber }}</strong></td>
             <td>{{ order.companyName || '—' }}</td>
             <td>{{ order.clientName }}</td>
-            <td>{{ formatDate(order.createdAt) }}</td>
+            <td>{{ order.createdAt | appDate }}</td>
             <td style="text-align:right">
-              <span class="sh-amount">{{ formatCurrency(order.expectedRevenue || 0) }}</span>
+              <span class="sh-amount">{{ (order.expectedRevenue || 0) | amd }}</span>
             </td>
           </tr>
         </ng-template>
@@ -385,7 +402,7 @@
           <tr>
             <td colspan="4" style="text-align:right; font-weight:700">Total</td>
             <td style="text-align:right">
-              <span class="sh-total">{{ formatCurrency(salesHistoryTotal) }}</span>
+              <span class="sh-total">{{ salesHistoryTotal | amd }}</span>
             </td>
           </tr>
         </ng-template>

@@ -233,7 +233,7 @@
 								[(ngModel)]="dateFrom"
 								(ngModelChange)="onDateFilterChange()"
 								placeholder="From date"
-								dateFormat="yy-mm-dd"
+								dateFormat="dd.mm.yy"
 								[showClear]="true"
 								appendTo="body"
 								styleClass="date-filter-input">
@@ -242,7 +242,7 @@
 								[(ngModel)]="dateTo"
 								(ngModelChange)="onDateFilterChange()"
 								placeholder="To date"
-								dateFormat="yy-mm-dd"
+								dateFormat="dd.mm.yy"
 								[showClear]="true"
 								appendTo="body"
 								styleClass="date-filter-input">
@@ -282,9 +282,9 @@
 						Last Contacted
 						<p-sortIcon field="lastContactedAt"></p-sortIcon>
 					</th>
-					<th pSortableColumn="nextFollowUpAt">
+					<th pSortableColumn="earliestNextStepDate">
 						Follow-up
-						<p-sortIcon field="nextFollowUpAt"></p-sortIcon>
+						<p-sortIcon field="earliestNextStepDate"></p-sortIcon>
 					</th>
 					<th *ngIf="aiEnabled$ | async">{{ 'AI.STATUS_LABEL' | translate }}</th>
 					<th>Actions</th>
@@ -293,8 +293,8 @@
 
 			<ng-template pTemplate="body" let-customer>
 				<tr
-						[class.follow-up-today]="isFollowUpToday(customer.nextFollowUpAt)"
-						[class.follow-up-overdue]="isFollowUpOverdue(customer.nextFollowUpAt)"
+						[class.follow-up-today]="isFollowUpToday(customer.earliestNextStepDate)"
+						[class.follow-up-overdue]="isFollowUpOverdue(customer.earliestNextStepDate)"
 						class="clickable-row"
 						(click)="viewCustomerProfile(customer)"
 						style="cursor:pointer">
@@ -302,7 +302,7 @@
 						<div class="flex items-center gap-2" style="min-width: 0;">
 							<i
 									class="pi pi-bell-slash text-orange-500 text-lg animate-pulse"
-									*ngIf="isFollowUpToday(customer.nextFollowUpAt)"
+									*ngIf="isFollowUpToday(customer.earliestNextStepDate)"
 									pTooltip="Follow-up due TODAY!"
 									tooltipPosition="top"
 									style="flex-shrink: 0;"></i>
@@ -354,26 +354,26 @@
 								[severity]="getStatusSeverity(customer.status)">
 						</p-tag>
 					</td>
-					<td>{{ formatDate(customer.lastContactedAt) }}</td>
+					<td>{{ customer.lastContactedAt | appDate }}</td>
 					<td
-						(click)="(isFollowUpOverdue(customer.nextFollowUpAt) || isFollowUpToday(customer.nextFollowUpAt)) ? openFollowUpDialog(customer) : viewCustomerProfile(customer); $event.stopPropagation()"
-						[pTooltip]="(isFollowUpOverdue(customer.nextFollowUpAt) || isFollowUpToday(customer.nextFollowUpAt)) ? 'Click to complete follow-up' : ''"
+						(click)="(isFollowUpOverdue(customer.earliestNextStepDate) || isFollowUpToday(customer.earliestNextStepDate)) ? openFollowUpDialog(customer) : viewCustomerProfile(customer); $event.stopPropagation()"
+						[pTooltip]="(isFollowUpOverdue(customer.earliestNextStepDate) || isFollowUpToday(customer.earliestNextStepDate)) ? 'Click to complete follow-up' : ''"
 						tooltipPosition="top"
-						[style.cursor]="(isFollowUpOverdue(customer.nextFollowUpAt) || isFollowUpToday(customer.nextFollowUpAt)) ? 'pointer' : 'default'">
+						[style.cursor]="(isFollowUpOverdue(customer.earliestNextStepDate) || isFollowUpToday(customer.earliestNextStepDate)) ? 'pointer' : 'default'">
 						<div class="follow-up-cell">
 							<p-tag
-									*ngIf="customer.nextFollowUpAt"
-									[value]="formatDate(customer.nextFollowUpAt)"
-									[severity]="getFollowUpSeverity(customer.nextFollowUpAt)"
-									[icon]="isFollowUpToday(customer.nextFollowUpAt) ? 'pi pi-calendar-times' : isFollowUpOverdue(customer.nextFollowUpAt) ? 'pi pi-exclamation-circle' : 'pi pi-calendar'"
+									*ngIf="customer.earliestNextStepDate"
+									[value]="customer.earliestNextStepDate | appDate"
+									[severity]="getFollowUpSeverity(customer.earliestNextStepDate)"
+									[icon]="isFollowUpToday(customer.earliestNextStepDate) ? 'pi pi-calendar-times' : isFollowUpOverdue(customer.earliestNextStepDate) ? 'pi pi-exclamation-circle' : 'pi pi-calendar'"
 									styleClass="follow-up-tag">
 							</p-tag>
-							<span *ngIf="!customer.nextFollowUpAt" class="text-gray-400">No follow-up</span>
-							<div *ngIf="isFollowUpToday(customer.nextFollowUpAt)" class="text-xs font-bold text-orange-600 mt-1">
+							<span *ngIf="!customer.earliestNextStepDate" class="text-gray-400">No follow-up</span>
+							<div *ngIf="isFollowUpToday(customer.earliestNextStepDate)" class="text-xs font-bold text-orange-600 mt-1">
 								DUE TODAY
 							</div>
 							<div
-									*ngIf="isFollowUpOverdue(customer.nextFollowUpAt) && !isFollowUpToday(customer.nextFollowUpAt)"
+									*ngIf="isFollowUpOverdue(customer.earliestNextStepDate) && !isFollowUpToday(customer.earliestNextStepDate)"
 									class="text-xs font-bold text-red-600 mt-1">
 								OVERDUE
 							</div>
@@ -572,21 +572,6 @@
 					</p-button>
 				</div>
 
-				<!-- Status -->
-				<div class="form-field">
-					<label for="status" class="required">Status</label>
-					<p-select
-							id="status"
-							formControlName="status"
-							[options]="statusOptions"
-							placeholder="Select status"
-							optionLabel="label"
-							optionValue="value"
-							appendTo="body"
-							class="w-full">
-					</p-select>
-				</div>
-
 				<!-- Address -->
 				<div class="form-field">
 					<label for="address">Address</label>
@@ -609,21 +594,6 @@
 							formControlName="website"
 							placeholder="https://example.com"
 							class="w-full"/>
-				</div>
-
-				<!-- Next Follow-up Date -->
-				<div class="form-field">
-					<label for="nextFollowUpAt">Next Follow-up Date</label>
-					<p-datepicker
-							id="nextFollowUpAt"
-							formControlName="nextFollowUpAt"
-							[showIcon]="true"
-							dateFormat="yy-mm-dd"
-							placeholder="Select date"
-							appendTo="body"
-							[showClear]="true"
-							class="w-full">
-					</p-datepicker>
 				</div>
 
 				<!-- Notes -->
@@ -835,7 +805,7 @@
 						<div class="history-item-body">
 							<div class="history-item-meta">
 								<span class="history-type">{{ item.type }}</span>
-								<span class="history-date">{{ formatDate(item.interactionDate) }}</span>
+								<span class="history-date">{{ item.interactionDate | appDate }}</span>
 							</div>
 							<div *ngIf="item.subject" class="history-subject">{{ item.subject }}</div>
 							<div class="history-summary">{{ item.summary }}</div>
@@ -860,7 +830,7 @@
 				<div class="form-grid">
 					<!-- Follow-up Message -->
 					<div class="form-field full-width">
-						<label for="message" class="required">Follow-up Message</label>
+						<label for="message" class="required">What happened on this follow-up?</label>
 						<textarea
 								pTextarea
 								id="message"
@@ -874,35 +844,6 @@
 								*ngIf="followUpForm.get('message')?.invalid && followUpForm.get('message')?.touched">
 							Message is required (min 5 characters)
 						</small>
-					</div>
-
-					<!-- Update Status -->
-					<div class="form-field">
-						<label for="followUpStatus">Update Status</label>
-						<p-select
-								id="followUpStatus"
-								formControlName="status"
-								[options]="statusOptions"
-								placeholder="Select status"
-								optionLabel="label"
-								optionValue="value"
-								appendTo="body"
-								class="w-full">
-						</p-select>
-					</div>
-
-					<!-- Next Follow-up Date -->
-					<div class="form-field">
-						<label for="nextFollowUpDateDialog">Next Follow-up Date</label>
-						<p-datepicker
-								id="nextFollowUpDateDialog"
-								formControlName="nextFollowUpDate"
-								[showIcon]="true"
-								dateFormat="yy-mm-dd"
-								placeholder="Select date"
-								appendTo="body"
-								class="w-full">
-						</p-datepicker>
 					</div>
 				</div>
 
@@ -924,6 +865,106 @@
 				</div>
 			</form>
 		</div>
+	</p-dialog>
+
+	<!-- Next Step Dialog (shown after logging interaction) -->
+	<p-dialog
+			[(visible)]="showNextStepDialog"
+			header="Set Next Step"
+			[modal]="true"
+			[style]="{width: '480px', maxWidth: '96vw'}"
+			[draggable]="false"
+			[resizable]="false"
+			[closable]="false">
+
+		<form [formGroup]="nextStepForm" (ngSubmit)="saveNextStep()">
+			<div class="form-grid">
+
+				<!-- Deal picker — only shown when customer has multiple open deals -->
+				<div class="form-field full-width" *ngIf="customerOpenDeals.length > 1">
+					<label class="required">Which deal?</label>
+					<p-select
+							formControlName="dealId"
+							[options]="customerOpenDeals"
+							optionLabel="title"
+							optionValue="_id"
+							placeholder="Select deal"
+							appendTo="body"
+							class="w-full">
+					</p-select>
+					<small class="p-error" *ngIf="nextStepForm.get('dealId')?.invalid && nextStepForm.get('dealId')?.touched">
+						Please select a deal
+					</small>
+				</div>
+
+				<!-- No open deals warning -->
+				<div class="form-field full-width" *ngIf="customerOpenDeals.length === 0">
+					<p class="text-orange-600 text-sm">
+						<i class="pi pi-exclamation-triangle mr-1"></i>
+						No open deals found for this customer. The interaction was logged but no next step can be set here.
+					</p>
+				</div>
+
+				<ng-container *ngIf="customerOpenDeals.length > 0">
+					<!-- Type -->
+					<div class="form-field">
+						<label class="required">Type</label>
+						<p-select
+								formControlName="type"
+								[options]="nextStepOptions"
+								optionLabel="label"
+								optionValue="value"
+								appendTo="body"
+								class="w-full">
+						</p-select>
+					</div>
+
+					<!-- Date -->
+					<div class="form-field">
+						<label class="required">Date</label>
+						<p-datepicker
+								formControlName="date"
+								[showIcon]="true"
+								dateFormat="dd.mm.yy"
+								placeholder="Select date"
+								appendTo="body"
+								class="w-full">
+						</p-datepicker>
+						<small class="p-error" *ngIf="nextStepForm.get('date')?.invalid && nextStepForm.get('date')?.touched">
+							Date is required
+						</small>
+					</div>
+
+					<!-- Note -->
+					<div class="form-field full-width">
+						<label>Note (optional)</label>
+						<textarea
+								pTextarea
+								formControlName="note"
+								placeholder="e.g. Send revised quote first"
+								rows="2"
+								class="w-full">
+						</textarea>
+					</div>
+				</ng-container>
+			</div>
+
+			<div class="dialog-footer">
+				<p-button
+						label="Skip"
+						icon="pi pi-forward"
+						(onClick)="skipNextStep()"
+						styleClass="p-button-text">
+				</p-button>
+				<p-button
+						*ngIf="customerOpenDeals.length > 0"
+						label="Save Next Step"
+						icon="pi pi-check"
+						type="submit"
+						[disabled]="nextStepForm.invalid">
+				</p-button>
+			</div>
+		</form>
 	</p-dialog>
 
 	<!-- Delete Reason Dialog -->
@@ -999,7 +1040,7 @@
 			<ng-template pTemplate="body" let-customer>
 				<tr>
 					<td><strong>{{ customer.companyName }}</strong></td>
-					<td>{{ formatDate(customer.updatedAt) }}</td>
+					<td>{{ customer.updatedAt | appDate }}</td>
 					<td>
 						<span *ngIf="customer.deletedBy?.firstName">
 							{{ customer.deletedBy.firstName }} {{ customer.deletedBy.lastName }}
@@ -1076,10 +1117,10 @@
 					<i class="pi pi-globe"></i>
 					<a [href]="quickViewCustomer!.website" target="_blank">{{ quickViewCustomer!.website }}</a>
 				</div>
-				<div class="qv-info-item" *ngIf="quickViewCustomer!.nextFollowUpAt">
-					<i class="pi pi-calendar" [class.overdue-icon]="isFollowUpOverdue(quickViewCustomer!.nextFollowUpAt)"></i>
-					<span [class.overdue-text]="isFollowUpOverdue(quickViewCustomer!.nextFollowUpAt)">
-						Next follow-up: {{ formatDate(quickViewCustomer!.nextFollowUpAt) }}
+				<div class="qv-info-item" *ngIf="quickViewCustomer!.earliestNextStepDate">
+					<i class="pi pi-calendar" [class.overdue-icon]="isFollowUpOverdue(quickViewCustomer!.earliestNextStepDate)"></i>
+					<span [class.overdue-text]="isFollowUpOverdue(quickViewCustomer!.earliestNextStepDate)">
+						Next step: {{ quickViewCustomer!.earliestNextStepDate | appDate }}
 					</span>
 				</div>
 				<div class="qv-info-item" *ngIf="getOwnerName(quickViewCustomer!)">
@@ -1146,7 +1187,7 @@
 						<div class="qv-interaction-content">
 							<div class="qv-interaction-header">
 								<span class="qv-interaction-type">{{ interaction.type }}</span>
-								<span class="qv-interaction-date">{{ formatDate(interaction.interactionDate) }}</span>
+								<span class="qv-interaction-date">{{ interaction.interactionDate | appDate }}</span>
 							</div>
 							<div class="qv-interaction-summary">{{ interaction.summary }}</div>
 							<div class="qv-interaction-by" *ngIf="interaction.createdByName || interaction.createdBy?.firstName">
@@ -1187,7 +1228,7 @@
 				<strong>{{ crmPendingMeeting!.customerName }}</strong> already has a scheduled meeting that hasn't been completed yet.
 			</p>
 			<div class="pmw-details">
-				<div class="pmw-row"><i class="pi pi-calendar"></i><span>{{ formatMeetingDate(crmPendingMeeting!.meetingDate) }}</span></div>
+				<div class="pmw-row"><i class="pi pi-calendar"></i><span>{{ crmPendingMeeting!.meetingDate | appDate:"time" }}</span></div>
 				<div class="pmw-row"><i class="pi pi-tag"></i><span>{{ crmPendingMeeting!.title }}</span></div>
 				<div class="pmw-row" *ngIf="crmPendingMeeting!.contactPerson"><i class="pi pi-user"></i><span>{{ crmPendingMeeting!.contactPerson }}</span></div>
 			</div>
@@ -1219,7 +1260,21 @@
 
 				<div class="form-field">
 					<label class="required">Customer / Company</label>
-					<input pInputText formControlName="customerName" placeholder="Company name" class="w-full" />
+					<input pInputText formControlName="customerName" placeholder="Company name" class="w-full" [readonly]="!!selectedMeetingCustomer" />
+				</div>
+
+				<div class="form-field">
+					<label>Deal (optional)</label>
+					<p-select formControlName="dealId"
+						[options]="crmMeetingDealOptions"
+						optionLabel="label" optionValue="value"
+						[filter]="true" filterBy="label"
+						[showClear]="true"
+						placeholder="Select deal…"
+						[disabled]="isLoadingCrmMeetingDeals"
+						appendTo="body"
+						class="w-full" styleClass="w-full">
+					</p-select>
 				</div>
 
 				<div class="form-field">
@@ -1239,7 +1294,7 @@
 							[showIcon]="true"
 							[showTime]="true"
 							[hourFormat]="'24'"
-							dateFormat="yy-mm-dd"
+							dateFormat="dd.mm.yy"
 							placeholder="Select date &amp; time"
 							appendTo="body"
 							class="w-full">

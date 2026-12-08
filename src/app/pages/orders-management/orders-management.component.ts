@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { environment } from '../../../environments/environment';
+import { AppDatePipe } from '../../shared/pipes/app-date.pipe';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, AbstractControl } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
@@ -10,6 +11,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { TagModule } from 'primeng/tag';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -30,6 +32,11 @@ import { OrderStatus, UserRole, ProductDetails } from '../../models/dashboard.mo
 import { PriorityBadgeComponent } from '../../shared/components/priority-badge/priority-badge.component';
 import { OrderPrintTemplateComponent } from '../../shared/components/order-print-template/order-print-template.component';
 import { NotificationService } from '../../services/notification.service';
+import { ClothTypesService, ClothType } from '../../services/cloth-types.service';
+import { FabricTypesService, FabricType } from '../../services/fabric-types.service';
+import { FabricColorsService, FabricColor } from '../../services/fabric-colors.service';
+import { ConsumptionTemplatesService, ConsumptionTemplate } from '../../services/consumption-templates.service';
+import { TranslateModule } from '@ngx-translate/core';
 
 // ─── Interfaces ────────────────────────────────────────────────────────────────
 
@@ -51,15 +58,6 @@ export interface ActivityItem {
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 
-const DEFAULT_CLOTH_TYPES = [
-  'T-Shirt', 'Polo', 'Hoodie', 'Sweatshirt', 'Cap', 'Jacket',
-  'Tote Bag', 'Apron', 'Long Sleeve', 'Tank Top', 'Vest', 'Other'
-];
-
-const DEFAULT_TEXTILE_TYPES = [
-  'Cotton', 'Polyester', 'Cotton/Polyester Blend', 'Fleece',
-  'Jersey', 'Pique', 'French Terry', 'Canvas', 'Nylon', 'Other'
-];
 
 const DESIGN_METHODS = [
   'Ասեղնագործություն',
@@ -83,6 +81,7 @@ const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
     InputTextModule,
     InputNumberModule,
     SelectModule,
+    MultiSelectModule,
     TagModule,
     DialogModule,
     ConfirmDialogModule,
@@ -95,6 +94,8 @@ const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
     OrderPrintTemplateComponent,
     AutoCompleteModule,
     Tooltip,
+    TranslateModule,
+    AppDatePipe,
   ],
   providers: [ConfirmationService, MessageService],
   templateUrl: './orders-management.component.html',
@@ -247,27 +248,6 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     this.newCustomSizeLabel[productIndex] = '';
   }
 
-  confirmAddClothType(productIndex: number): void {
-    const label = (this.newClothTypeLabel[productIndex] || '').trim();
-    if (!label) return;
-    if (!this.clothTypes.includes(label)) {
-      this.clothTypes = [...this.clothTypes, label];
-    }
-    this.products.at(productIndex).patchValue({ clothType: label });
-    this.showAddClothType[productIndex] = false;
-    this.newClothTypeLabel[productIndex] = '';
-  }
-
-  confirmAddTextileType(productIndex: number): void {
-    const label = (this.newTextileTypeLabel[productIndex] || '').trim();
-    if (!label) return;
-    if (!this.textileTypes.includes(label)) {
-      this.textileTypes = [...this.textileTypes, label];
-    }
-    this.products.at(productIndex).patchValue({ textileType: label });
-    this.showAddTextileType[productIndex] = false;
-    this.newTextileTypeLabel[productIndex] = '';
-  }
 
   removeCustomSize(productIndex: number, key: string): void {
     this.customSizeKeys[productIndex] = this.customSizeKeys[productIndex].filter(s => s.key !== key);
@@ -343,6 +323,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
   createCustomerContacts!: FormArray;
   selectedCrmCustomer: Customer | null = null;
   crmContactOptions: { label: string; value: string }[] = [];
+  // ID passed via query params (Customer profile → Create Order)
+  private pendingCustomerId: string | null = null;
 
   // ─── Image preview modal ───────────────────────────────────────────────────
   showImagePreview = false;
@@ -356,8 +338,13 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
   // ─── Constants ─────────────────────────────────────────────────────────────
   OrderStatus = OrderStatus;
   UserRole = UserRole;
-  clothTypes: string[] = [...DEFAULT_CLOTH_TYPES];
-  textileTypes: string[] = [...DEFAULT_TEXTILE_TYPES];
+  clothTypes: ClothType[] = [];
+  fabricTypes: FabricType[] = [];
+  allTemplates: ConsumptionTemplate[] = [];
+  // per-product index: fabric types available for the selected cloth type
+  fabricTypesForProduct: FabricType[][] = [];
+  // per-product index: fabric colors available for the selected fabric type
+  fabricColorsForProduct: FabricColor[][] = [];
   designMethods = DESIGN_METHODS;
 
   readonly EXPENSE_UNITS = [
@@ -390,11 +377,6 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     return Array.from(set).sort();
   }
 
-  // State for inline "add new type" inputs per product
-  showAddClothType: boolean[] = [false];
-  newClothTypeLabel: string[] = [''];
-  showAddTextileType: boolean[] = [false];
-  newTextileTypeLabel: string[] = [''];
 
   availableStatuses = [
     { value: '', label: 'All Statuses' },
@@ -443,13 +425,18 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     private messageService: MessageService,
     private notificationService: NotificationService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private clothTypesService: ClothTypesService,
+    private fabricTypesService: FabricTypesService,
+    private fabricColorsService: FabricColorsService,
+    private consumptionTemplatesService: ConsumptionTemplatesService,
   ) {}
 
   ngOnInit(): void {
     this.authService.currentUser$.pipe(takeUntil(this.destroy$)).subscribe((user) => {
       this.currentUser = user;
     });
+    this.loadClothAndFabricTypes();
     this.loadOrders();
     this.initForm();
     this.initCreateCustomerForm();
@@ -509,14 +496,45 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
       const createOrder = params['createOrder'];
       const companyName = params['companyName'];
       const clientName = params['clientName'];
+      const customerId = params['customerId'];
 
       if (createOrder === 'true') {
         // Wait a bit for form to be initialized
         setTimeout(() => {
           this.openAddOrderDialog();
 
-          // Pre-fill customer data
-          if (companyName || clientName) {
+          // Auto-select the CRM customer by ID when available
+          if (customerId) {
+            const match = this.crmCustomers.find(c => c._id === customerId);
+            if (match) {
+              this.selectedCrmCustomer = match;
+              this.pendingCustomerId = null;
+              const contacts = match.contacts?.filter(c => c.contactPerson?.trim()) ?? [];
+              if (contacts.length > 0) {
+                this.crmContactOptions = contacts.map(c => ({
+                  label: c.position ? `${c.contactPerson} (${c.position})` : c.contactPerson,
+                  value: c.contactPerson,
+                }));
+              } else if (match.contactPerson?.trim()) {
+                this.crmContactOptions = [{ label: match.contactPerson, value: match.contactPerson }];
+              } else {
+                this.crmContactOptions = [];
+              }
+              this.addOrderForm.patchValue({
+                companyName: match.companyName,
+                clientName: this.crmContactOptions[0]?.value ?? (clientName || ''),
+              });
+            } else {
+              // CRM list may not be loaded yet — keep ID for submit
+              this.pendingCustomerId = customerId;
+              if (companyName || clientName) {
+                this.addOrderForm.patchValue({
+                  companyName: companyName || '',
+                  clientName: clientName || '',
+                });
+              }
+            }
+          } else if (companyName || clientName) {
             this.addOrderForm.patchValue({
               companyName: companyName || '',
               clientName: clientName || '',
@@ -600,12 +618,9 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
   // ─── Users for @mention ────────────────────────────────────────────────────
 
   loadUsers(): void {
-    this.usersService.getAllUsers().pipe(takeUntil(this.destroy$)).subscribe({
+    this.usersService.getManagers().pipe(takeUntil(this.destroy$)).subscribe({
       next: (users) => {
-        // Filter for admin and manager roles only
-        this.allUsers = users.filter(u =>
-          (u.role === 'manager' || u.role === 'admin') && u.isActive
-        );
+        this.allUsers = users;
       },
       error: () => {} // fail silently
     });
@@ -679,7 +694,7 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
       designMethod:        [''],
       colors:              [''],
       customColorDetails:  [''],
-      logoPosition:        [''],
+      logoPosition:        ['Ձախ կրծքին'],
       logoSize:            [''],
       comments:            [''],
       costPricePerUnit:             [null],
@@ -719,10 +734,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     this.customSizeKeys.push([]);
     this.showAddCustomSize.push(false);
     this.newCustomSizeLabel.push('');
-    this.showAddClothType.push(false);
-    this.newClothTypeLabel.push('');
-    this.showAddTextileType.push(false);
-    this.newTextileTypeLabel.push('');
+    this.fabricTypesForProduct.push([...this.fabricTypes]);
+    this.fabricColorsForProduct.push([]);
     this.sizeCategory.push('adult');
   }
 
@@ -733,10 +746,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
       this.customSizeKeys.splice(index, 1);
       this.showAddCustomSize.splice(index, 1);
       this.newCustomSizeLabel.splice(index, 1);
-      this.showAddClothType.splice(index, 1);
-      this.newClothTypeLabel.splice(index, 1);
-      this.showAddTextileType.splice(index, 1);
-      this.newTextileTypeLabel.splice(index, 1);
+      this.fabricTypesForProduct.splice(index, 1);
+      this.fabricColorsForProduct.splice(index, 1);
       this.sizeCategory.splice(index, 1);
     }
   }
@@ -1075,10 +1086,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     this.customSizeKeys = [[]];
     this.showAddCustomSize = [false];
     this.newCustomSizeLabel = [''];
-    this.showAddClothType = [false];
-    this.newClothTypeLabel = [''];
-    this.showAddTextileType = [false];
-    this.newTextileTypeLabel = [''];
+    this.fabricTypesForProduct = [[...this.fabricTypes]];
+    this.fabricColorsForProduct = [[]];
     this.sizeCategory = ['adult'];
 
     this.showAddOrderDialog = true;
@@ -1095,11 +1104,12 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     this.customSizeKeys = [[]];
     this.showAddCustomSize = [false];
     this.newCustomSizeLabel = [''];
-    this.showAddClothType = [false];
-    this.newClothTypeLabel = [''];
-    this.showAddTextileType = [false];
-    this.newTextileTypeLabel = [''];
+    this.fabricTypesForProduct = [[...this.fabricTypes]];
+    this.fabricColorsForProduct = [[]];
     this.sizeCategory = ['adult'];
+    this.selectedCrmCustomer = null;
+    this.crmContactOptions = [];
+    this.pendingCustomerId = null;
   }
 
   // ─── CRM customer search ──────────────────────────────────────────────────
@@ -1371,8 +1381,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
   // Get user-friendly field label
   private getFieldLabel(fieldName: string): string {
     const labels: { [key: string]: string } = {
-      clothType: 'Cloth Type',
-      textileType: 'Textile Type',
+      clothType: 'Հագուստի տեսակ',
+      textileType: 'Գործվածքի տեսակ',
       designMethod: 'Design Method',
       colors: 'Colors',
       logoPosition: 'Logo Position',
@@ -1437,6 +1447,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
 
   private createOrderWithFiles(fileUrls: string[]): void {
     const v = this.addOrderForm.value;
+    const resolvedCustomerId = this.selectedCrmCustomer?._id ?? this.pendingCustomerId ?? undefined;
+    const resolvedSalesPersonId = this.currentUser?.id ?? undefined;
     const payload: any = {
       orderNumber: v.orderNumber,
       companyName: v.companyName || undefined,
@@ -1452,9 +1464,14 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
       paymentStatus: v.paymentStatus || 'not_paid',
       paidAmount: v.paidAmount || undefined,
       expectedRevenue: v.expectedRevenue || undefined,
-      products: v.products || [],
+      products: (v.products || []).map((p: any) => ({
+        ...p,
+        colors: Array.isArray(p.colors) ? p.colors.join(', ') : (p.colors || ''),
+      })),
       quantity: this.calculateGrandTotal(),
       referenceImages: fileUrls.length > 0 ? fileUrls : undefined,
+      customerId: resolvedCustomerId,
+      salesPersonId: resolvedSalesPersonId,
     };
 
     this.productDetailsService.submitProductDetails(payload).subscribe({
@@ -1469,6 +1486,66 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to create order. Please try again.' });
       },
     });
+  }
+
+  // ─── Load cloth & fabric types from Settings ───────────────────────────────
+
+  private loadClothAndFabricTypes(): void {
+    this.clothTypesService.getActive().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (types) => { this.clothTypes = types; },
+      error: () => {}
+    });
+    this.fabricTypesService.getActive().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (types) => { this.fabricTypes = types; },
+      error: () => {}
+    });
+    this.consumptionTemplatesService.getAll().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (templates) => { this.allTemplates = templates; },
+      error: () => {}
+    });
+  }
+
+  // Returns fabric types linked to a given cloth type name via consumption templates
+  getFabricTypesForCloth(clothTypeName: string): FabricType[] {
+    if (!clothTypeName) return this.fabricTypes;
+    const cloth = this.clothTypes.find(c => c.nameArm === clothTypeName);
+    if (!cloth) return this.fabricTypes;
+    const linkedFabricIds = new Set(
+      this.allTemplates
+        .filter(t => t.clothTypeId === cloth._id)
+        .map(t => t.fabricTypeId)
+    );
+    if (linkedFabricIds.size === 0) return this.fabricTypes;
+    return this.fabricTypes.filter(f => linkedFabricIds.has(f._id));
+  }
+
+  onClothTypeChange(productIndex: number): void {
+    const clothTypeName = this.products.at(productIndex).get('clothType')?.value;
+    this.fabricTypesForProduct[productIndex] = this.getFabricTypesForCloth(clothTypeName);
+    // Clear fabric and color selections since cloth type changed
+    this.products.at(productIndex).patchValue({ textileType: '', colors: [] });
+    this.fabricColorsForProduct[productIndex] = [];
+  }
+
+  onFabricTypeChange(productIndex: number): void {
+    const fabricName = this.products.at(productIndex).get('textileType')?.value;
+    this.products.at(productIndex).patchValue({ colors: [] });
+    this.fabricColorsForProduct[productIndex] = [];
+    if (!fabricName) return;
+    const fabric = this.fabricTypes.find(f => f.nameArm === fabricName);
+    if (!fabric) return;
+    this.fabricColorsService.getByFabric(fabric._id).pipe(take(1)).subscribe({
+      next: (colors) => { this.fabricColorsForProduct[productIndex] = colors; },
+      error: () => { this.fabricColorsForProduct[productIndex] = []; }
+    });
+  }
+
+  getFabricOptionsForProduct(productIndex: number): FabricType[] {
+    return this.fabricTypesForProduct[productIndex] ?? this.fabricTypes;
+  }
+
+  getColorOptionsForProduct(productIndex: number): FabricColor[] {
+    return this.fabricColorsForProduct[productIndex] ?? [];
   }
 
   // ─── Load & filter ─────────────────────────────────────────────────────────
@@ -1531,16 +1608,19 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
   applyFilters(): void {
     let filtered = [...this.allOrders];
 
-    // Sprint month filter (applied first)
-    filtered = filtered.filter(o => this.isInSprintMonth(o));
+    // Sprint month filter — skipped when user is actively searching so past-month orders are findable
+    if (!this.searchTerm) {
+      filtered = filtered.filter(o => this.isInSprintMonth(o));
+    }
 
     // Search filter
     if (this.searchTerm) {
       const term = this.searchTerm.toLowerCase();
       filtered = filtered.filter(o =>
-        o.orderNumber.toLowerCase().includes(term) ||
-        o.clientName.toLowerCase().includes(term) ||
-        o.salesPerson.toLowerCase().includes(term)
+        (o.orderNumber ?? '').toLowerCase().includes(term) ||
+        (o.clientName ?? '').toLowerCase().includes(term) ||
+        (o.salesPerson ?? '').toLowerCase().includes(term) ||
+        ((o as any).companyName ?? '').toLowerCase().includes(term)
       );
     }
 
@@ -1569,11 +1649,11 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
 
   // ─── Stats ─────────────────────────────────────────────────────────────────
 
-  get totalOrders(): number { return this.allOrders.length; }
-  get pendingCount(): number { return this.allOrders.filter(o => o.status === OrderStatus.PENDING).length; }
-  get inProgressCount(): number { return this.allOrders.filter(o => o.status === OrderStatus.IN_PROGRESS || o.status === OrderStatus.CONFIRMED).length; }
-  get deliveredCount(): number { return this.allOrders.filter(o => o.status === OrderStatus.DELIVERED).length; }
-  get urgentCount(): number { return this.allOrders.filter(o => (o as any).priority === 'urgent').length; }
+  get totalOrders(): number { return this.filteredOrders.length; }
+  get pendingCount(): number { return this.filteredOrders.filter(o => o.status === OrderStatus.PENDING).length; }
+  get inProgressCount(): number { return this.filteredOrders.filter(o => o.status === OrderStatus.IN_PROGRESS || o.status === OrderStatus.CONFIRMED).length; }
+  get deliveredCount(): number { return this.filteredOrders.filter(o => o.status === OrderStatus.DELIVERED).length; }
+  get urgentCount(): number { return this.filteredOrders.filter(o => (o as any).priority === 'urgent').length; }
 
   isDeliveredUnpaid(order: ProductDetails): boolean {
     return order.status === OrderStatus.DELIVERED &&
@@ -1736,9 +1816,9 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
         if (oldStatus !== newStatus)
           lines.push(`Payment status: <strong>${oldStatus}</strong> → <strong>${newStatus}</strong>`);
         if (oldPaid !== newPaid)
-          lines.push(`Paid amount: <strong>${oldPaid.toLocaleString()} ֏</strong> → <strong>${newPaid.toLocaleString()} ֏</strong>`);
+          lines.push(`Paid amount: <strong>${this.fmtAmt(oldPaid)}</strong> → <strong>${this.fmtAmt(newPaid)}</strong>`);
         if (oldExp !== newExp)
-          lines.push(`Expected revenue: <strong>${(oldExp ?? 0).toLocaleString()} ֏</strong> → <strong>${(newExp ?? 0).toLocaleString()} ֏</strong>`);
+          lines.push(`Expected revenue: <strong>${this.fmtAmt(oldExp ?? 0)}</strong> → <strong>${this.fmtAmt(newExp ?? 0)}</strong>`);
 
         if (lines.length > 0) {
           const noteContent = `PAYMENT: ${lines.join(' | ')}`;
@@ -1864,7 +1944,7 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
           const productName = parts[0] || '';
           const qty = parts[1] || '0';
           const price = parts[2] || '0';
-          const priceText = Number(price) > 0 ? ` — price <strong>${Number(price).toLocaleString()} ֏</strong>` : '';
+          const priceText = Number(price) > 0 ? ` — price <strong>${this.fmtAmt(Number(price))}</strong>` : '';
           return `<div class="change-line change-removed"><span>Removed <span class="change-product">${productName}</span> — qty <strong>${qty}</strong>${priceText}</span></div>`;
         }
         const formatted = line
@@ -1944,10 +2024,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     this.customSizeKeys = [];
     this.showAddCustomSize = [];
     this.newCustomSizeLabel = [];
-    this.showAddClothType = [];
-    this.newClothTypeLabel = [];
-    this.showAddTextileType = [];
-    this.newTextileTypeLabel = [];
+    this.fabricTypesForProduct = [];
+    this.fabricColorsForProduct = [];
     this.sizeCategory = [];
 
     const knownSizeKeys = new Set([
@@ -1966,10 +2044,6 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
         if (product.clothType && !this.clothTypes.includes(product.clothType)) {
           this.clothTypes = [...this.clothTypes, product.clothType];
         }
-        if (product.textileType && !this.textileTypes.includes(product.textileType)) {
-          this.textileTypes = [...this.textileTypes, product.textileType];
-        }
-
         // Restore custom sizes on the sizes group BEFORE patching values
         const sizesGroup = productGroup.get('sizes') as FormGroup;
         const customKeys: { label: string; key: string }[] = [];
@@ -1995,10 +2069,9 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
         //   FormControl before receiving its initial value.
         this.showAddCustomSize.push(false);
         this.newCustomSizeLabel.push('');
-        this.showAddClothType.push(false);
-        this.newClothTypeLabel.push('');
-        this.showAddTextileType.push(false);
-        this.newTextileTypeLabel.push('');
+        this.fabricTypesForProduct.push(this.getFabricTypesForCloth(product.clothType || ''));
+        this.fabricColorsForProduct.push([]);
+        const editProductIdx = this.fabricColorsForProduct.length - 1;
         this.products.push(productGroup);
 
         // If the order only had the legacy sellingPricePerUnit (no split adult/children),
@@ -2007,11 +2080,16 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
         const adultPrice    = product.adultSellingPricePerUnit ?? (legacyPrice != null ? legacyPrice : null);
         const childrenPrice = product.childrenSellingPricePerUnit ?? null;
 
+        // Normalize saved colors to array (legacy orders stored as string)
+        const savedColors: string[] = Array.isArray(product.colors)
+          ? product.colors
+          : (product.colors ? (product.colors as string).split(',').map((c: string) => c.trim()).filter(Boolean) : []);
+
         productGroup.patchValue({
           clothType:                    product.clothType || '',
           textileType:                  product.textileType || '',
           designMethod:                 product.designMethod || '',
-          colors:                       product.colors || '',
+          colors:                       savedColors,
           customColorDetails:           product.customColorDetails || '',
           logoPosition:                 product.logoPosition || '',
           logoSize:                     product.logoSize || '',
@@ -2048,6 +2126,22 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
           });
         }
 
+        // Load fabric colors for the existing fabric selection
+        const editFabric = this.fabricTypes.find(f => f.nameArm === product.textileType);
+        if (editFabric) {
+          this.fabricColorsService.getByFabric(editFabric._id).pipe(take(1)).subscribe({
+            next: (colors) => {
+              this.fabricColorsForProduct[editProductIdx] = colors;
+              // Re-patch colors after options loaded so multiselect can match them
+              const colorsCtrl = productGroup.get('colors');
+              if (colorsCtrl && savedColors.length) {
+                colorsCtrl.patchValue(savedColors);
+              }
+            },
+            error: () => {}
+          });
+        }
+
         // Auto-select the tab that has data: children-only → 'children', otherwise 'adult'
         const hasSizeValue = (sizes: any, keys: string[]) =>
           !!sizes && keys.some(k => {
@@ -2063,9 +2157,6 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
       // Legacy single product order - convert to products array format
       if (o.clothType && !this.clothTypes.includes(o.clothType)) {
         this.clothTypes = [...this.clothTypes, o.clothType];
-      }
-      if (o.textileType && !this.textileTypes.includes(o.textileType)) {
-        this.textileTypes = [...this.textileTypes, o.textileType];
       }
       const productGroup = this.createProductGroup();
       this.products.push(productGroup);
@@ -2084,10 +2175,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
       this.customSizeKeys.push([]);
       this.showAddCustomSize.push(false);
       this.newCustomSizeLabel.push('');
-      this.showAddClothType.push(false);
-      this.newClothTypeLabel.push('');
-      this.showAddTextileType.push(false);
-      this.newTextileTypeLabel.push('');
+      this.fabricTypesForProduct.push(this.getFabricTypesForCloth(''));
+      this.fabricColorsForProduct.push([]);
       this.sizeCategory.push('adult');
     } else {
       // No products at all — provide one empty product
@@ -2095,10 +2184,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
       this.customSizeKeys.push([]);
       this.showAddCustomSize.push(false);
       this.newCustomSizeLabel.push('');
-      this.showAddClothType.push(false);
-      this.newClothTypeLabel.push('');
-      this.showAddTextileType.push(false);
-      this.newTextileTypeLabel.push('');
+      this.fabricTypesForProduct.push([...this.fabricTypes]);
+      this.fabricColorsForProduct.push([]);
       this.sizeCategory.push('adult');
     }
 
@@ -2243,7 +2330,10 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
       paymentStatus:        formValue.paymentStatus || 'not_paid',
       paidAmount:           formValue.paidAmount || undefined,
       expectedRevenue:      formValue.expectedRevenue || undefined,
-      products:             formValue.products,
+      products:             (formValue.products || []).map((p: any) => ({
+        ...p,
+        colors: Array.isArray(p.colors) ? p.colors.join(', ') : (p.colors || ''),
+      })),
       quantity:             this.calculateGrandTotal(),
     };
 
@@ -2545,25 +2635,6 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     return this.currentUser?.role === UserRole.ADMIN;
   }
 
-  testDeadlineReminder(): void {
-    this.productDetailsService.triggerDeadlineReminder().subscribe({
-      next: () => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Telegram Sent',
-          detail: 'Deadline reminder check triggered — check your Telegram.',
-        });
-      },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to trigger deadline reminder.',
-        });
-      },
-    });
-  }
-
   getStatusLabel(status: OrderStatus | string): string {
     return this.availableStatuses.find(s => s.value === status)?.label || status;
   }
@@ -2578,22 +2649,13 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     }
   }
 
-  formatDate(date: Date | string | undefined): string {
-    if (!date) return 'N/A';
-    return new Date(date as string).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  private fmtAmt(n: number): string {
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ֏';
   }
 
   formatDateForInput(date: Date | string): string {
     if (!date) return '';
     try { return new Date(date as string).toISOString().split('T')[0]; } catch { return ''; }
-  }
-
-  formatFullDate(date: Date | string): string {
-    if (!date) return '';
-    return new Date(date as string).toLocaleString('en-US', {
-      month: 'short', day: 'numeric', year: 'numeric',
-      hour: '2-digit', minute: '2-digit'
-    });
   }
 
   formatActivityDate(date: Date | string): string {
@@ -2607,7 +2669,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     if (mins < 60) return `${mins}m ago`;
     if (hrs < 24) return `${hrs}h ago`;
     if (days < 7) return `${days}d ago`;
-    return d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
   isDeadlineUrgent(deadline: string): boolean {

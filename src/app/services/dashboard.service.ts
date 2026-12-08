@@ -159,4 +159,11 @@ export class DashboardService {
       map(response => response.data)
     );
   }
+
+  getSalesSummary(): Observable<any> {
+    return this.http.get<{ success: boolean; data: any }>(
+      `${this.API_URL}/dashboard/sales-summary`,
+      { headers: this.getHeaders() }
+    ).pipe(map(r => r.data));
+  }
 }

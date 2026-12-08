@@ -243,6 +243,13 @@ export interface ProductDetails {
   paidAmount?: number;
   expectedRevenue?: number;
 
+  // CRM linkage
+  customerId?: string;
+  salesPersonId?: string;
+  dealId?: string;
+  quoteId?: string;
+  quoteNumber?: string;
+
   // Legacy compatibility properties
   status?: OrderStatus;
   totalAmount?: number;

@@ -1,0 +1,230 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="hr-page">
+  <!-- Dark header -->
+  <div class="payroll-header">
+    <div class="flex gap-4 items-center">
+      <div>
+        <span class="payroll-period-label">{{ 'hr.payroll.paydayHint' | translate }}</span>
+        <div class="text-white font-semibold">{{ periodLabel() }}</div>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      @if (!draft()?.locked) {
+        <button pButton [label]="'hr.payroll.markPaid' | translate" icon="pi pi-check"
+          (click)="markPaid()" [loading]="saving()"></button>
+      }
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <p-tabs value="draft">
+    <!-- Current draft tab -->
+    <p-tabpanel value="draft">
+      <ng-template #header><span>{{ draft()?.locked ? ('hr.payroll.locked' | translate) : ('hr.payroll.currentDraft' | translate) }}</span></ng-template>
+
+      @if (loading()) {
+        <div class="hr-loading mt-6"><i class="pi pi-spinner pi-spin"></i></div>
+      }
+
+      @if (draft(); as d) {
+        <!-- Summary cards -->
+        <div class="hr-stat-grid my-4">
+          <div class="hr-stat-card">
+            <span class="hr-stat-label">{{ 'hr.payroll.totalGross' | translate }}</span>
+            <span class="hr-stat-value text-sm">{{ d.totalGross | number }} AMD</span>
+          </div>
+          <div class="hr-stat-card">
+            <span class="hr-stat-label">{{ 'hr.payroll.totalCash' | translate }}</span>
+            <span class="hr-stat-value text-sm">{{ d.totalCash | number }} AMD</span>
+          </div>
+          <div class="hr-stat-card">
+            <span class="hr-stat-label">{{ 'hr.payroll.totalBank' | translate }}</span>
+            <span class="hr-stat-value text-sm">{{ d.totalBank | number }} AMD</span>
+          </div>
+        </div>
+
+        @if (d.locked) {
+          <div class="locked-banner"><i class="pi pi-lock"></i> {{ 'hr.payroll.lockedMessage' | translate }}</div>
+        }
+
+        <!-- Pay sheet -->
+        <div class="hr-card p-0 mb-4">
+          <div class="hr-card-header px-4 pt-4">
+            <h3>{{ 'hr.payroll.paySheet' | translate }}</h3>
+            @if (!d.locked) {
+              <span class="text-xs text-orange-400">{{ 'hr.payroll.updatesLive' | translate }}</span>
+            }
+          </div>
+          <table class="payroll-table">
+            <thead>
+              <tr>
+                <th>{{ 'hr.payroll.employee' | translate }}</th>
+                <th>{{ 'hr.payroll.basis' | translate }}</th>
+                <th class="text-right">{{ 'hr.payroll.days' | translate }}</th>
+                <th class="text-right">{{ 'hr.payroll.earned' | translate }}</th>
+                <th class="text-right">{{ 'hr.payroll.bonus' | translate }}</th>
+                <th class="text-right">{{ 'hr.payroll.fine' | translate }}</th>
+                <th class="text-right">{{ 'hr.payroll.advance' | translate }}</th>
+                <th class="text-right font-bold">{{ 'hr.payroll.toPay' | translate }}</th>
+                <th class="text-right">{{ 'hr.payroll.cash' | translate }}</th>
+                <th class="text-right">{{ 'hr.payroll.bank' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of d.lines; track line.employee._id) {
+                <tr [class.has-warning]="line.warnings.length > 0">
+                  <td>
+                    <div class="font-medium text-sm">{{ employeeName(line) }}</div>
+                    <div class="text-xs text-surface-400">{{ line.employee.position }}</div>
+                    @if (line.warnings.length > 0) {
+                      <div class="text-xs text-orange-400 mt-1">⚠ {{ line.warnings[0] }}</div>
+                    }
+                  </td>
+                  <td class="text-xs text-surface-400">{{ line.basis }}</td>
+                  <td class="text-right">{{ line.daysWorked }}</td>
+                  <td class="text-right">{{ line.earned | number }}</td>
+                  <td class="text-right text-green-600">{{ line.bonuses > 0 ? '+' + (line.bonuses | number) : '0' }}</td>
+                  <td class="text-right text-red-500">{{ line.fines > 0 ? '-' + (line.fines | number) : '0' }}</td>
+                  <td class="text-right text-red-500">{{ line.advances > 0 ? '-' + (line.advances | number) : '0' }}</td>
+                  <td class="text-right font-bold">{{ line.toPay | number }}</td>
+                  <td class="text-right">{{ line.cash | number }}</td>
+                  <td class="text-right">{{ line.bank | number }}</td>
+                </tr>
+              }
+              <!-- Totals row -->
+              <tr class="totals-row">
+                <td colspan="3" class="font-semibold">{{ 'hr.payroll.total' | translate }}</td>
+                <td class="text-right font-semibold">{{ d.lines | sum:'earned' | number }}</td>
+                <td class="text-right font-semibold text-green-600">{{ signed(d.lines | sum:'bonuses', '+') }}</td>
+                <td class="text-right font-semibold text-red-500">{{ signed(d.lines | sum:'fines', '-') }}</td>
+                <td class="text-right font-semibold text-red-500">{{ signed(d.lines | sum:'advances', '-') }}</td>
+                <td class="text-right font-bold">{{ d.totalGross | number }}</td>
+                <td class="text-right font-semibold">{{ d.totalCash | number }}</td>
+                <td class="text-right font-semibold">{{ d.totalBank | number }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Adjustments -->
+        <div class="hr-card">
+          <div class="hr-card-header">
+            <h3>{{ 'hr.payroll.adjustments' | translate }}</h3>
+            @if (!d.locked) {
+              <button pButton [label]="'+ ' + ('hr.payroll.addAdjustment' | translate)" class="p-button-outlined p-button-sm" (click)="showAdjDialog = true"></button>
+            }
+          </div>
+          <table class="hr-mini-table">
+            <thead>
+              <tr>
+                <th>{{ 'hr.payroll.date' | translate }}</th>
+                <th>{{ 'hr.payroll.employee' | translate }}</th>
+                <th>{{ 'hr.payroll.type' | translate }}</th>
+                <th class="text-right">{{ 'hr.payroll.amount' | translate }}</th>
+                <th>{{ 'hr.payroll.note' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (adj of adjustments(); track adj._id) {
+                <tr>
+                  <td>{{ adj.date }}</td>
+                  <td>{{ adjEmployeeName(adj) }}</td>
+                  <td><p-tag [value]="adj.type" [severity]="getAdjTag(adj.type)"></p-tag></td>
+                  <td class="text-right font-medium">{{ adj.amount | number }}</td>
+                  <td class="text-xs text-surface-400">{{ adj.note }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="text-center text-surface-400 py-4">No adjustments</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </p-tabpanel>
+
+    <!-- All payments tab -->
+    <p-tabpanel value="all">
+      <ng-template #header><span>{{ 'hr.payroll.allPayments' | translate }}</span></ng-template>
+      <div class="mt-4">
+        <table class="payroll-table">
+          <thead>
+            <tr>
+              <th>{{ 'hr.payroll.paidOn' | translate }}</th>
+              <th>{{ 'hr.payroll.period' | translate }}</th>
+              <th class="text-right">{{ 'hr.payroll.total' | translate }}</th>
+              <th class="text-right">{{ 'hr.payroll.cash' | translate }}</th>
+              <th class="text-right">{{ 'hr.payroll.bank' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (run of runs(); track run._id) {
+              <tr>
+                <td>{{ run.paidAt | date:'d MMM yyyy' }}</td>
+                <td>{{ halfLabel(run.half, run.month, run.year) }}</td>
+                <td class="text-right font-semibold">{{ run.totalGross | number }}</td>
+                <td class="text-right">{{ run.totalCash | number }}</td>
+                <td class="text-right">{{ run.totalBank | number }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="text-center text-surface-400 py-4">No paid runs yet</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </p-tabpanel>
+  </p-tabs>
+</div>
+
+<!-- Add adjustment dialog -->
+<p-dialog [(visible)]="showAdjDialog" [header]="'hr.payroll.addAdjustment' | translate" [modal]="true" [style]="{width:'440px'}">
+  <div class="flex flex-col gap-4 pt-2">
+    <div class="field">
+      <label>{{ 'hr.adjustment.employee' | translate }}</label>
+      <p-select
+        [(ngModel)]="adjForm.employeeId"
+        [options]="adjEmployeeOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [filter]="true"
+        [filterPlaceholder]="'common.search' | translate"
+        [placeholder]="'hr.adjustment.employee' | translate"
+        styleClass="w-full">
+      </p-select>
+    </div>
+    <div class="field">
+      <label>{{ 'hr.adjustment.type' | translate }}</label>
+      <p-select [(ngModel)]="adjForm.type" [options]="adjTypeOptions" optionLabel="label" optionValue="value" styleClass="w-full"></p-select>
+    </div>
+    <div class="field">
+      <label>{{ 'hr.adjustment.amount' | translate }} (AMD)</label>
+      <p-inputNumber [(ngModel)]="adjForm.amount" [min]="1" styleClass="w-full"></p-inputNumber>
+    </div>
+    <div class="field">
+      <label>{{ 'hr.adjustment.effectiveDate' | translate }}</label>
+      <p-datepicker
+        [ngModel]="adjDateVal"
+        (ngModelChange)="setAdjDate($event)"
+        dateFormat="dd.mm.yy"
+        [firstDayOfWeek]="1"
+        [showIcon]="true"
+        styleClass="w-full">
+      </p-datepicker>
+    </div>
+    @if (adjForm.type === 'advance' || adjForm.type === 'fine') {
+      <div class="field">
+        <label>{{ 'hr.adjustment.installments' | translate }}</label>
+        <p-inputNumber [(ngModel)]="adjForm.installments" [min]="1" styleClass="w-full"></p-inputNumber>
+      </div>
+    }
+    <div class="field">
+      <label>{{ 'hr.adjustment.note' | translate }}</label>
+      <input pInputText [(ngModel)]="adjForm.note" class="w-full" />
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton [label]="'common.cancel' | translate" class="p-button-outlined" (click)="showAdjDialog = false"></button>
+    <button pButton [label]="'common.save' | translate" (click)="saveAdj()" [disabled]="adjSaveDisabled()"></button>
+  </ng-template>
+</p-dialog>

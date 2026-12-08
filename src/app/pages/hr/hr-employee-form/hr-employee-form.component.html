@@ -1,0 +1,225 @@
+<p-toast></p-toast>
+<div class="hr-page">
+  <!-- Breadcrumb -->
+  <div class="hr-breadcrumb">
+    <a routerLink="/hr/employees">{{ 'hr.employees.title' | translate }}</a>
+    <span class="sep">/</span>
+    <span class="current">{{ isEdit() ? ('common.edit' | translate) : ('hr.employees.newEmployee' | translate) }}</span>
+  </div>
+
+  <div class="hr-page-header">
+    <div>
+      <h1 class="hr-page-title">{{ isEdit() ? ('hr.form.editTitle' | translate) : ('hr.form.newTitle' | translate) }}</h1>
+      <p class="hr-page-subtitle">{{ 'hr.form.subtitle' | translate }}</p>
+    </div>
+    <div class="flex gap-2">
+      <button pButton [label]="'common.cancel' | translate" class="p-button-outlined" routerLink="/hr/employees"></button>
+      <button pButton [label]="'hr.form.saveEmployee' | translate" (click)="save()" [loading]="saving()" [disabled]="form.invalid"></button>
+    </div>
+  </div>
+
+  <div class="form-layout" [formGroup]="form">
+    <!-- Left: main form -->
+    <div class="form-main">
+
+      <!-- Personal section -->
+      <div class="hr-card mb-4">
+        <h3 class="section-title">{{ 'hr.form.personal' | translate }}</h3>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>{{ 'hr.form.firstName' | translate }}</label>
+            <input pInputText formControlName="firstName" [placeholder]="'hr.form.firstNamePlaceholder' | translate" />
+          </div>
+          <div class="field">
+            <label>{{ 'hr.form.lastName' | translate }}</label>
+            <input pInputText formControlName="lastName" [placeholder]="'hr.form.lastNamePlaceholder' | translate" />
+          </div>
+          <div class="field">
+            <label>{{ 'hr.form.phone' | translate }}</label>
+            <input pInputText formControlName="phone" placeholder="+374 77 12 34 56" />
+          </div>
+          <div class="field">
+            <label>{{ 'hr.form.passport' | translate }}</label>
+            <input pInputText formControlName="passportNumber" placeholder="AN0123456" />
+            @if (saved().passportNumber) {
+              <small class="text-surface-500">{{ 'hr.form.keepSaved' | translate:{ v: saved().passportNumber } }}</small>
+            }
+          </div>
+          <div class="field">
+            <label>{{ 'hr.form.psn' | translate }}</label>
+            <input pInputText formControlName="psn" inputmode="numeric" [placeholder]="'hr.form.psnPlaceholder' | translate" maxlength="10" />
+            @if ((form.get('psn')?.invalid ?? false) && (form.get('psn')?.touched ?? false)) {
+              <small class="text-red-500">{{ 'hr.form.psnError' | translate }}</small>
+            } @else if (saved().psn) {
+              <small class="text-surface-500">{{ 'hr.form.keepSaved' | translate:{ v: saved().psn } }}</small>
+            }
+          </div>
+          <div class="field">
+            <label>{{ 'hr.form.tinOptional' | translate }}</label>
+            <input pInputText formControlName="tin" inputmode="numeric" [placeholder]="'hr.form.tinPlaceholder' | translate" maxlength="8" />
+            @if ((form.get('tin')?.invalid ?? false) && (form.get('tin')?.touched ?? false)) {
+              <small class="text-red-500">{{ 'hr.form.tinError' | translate }}</small>
+            } @else if (saved().tin) {
+              <small class="text-surface-500">{{ 'hr.form.keepSaved' | translate:{ v: saved().tin } }}</small>
+            } @else {
+              <small class="text-surface-500">{{ 'hr.form.tinHint' | translate }}</small>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Job section -->
+      <div class="hr-card mb-4">
+        <h3 class="section-title">{{ 'hr.form.job' | translate }}</h3>
+        <div class="form-grid-3">
+          <div class="field">
+            <label>{{ 'hr.form.department' | translate }}</label>
+            <p-select formControlName="department" [options]="departmentOptions" optionLabel="label" optionValue="value" styleClass="w-full"></p-select>
+          </div>
+          <div class="field">
+            <label>{{ 'hr.form.position' | translate }}</label>
+            <input pInputText formControlName="position" placeholder="Seamstress" />
+          </div>
+          <div class="field">
+            <label>{{ 'hr.form.startDate' | translate }}</label>
+            <p-datepicker
+              [ngModel]="startDateVal"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="setStartDate($event)"
+              dateFormat="dd.mm.yy"
+              [firstDayOfWeek]="1"
+              [showIcon]="true"
+              styleClass="w-full">
+            </p-datepicker>
+          </div>
+          @if (isEdit()) {
+            <div class="field">
+              <label>{{ 'hr.form.endDate' | translate }}</label>
+              <p-datepicker
+                [ngModel]="endDateVal"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="setEndDate($event)"
+                dateFormat="dd.mm.yy"
+                [firstDayOfWeek]="1"
+                [showIcon]="true"
+                styleClass="w-full">
+              </p-datepicker>
+              <small class="text-surface-400">{{ 'hr.form.contractEndHint' | translate }}</small>
+            </div>
+            <div class="field">
+              <label>{{ 'hr.form.status' | translate }}</label>
+              <p-select formControlName="status"
+                [options]="statusOptions"
+                optionLabel="label" optionValue="value"
+                styleClass="w-full">
+              </p-select>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Pay section -->
+      <div class="hr-card">
+        <h3 class="section-title">{{ 'hr.form.pay' | translate }}</h3>
+        <div class="field mb-4">
+          <label>{{ 'hr.form.payType' | translate }}</label>
+          <p-selectbutton formControlName="payType" [options]="payTypeOptions" optionLabel="label" optionValue="value"></p-selectbutton>
+        </div>
+
+        <div class="field mb-4">
+          <label>{{ 'hr.form.splitMode' | translate }}</label>
+          <p-selectbutton formControlName="splitMode" [options]="splitModeOptions" optionLabel="label" optionValue="value" styleClass="w-full"></p-selectbutton>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label>{{ 'hr.form.rate' | translate }}</label>
+            <div class="p-inputgroup">
+              <p-inputNumber formControlName="rate" [min]="0" styleClass="flex-1"></p-inputNumber>
+              <span class="p-inputgroup-addon">{{ payType === 'daily_wage' ? ('hr.form.perDay' | translate) : ('hr.form.perMonth' | translate) }}</span>
+            </div>
+            @if ((form.get('rate')?.invalid ?? false) && (form.get('rate')?.touched ?? false)) {
+              <small class="text-red-500">{{ 'hr.form.rateError' | translate }}</small>
+            }
+          </div>
+
+          @if (splitMode === 'percent') {
+            <div class="field">
+              <label>{{ 'hr.form.bankPercent' | translate }}</label>
+              <div class="p-inputgroup">
+                <p-inputNumber formControlName="bankPercent" [min]="0" [max]="100" styleClass="flex-1"></p-inputNumber>
+                <span class="p-inputgroup-addon">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>{{ 'hr.form.cashPercentAuto' | translate }}</label>
+              <div class="p-inputgroup">
+                <p-inputNumber formControlName="cashPercent" [readonly]="true" styleClass="flex-1"></p-inputNumber>
+                <span class="p-inputgroup-addon">%</span>
+              </div>
+            </div>
+          } @else {
+            <div class="field">
+              <label>{{ 'hr.form.fixedBankAmount' | translate }}</label>
+              <div class="p-inputgroup">
+                <p-inputNumber formControlName="fixedBankAmount" [min]="0" styleClass="flex-1"></p-inputNumber>
+                <span class="p-inputgroup-addon">AMD</span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="field mt-2">
+          <label>{{ 'hr.form.bankAccount' | translate }}</label>
+          <input pInputText formControlName="bankAccount" placeholder="Ameriabank · AM00 0000 0000 4417" class="w-full" />
+          @if (saved().bankAccount) {
+            <small class="text-surface-500">{{ 'hr.form.keepSaved' | translate:{ v: saved().bankAccount } }}</small>
+          }
+        </div>
+
+        @if (payType === 'monthly_salary') {
+          <div class="field mt-3 flex items-center gap-3">
+            <p-checkbox formControlName="deductAbsences" [binary]="true" inputId="deductAbsences"></p-checkbox>
+            <label for="deductAbsences" class="cursor-pointer">{{ 'hr.form.deductAbsences' | translate }}</label>
+          </div>
+        }
+
+        <div class="field mt-3 flex items-center gap-3">
+          <p-checkbox formControlName="fundedPensionApplies" [binary]="true" inputId="pensionApplies"></p-checkbox>
+          <div>
+            <label for="pensionApplies" class="font-medium cursor-pointer">{{ 'hr.form.pensionApplies' | translate }}</label>
+            <p class="text-sm text-surface-400 mt-0.5">{{ 'hr.form.pensionHint' | translate }}</p>
+          </div>
+        </div>
+
+        <div class="pay-info-box mt-4">
+          {{ 'hr.form.payInfoHint' | translate }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: documents sidebar -->
+    <div class="form-docs">
+      <div class="hr-card">
+        <h3 class="section-title">{{ 'hr.profile.documents' | translate }}</h3>
+        @if (!isEdit()) {
+          <p class="text-xs text-surface-400 mb-4">{{ 'hr.form.docsHint' | translate }}</p>
+        }
+
+        @for (docType of ['contract','passport','social_card']; track docType) {
+          <div class="doc-upload-row">
+            <div class="text-sm font-medium">{{ 'hr.docType.' + docType | translate }}</div>
+          </div>
+        }
+        @if (isEdit()) {
+          <a pButton class="p-button-outlined p-button-sm w-full mt-2" icon="pi pi-folder-open"
+            [routerLink]="['/hr/employees', employeeId()]" [label]="'hr.docs.manageOnProfile' | translate"></a>
+        }
+
+        <div class="contract-hint mt-3">
+          {{ 'hr.form.contractEndHint' | translate }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

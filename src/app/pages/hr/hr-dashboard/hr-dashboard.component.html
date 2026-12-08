@@ -1,0 +1,117 @@
+<div class="hr-page">
+  <!-- Header -->
+  <div class="hr-page-header">
+    <div>
+      <h1 class="hr-greeting">{{ greeting() }}@if (userName()) {, {{ userName() }}}!</h1>
+      <p class="hr-date">{{ today | date:'EEEE, d MMMM yyyy' }}</p>
+    </div>
+    <div class="flex gap-2">
+      <button pButton [label]="'hr.dashboard.markAttendance' | translate" icon="pi pi-calendar" class="p-button-outlined" routerLink="/hr/attendance"></button>
+      <button pButton [label]="'hr.dashboard.preparePayroll' | translate" icon="pi pi-wallet" routerLink="/hr/payroll"></button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="hr-loading"><i class="pi pi-spinner pi-spin"></i></div>
+  }
+
+  @if (data(); as d) {
+    <!-- Stat cards -->
+    <div class="hr-stat-grid">
+      <div class="hr-stat-card">
+        <span class="hr-stat-label">{{ 'hr.dashboard.employees' | translate }}</span>
+        <span class="hr-stat-value">{{ d.totalEmployees }}</span>
+        <span class="hr-stat-sub">{{ 'hr.dashboard.office' | translate }}</span>
+      </div>
+      <div class="hr-stat-card">
+        <span class="hr-stat-label">{{ 'hr.dashboard.absentToday' | translate }}</span>
+        <span class="hr-stat-value" [class.text-red-500]="d.absentToday > 0">{{ d.absentToday }}</span>
+        <span class="hr-stat-sub">{{ d.totalEmployees - d.absentToday }} {{ 'hr.dashboard.present' | translate }}</span>
+      </div>
+      <div class="hr-stat-card">
+        <span class="hr-stat-label">{{ 'hr.dashboard.absencesThisMonth' | translate }}</span>
+        <span class="hr-stat-value">{{ d.absencesByEmployee | sum:'count' }}</span>
+        <span class="hr-stat-sub">{{ 'hr.dashboard.people' | translate:{ n: absentPeople(d) } }}</span>
+      </div>
+      <div class="hr-stat-card">
+        <span class="hr-stat-label">{{ 'hr.dashboard.nextPayday' | translate }}</span>
+        <span class="hr-stat-value text-sm">{{ formatAMD(d.nextPayday.totalGross) }}</span>
+        <span class="hr-stat-sub">{{ nextPaydayDate }}</span>
+      </div>
+    </div>
+
+    <div class="hr-two-col">
+      <!-- Absences this month -->
+      <div class="hr-card">
+        <div class="hr-card-header">
+          <h3>{{ 'hr.dashboard.absencesMonth' | translate }}</h3>
+          <a routerLink="/hr/attendance" class="hr-link">{{ 'hr.dashboard.openAttendance' | translate }}</a>
+        </div>
+        @if (absentPeople(d) === 0) {
+          <p class="hr-empty">{{ 'hr.dashboard.noAbsences' | translate }}</p>
+        }
+        @for (emp of d.absencesByEmployee; track emp.name) {
+          @if (emp.count > 0) {
+            <div class="hr-absence-row">
+              <div class="hr-avatar-sm">{{ emp.name.slice(0,2) }}</div>
+              <span class="hr-absence-name">{{ emp.name }}</span>
+              <div class="hr-absence-bar-wrap">
+                <div class="hr-absence-bar" [style.width.%]="(emp.count / 10) * 100"></div>
+              </div>
+              <span class="hr-absence-count">{{ emp.count }}</span>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Payments -->
+      <div class="hr-card">
+        <div class="hr-card-header">
+          <h3>{{ 'hr.dashboard.payments' | translate }}</h3>
+          <a routerLink="/hr/payroll" class="hr-link">{{ 'hr.dashboard.allPayments' | translate }}</a>
+        </div>
+        <table class="hr-mini-table">
+          <thead>
+            <tr>
+              <th>{{ 'hr.dashboard.payday' | translate }}</th>
+              <th>{{ 'hr.dashboard.period' | translate }}</th>
+              <th class="text-right">{{ 'hr.dashboard.total' | translate }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (run of d.recentRuns; track run._id) {
+              <tr>
+                <td>{{ run.paidAt | date:'d MMM' }}</td>
+                <td>{{ run.half === 1 ? '1–15' : '16–' }} {{ run.month }}/{{ run.year }}</td>
+                <td class="text-right font-semibold">{{ run.totalGross | number }}</td>
+                <td><p-tag value="Paid" severity="success"></p-tag></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (d.recentRuns.length === 0) {
+          <p class="hr-empty">{{ 'hr.dashboard.noPayments' | translate }}</p>
+        }
+      </div>
+    </div>
+
+    <!-- Documents to check -->
+    @if (d.documentsToCheck.length > 0) {
+      <div class="hr-card mt-4">
+        <div class="hr-card-header">
+          <h3>{{ 'hr.dashboard.documentsToCheck' | translate }}</h3>
+        </div>
+        @for (alert of d.documentsToCheck; track alert.employee + alert.message) {
+          <a class="hr-doc-alert hr-doc-alert-link" [routerLink]="['/hr/employees', alert.employeeId]">
+            <i class="pi pi-exclamation-triangle text-orange-400"></i>
+            <span class="font-medium">{{ alert.employee }}</span>
+            <span class="text-surface-500">—</span>
+            <span>{{ alert.message }}</span>
+            <i class="pi pi-chevron-right hr-doc-alert-go"></i>
+          </a>
+        }
+      </div>
+    }
+  }
+</div>

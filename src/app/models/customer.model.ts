@@ -5,6 +5,7 @@ export enum CustomerStatus {
 }
 
 export interface ContactPerson {
+  _id?: string;
   contactPerson: string;
   position?: string;
   phone?: string;
@@ -38,6 +39,7 @@ export interface Customer {
   source?: string;
   lastContactedAt?: Date;
   nextFollowUpAt?: Date;
+  earliestNextStepDate?: Date | null;
   scheduledMeetingAt?: Date;
   isActive: boolean;
   createdBy?: { _id?: string; firstName?: string; lastName?: string } | string;

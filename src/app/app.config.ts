@@ -45,9 +45,12 @@ export const appConfig: ApplicationConfig = {
       deps: [TranslateService],
       multi: true
     },
-    importProvidersFrom([
-      NgxGoogleAnalyticsModule.forRoot(environment.googleAnalyticsId),
-      NgxGoogleAnalyticsRouterModule
-    ])
+    // Only register GA when a real measurement ID is configured
+    ...(environment.googleAnalyticsId && !environment.googleAnalyticsId.includes('X')
+      ? [importProvidersFrom([
+          NgxGoogleAnalyticsModule.forRoot(environment.googleAnalyticsId),
+          NgxGoogleAnalyticsRouterModule
+        ])]
+      : [])
   ]
 };

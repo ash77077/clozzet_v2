@@ -1,0 +1,121 @@
+<p-toast></p-toast>
+
+<div class="hr-page">
+  <div class="hr-page-header">
+    <div>
+      <h1 class="hr-page-title">{{ 'hr.reports.title' | translate }}</h1>
+      <p class="hr-page-subtitle">{{ monthLabel() }}</p>
+    </div>
+    <div class="flex gap-2 items-center">
+      <p-select [ngModel]="month()" [options]="monthOptions" optionLabel="label" optionValue="value"
+        (ngModelChange)="setMonth($event)" class="w-36"></p-select>
+      <p-select [ngModel]="year()" [options]="yearOptions" optionLabel="label" optionValue="value"
+        (ngModelChange)="setYear($event)" class="w-28"></p-select>
+    </div>
+  </div>
+
+  <div class="reports-grid">
+    @for (report of reports; track report.key) {
+      <div class="report-card">
+        <div class="report-icon">
+          <i [class]="'pi ' + report.icon"></i>
+        </div>
+        <div class="report-info">
+          <h3>{{ report.titleKey | translate }}</h3>
+          <p>{{ report.descKey | translate }}</p>
+        </div>
+        <div class="report-actions">
+          <button pButton icon="pi pi-eye"
+            [label]="'hr.reports.view' | translate"
+            class="p-button-sm"
+            (click)="openPreview(report)">
+          </button>
+          <button pButton icon="pi pi-file-excel"
+            [label]="'hr.reports.excel' | translate"
+            class="p-button-outlined p-button-sm p-button-success"
+            [loading]="isDownloading(report.key, 'excel')"
+            (click)="download(report.key, 'excel')">
+          </button>
+          <button pButton icon="pi pi-file"
+            [label]="'hr.reports.csv' | translate"
+            class="p-button-outlined p-button-sm"
+            [loading]="isDownloading(report.key, 'csv')"
+            (click)="download(report.key, 'csv')">
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Report preview -->
+<p-dialog [(visible)]="previewOpen" [modal]="true" [maximizable]="true" [draggable]="false" [dismissableMask]="true"
+  [style]="{ width: 'min(1200px, 96vw)' }" [contentStyle]="{ padding: '0' }" styleClass="report-preview-dialog">
+  <ng-template #header>
+    <div class="preview-title">
+      <span class="preview-name">{{ previewReport()?.titleKey ?? '' | translate }}</span>
+      @if (previewReport()?.key !== 'employee_list') {
+        <span class="preview-period">{{ monthLabel() }}</span>
+      }
+    </div>
+  </ng-template>
+
+  <div class="preview-toolbar">
+    <span class="preview-count">
+      @if (previewData(); as d) { {{ 'hr.reports.rowsCount' | translate:{ n: d.rows.length } }} }
+    </span>
+    <div class="flex gap-2">
+      <button pButton icon="pi pi-print" [label]="'hr.reports.print' | translate" class="p-button-sm"
+        [disabled]="!previewData()" (click)="printPreview()"></button>
+      <button pButton icon="pi pi-file-excel" [label]="'hr.reports.excel' | translate"
+        class="p-button-outlined p-button-sm p-button-success"
+        [loading]="isDownloading(previewReport()?.key ?? '', 'excel')"
+        (click)="download(previewReport()!.key, 'excel')"></button>
+      <button pButton icon="pi pi-file" [label]="'hr.reports.csv' | translate" class="p-button-outlined p-button-sm"
+        [loading]="isDownloading(previewReport()?.key ?? '', 'csv')"
+        (click)="download(previewReport()!.key, 'csv')"></button>
+    </div>
+  </div>
+
+  <div class="preview-body">
+    @if (previewLoading()) {
+      <div class="hr-loading"><i class="pi pi-spinner pi-spin"></i></div>
+    } @else {
+      @if (previewData(); as d) {
+        @if (d.rows.length === 0) {
+          <p class="preview-empty">{{ 'hr.reports.noData' | translate }}</p>
+        } @else {
+          <table class="preview-table">
+            <thead>
+              <tr>
+                @for (h of d.header; track $index) {
+                  <th [class.num]="numericCols().has($index)">{{ h }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of d.rows; track $index) {
+                <tr>
+                  @for (h of d.header; track $index; let i = $index) {
+                    <td [class.num]="numericCols().has(i)">{{ formatCell(row[i]) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+            @if (totals(); as t) {
+              <tfoot>
+                <tr>
+                  @for (v of t; track $index; let i = $index) {
+                    <td [class.num]="numericCols().has(i)">
+                      {{ i === 0 ? ('hr.reports.total' | translate) : (v === null ? '' : (v | number)) }}
+                    </td>
+                  }
+                </tr>
+              </tfoot>
+            }
+          </table>
+        }
+      }
+    }
+  </div>
+</p-dialog>

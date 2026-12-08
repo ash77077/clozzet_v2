@@ -1,0 +1,264 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+@if (loading()) {
+  <div class="hr-loading"><i class="pi pi-spinner pi-spin"></i></div>
+}
+
+@if (employee(); as emp) {
+<div class="hr-page">
+  <!-- Breadcrumb -->
+  <div class="hr-breadcrumb">
+    <a routerLink="/hr/employees">{{ 'hr.employees.title' | translate }}</a>
+    <span class="sep">/</span>
+    <span class="current">{{ emp.firstName }} {{ emp.lastName }}</span>
+  </div>
+
+  <!-- Profile header -->
+  <div class="hr-page-header">
+    <div class="flex items-center gap-4">
+      <div class="hr-avatar hr-avatar-lg" [style.background]="getAvatarColor(emp)">{{ getInitials(emp) }}</div>
+      <div>
+        <h1 class="hr-page-title">{{ emp.firstName }} {{ emp.lastName }}</h1>
+        <p class="hr-page-subtitle">{{ emp.position }} · {{ emp.department }} · since {{ emp.startDate | date:'d MMM yyyy' }}</p>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button pButton [label]="'common.edit' | translate" icon="pi pi-pencil" class="p-button-outlined" [routerLink]="['/hr/employees', emp._id, 'edit']"></button>
+      <button pButton [label]="'hr.profile.addAdjustment' | translate" icon="pi pi-plus" (click)="openAdjDialog()"></button>
+    </div>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="hr-stat-grid mb-4">
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.profile.absences' | translate }} · {{ monthLabel() }}</span>
+      <span class="hr-stat-value">{{ absenceCount() }}@if (halfDayCount() > 0) { + {{ halfDayCount() === 1 ? '½' : halfDayCount() + '×½' }}}</span>
+    </div>
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.profile.daysWorked' | translate }} · {{ monthLabel() }}</span>
+      <span class="hr-stat-value">{{ daysWorked() }}</span>
+    </div>
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.profile.paidThisYear' | translate }}</span>
+      <span class="hr-stat-value text-sm">{{ paymentHistory() | sum:'toPay' | number }} AMD</span>
+    </div>
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.profile.openAdvance' | translate }}</span>
+      <span class="hr-stat-value text-sm" [class.text-orange-600]="openAdvanceTotal() > 0">{{ openAdvanceTotal() | number }} AMD</span>
+    </div>
+  </div>
+
+  <div class="profile-cols">
+    <!-- Left column -->
+    <div class="profile-left">
+      <!-- Details -->
+      <div class="hr-card mb-4">
+        <h3 class="hr-card-title">{{ 'hr.profile.details' | translate }}</h3>
+        <div class="detail-row">
+          <span class="detail-label">{{ 'hr.form.department' | translate }}</span>
+          <span class="dept-badge" [ngClass]="'dept-' + emp.department.toLowerCase()">{{ emp.department }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">{{ 'hr.form.phone' | translate }}</span>
+          <span>{{ emp.phone }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">{{ 'hr.form.startDate' | translate }}</span>
+          <span>{{ emp.startDate | date:'d MMM yyyy' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">{{ 'hr.form.payType' | translate }}</span>
+          <span class="dept-badge dept-office">{{ emp.payType === 'daily_wage' ? 'Daily wage' : 'Monthly salary' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">{{ 'hr.form.rate' | translate }}</span>
+          <span>{{ emp.rate | number }} AMD / {{ emp.payType === 'daily_wage' ? 'day' : 'month' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">{{ 'hr.form.split' | translate }}</span>
+          <span>{{ emp.cashPercent }}% cash · {{ emp.bankPercent }}% bank</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">{{ 'hr.form.bankAccount' | translate }}</span>
+          <span>{{ emp.bankAccount }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">{{ 'hr.form.passport' | translate }}</span>
+          <span>{{ emp.passportNumber }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">{{ 'hr.form.psn' | translate }}</span>
+          <span>{{ emp.psn || '—' }}</span>
+        </div>
+        @if (emp.tin) {
+          <div class="detail-row">
+            <span class="detail-label">{{ 'hr.form.tin' | translate }}</span>
+            <span>{{ emp.tin }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Documents -->
+      <div class="hr-card">
+        <div class="hr-card-header">
+          <h3>{{ 'hr.profile.documents' | translate }}</h3>
+          <button pButton [label]="'hr.docs.addOther' | translate" class="p-button-text p-button-sm" icon="pi pi-plus"
+            [loading]="uploadingType() === 'other'" (click)="pickFile(fileInput, 'other')"></button>
+        </div>
+        <input #fileInput type="file" hidden [accept]="acceptedFiles" (change)="onFilePicked($event)" />
+
+        @for (type of requiredDocTypes; track type) {
+          @let doc = docOf(type);
+          <div class="doc-row">
+            <div class="doc-info">
+              <div class="text-sm font-medium">{{ 'hr.docType.' + type | translate }}</div>
+              @if (doc) {
+                <div class="doc-file">{{ doc.filename }} · {{ doc.createdAt | date:'d MMM yyyy' }}</div>
+              } @else {
+                <div class="doc-missing">{{ 'hr.form.notUploaded' | translate }}</div>
+              }
+            </div>
+            <div class="doc-actions">
+              @if (doc) {
+                <button pButton icon="pi pi-eye" class="p-button-text p-button-sm" [attr.aria-label]="'hr.docs.view' | translate"
+                  [loading]="busyDocId() === doc._id" (click)="viewDoc(doc)"></button>
+                <button pButton icon="pi pi-download" class="p-button-text p-button-sm" [attr.aria-label]="'hr.docs.download' | translate"
+                  (click)="downloadDoc(doc)"></button>
+              }
+              <button pButton [label]="(doc ? 'hr.docs.replace' : 'hr.profile.upload') | translate"
+                [icon]="doc ? 'pi pi-refresh' : 'pi pi-upload'"
+                class="p-button-sm" [class.p-button-outlined]="!!doc"
+                [loading]="uploadingType() === type" (click)="pickFile(fileInput, type)"></button>
+            </div>
+          </div>
+        }
+
+        @for (doc of otherDocs(); track doc._id) {
+          <div class="doc-row">
+            <div class="doc-info">
+              <div class="text-sm font-medium">{{ 'hr.docType.' + doc.type | translate }}</div>
+              <div class="doc-file">{{ doc.filename }} · {{ doc.createdAt | date:'d MMM yyyy' }}</div>
+            </div>
+            <div class="doc-actions">
+              <button pButton icon="pi pi-eye" class="p-button-text p-button-sm" [attr.aria-label]="'hr.docs.view' | translate"
+                [loading]="busyDocId() === doc._id" (click)="viewDoc(doc)"></button>
+              <button pButton icon="pi pi-download" class="p-button-text p-button-sm" [attr.aria-label]="'hr.docs.download' | translate"
+                (click)="downloadDoc(doc)"></button>
+              <button pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" [attr.aria-label]="'hr.docs.delete' | translate"
+                (click)="deleteDoc(doc)"></button>
+            </div>
+          </div>
+        }
+        <p class="doc-hint">{{ 'hr.docs.hint' | translate }}</p>
+      </div>
+    </div>
+
+    <!-- Right column -->
+    <div class="profile-right">
+      <!-- Attendance calendar -->
+      <div class="hr-card mb-4">
+        <div class="hr-card-header">
+          <h3>{{ 'hr.attendance.title' | translate }} · {{ monthLabel() }}</h3>
+          <div class="flex gap-2">
+            <button pButton icon="pi pi-chevron-left" class="p-button-text p-button-sm" (click)="prevMonth()"></button>
+            <button pButton icon="pi pi-chevron-right" class="p-button-text p-button-sm" (click)="nextMonth()"></button>
+          </div>
+        </div>
+        <!-- Legend -->
+        <div class="cal-legend">
+          <span class="cal-legend-item"><span class="cal-dot cal-present"></span> Present</span>
+          <span class="cal-legend-item"><span class="cal-dot cal-half"></span> Half day</span>
+          <span class="cal-legend-item"><span class="cal-dot cal-absent"></span> Absent</span>
+          <span class="cal-legend-item"><span class="cal-dot cal-sunday"></span> Day off / future</span>
+        </div>
+        <!-- Day headers -->
+        <div class="cal-grid">
+          @for (d of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']; track d) {
+            <div class="cal-header">{{ d }}</div>
+          }
+          @for (day of calendarDays(); track $index) {
+            <div class="cal-cell" [ngClass]="getDayClass(day)" [class.cal-today]="day.isToday">
+              @if (day.day) { {{ day.day }} }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Payment history -->
+      <div class="hr-card">
+        <div class="hr-card-header">
+          <h3>{{ 'hr.profile.paymentHistory' | translate }}</h3>
+        </div>
+        <table class="hr-mini-table">
+          <thead>
+            <tr>
+              <th>{{ 'hr.payroll.paidOn' | translate }}</th>
+              <th>{{ 'hr.payroll.period' | translate }}</th>
+              <th>{{ 'hr.payroll.days' | translate }}</th>
+              <th class="text-right">{{ 'hr.payroll.total' | translate }}</th>
+              <th class="text-right">{{ 'hr.payroll.cash' | translate }}</th>
+              <th class="text-right">{{ 'hr.payroll.bank' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of paymentHistory(); track line.run._id) {
+              <tr>
+                <td>{{ line.run.paidAt | date:'d MMM' }}</td>
+                <td>{{ halfLabel(line.run.half, line.run.month, line.run.year) }}</td>
+                <td>{{ line.daysWorked }}</td>
+                <td class="text-right font-semibold">{{ line.toPay | number }}</td>
+                <td class="text-right">{{ line.cash | number }}</td>
+                <td class="text-right">{{ line.bank | number }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="text-center text-surface-400 py-4">No payments yet</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Adjustment dialog -->
+<p-dialog
+  [(visible)]="showAdjDialog"
+  [header]="'hr.profile.addAdjustment' | translate"
+  [modal]="true"
+  [style]="{width:'440px'}">
+  <div class="flex flex-col gap-4 pt-2">
+    <div>
+      <label class="block text-sm mb-1">{{ 'hr.adjustment.type' | translate }}</label>
+      <p-select [(ngModel)]="adjForm.type" [options]="adjTypeOptions" optionLabel="label" optionValue="value" class="w-full"></p-select>
+    </div>
+    <div>
+      <label class="block text-sm mb-1">{{ 'hr.adjustment.amount' | translate }} (AMD)</label>
+      <p-inputNumber [(ngModel)]="adjForm.amount" [min]="1" class="w-full"></p-inputNumber>
+    </div>
+    <div>
+      <label class="block text-sm mb-1">{{ 'hr.adjustment.effectiveDate' | translate }}</label>
+      <p-datepicker
+        [ngModel]="adjDateVal"
+        (ngModelChange)="setAdjDate($event)"
+        dateFormat="dd.mm.yy"
+        [firstDayOfWeek]="1"
+        [showIcon]="true"
+        styleClass="w-full">
+      </p-datepicker>
+    </div>
+    <div>
+      <label class="block text-sm mb-1">{{ 'hr.adjustment.installments' | translate }}</label>
+      <p-inputNumber [(ngModel)]="adjForm.installments" [min]="1" class="w-full"></p-inputNumber>
+    </div>
+    <div>
+      <label class="block text-sm mb-1">{{ 'hr.adjustment.note' | translate }}</label>
+      <input pInputText [(ngModel)]="adjForm.note" class="w-full" />
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton [label]="'common.cancel' | translate" class="p-button-outlined" (click)="showAdjDialog = false"></button>
+    <button pButton [label]="'common.save' | translate" (click)="saveAdj()"></button>
+  </ng-template>
+</p-dialog>

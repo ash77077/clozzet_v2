@@ -1104,6 +1104,147 @@
 }
 
 /* ============================================
+   ADMIN KPI CARDS
+   ============================================ */
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  text-decoration: none;
+  color: inherit;
+  background: var(--bg-card);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    border-color: var(--accent);
+  }
+
+  &.kc-alert {
+    border-color: var(--color-danger);
+    box-shadow: 0 2px 8px rgba(231,76,60,0.15);
+  }
+
+  .kc-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+
+    &.kc-blue   { background: rgba(59,130,246,0.12);  color: #3b82f6; }
+    &.kc-green  { background: rgba(16,185,129,0.12);  color: #10b981; }
+    &.kc-purple { background: rgba(139,92,246,0.12);  color: #8b5cf6; }
+    &.kc-red    { background: rgba(239,68,68,0.12);   color: #ef4444; }
+    &.kc-orange { background: rgba(249,115,22,0.12);  color: #f97316; }
+    &.kc-teal   { background: rgba(20,184,166,0.12);  color: #14b8a6; }
+  }
+
+  .kc-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .kc-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .kc-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-top: 0.2rem;
+  }
+
+  .kc-sub {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    opacity: 0.75;
+    margin-top: 0.15rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ============================================
+   ORDER STATUS GRID
+   ============================================ */
+
+.order-status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0;
+}
+
+.order-status-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0.75rem;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .osc-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 0.4rem;
+    text-align: center;
+  }
+
+  .osc-count {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+
+  &.os-pending    { border-top: 3px solid #f59e0b; }
+  &.os-waiting    { border-top: 3px solid #3b82f6; }
+  &.os-inprogress { border-top: 3px solid #8b5cf6; }
+  &.os-printing   { border-top: 3px solid #06b6d4; }
+  &.os-qc         { border-top: 3px solid #f97316; }
+  &.os-packaging  { border-top: 3px solid #10b981; }
+  &.os-done       { border-top: 3px solid #22c55e; }
+  &.os-hold       { border-top: 3px solid #94a3b8; }
+}
+
+/* ============================================
    CLIENT DASHBOARD STYLES
    ============================================ */
 

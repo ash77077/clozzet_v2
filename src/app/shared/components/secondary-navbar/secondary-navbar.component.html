@@ -7,7 +7,7 @@
     <div class="drawer-logo">
       <span class="drawer-logo-text">Clozzet</span>
     </div>
-    <button class="drawer-close-btn" (click)="closeDrawer()">
+    <button class="drawer-close-btn" aria-label="Close menu" (click)="closeDrawer()">
       <i class="pi pi-times"></i>
     </button>
   </div>
@@ -39,6 +39,12 @@
     <a routerLink="/crm-dashboard" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-sitemap"></i><span>{{ 'secondaryNav.crmDashboard' | translate }}</span>
     </a>
+    <a routerLink="/pipeline" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
+      <i class="pi pi-chart-line"></i><span>{{ 'secondaryNav.pipeline' | translate }}</span>
+    </a>
+    <a routerLink="/quotes" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
+      <i class="pi pi-file-edit"></i><span>{{ 'secondaryNav.quotes' | translate }}</span>
+    </a>
     <a routerLink="/meetings" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-calendar"></i><span>Meetings</span>
     </a>
@@ -56,14 +62,18 @@
     <a routerLink="/users" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-users"></i><span>{{ 'secondaryNav.users' | translate }}</span>
     </a>
-    <a routerLink="/companies" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
-      <i class="pi pi-building"></i><span>{{ 'secondaryNav.companies' | translate }}</span>
-    </a>
     <a routerLink="/employees" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-id-card"></i><span>{{ 'secondaryNav.employees' | translate }}</span>
     </a>
+    <a routerLink="/hr" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
+      <i class="pi pi-briefcase"></i><span>{{ 'secondaryNav.hr' | translate }}</span>
+    </a>
     <a routerLink="/manager-kpi" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-chart-bar"></i><span>{{ 'secondaryNav.managerKpi' | translate }}</span>
+    </a>
+    <div class="drawer-divider"></div>
+    <a routerLink="/settings" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
+      <i class="pi pi-cog"></i><span>Կարգավորումներ</span>
     </a>
   </nav>
 
@@ -77,6 +87,12 @@
     </a>
     <a routerLink="/crm-dashboard" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-sitemap"></i><span>{{ 'secondaryNav.crmDashboard' | translate }}</span>
+    </a>
+    <a routerLink="/pipeline" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
+      <i class="pi pi-chart-line"></i><span>{{ 'secondaryNav.pipeline' | translate }}</span>
+    </a>
+    <a routerLink="/quotes" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
+      <i class="pi pi-file-edit"></i><span>{{ 'secondaryNav.quotes' | translate }}</span>
     </a>
     <a routerLink="/meetings" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-calendar"></i><span>Meetings</span>
@@ -110,7 +126,7 @@
 <nav class="secondary-navbar" *ngIf="isAuthenticated">
   <div class="secondary-navbar-container">
     <!-- Hamburger menu button -->
-    <button class="hamburger-btn" (click)="openDrawer($event)">
+    <button class="hamburger-btn" aria-label="Open menu" (click)="openDrawer($event)">
       <i class="pi pi-bars"></i>
     </button>
 
@@ -134,6 +150,18 @@
             <a routerLink="/crm-dashboard" class="nav-link" routerLinkActive="active">
               <i class="pi pi-sitemap"></i>
               <span>{{ 'secondaryNav.crmDashboard' | translate }}</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/pipeline" class="nav-link" routerLinkActive="active">
+              <i class="pi pi-chart-line"></i>
+              <span>{{ 'secondaryNav.pipeline' | translate }}</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/quotes" class="nav-link" routerLinkActive="active">
+              <i class="pi pi-file-edit"></i>
+              <span>{{ 'secondaryNav.quotes' | translate }}</span>
             </a>
           </li>
           <li class="nav-item">
@@ -175,9 +203,27 @@
             </a>
           </li>
           <li class="nav-item">
+            <a routerLink="/pipeline" class="nav-link" routerLinkActive="active">
+              <i class="pi pi-chart-line"></i>
+              <span>{{ 'secondaryNav.pipeline' | translate }}</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/quotes" class="nav-link" routerLinkActive="active">
+              <i class="pi pi-file-edit"></i>
+              <span>{{ 'secondaryNav.quotes' | translate }}</span>
+            </a>
+          </li>
+          <li class="nav-item">
             <a routerLink="/meetings" class="nav-link" routerLinkActive="active">
               <i class="pi pi-calendar"></i>
               <span>Meetings</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/hr" class="nav-link" routerLinkActive="active">
+              <i class="pi pi-briefcase"></i>
+              <span>{{ 'secondaryNav.hr' | translate }}</span>
             </a>
           </li>
         </ul>
@@ -237,47 +283,6 @@
             {{ 'secondaryNav.dashboard' | translate }}
           </button>
 
-          <!-- Other Section (Admin only) -->
-          <ng-container *ngIf="isAdmin()">
-            <div class="user-dropdown-divider"></div>
-            <div class="user-dropdown-section">
-              <button class="user-dropdown-section-title dropdown-toggle" (click)="toggleOtherSection($event)">
-                <i class="pi pi-th-large"></i>
-                {{ 'secondaryNav.other' | translate }}
-                <i class="pi pi-chevron-down chevron-icon" [class.rotated]="showOtherSection"></i>
-              </button>
-              <div class="user-dropdown-subsection" [class.expanded]="showOtherSection">
-                <button class="user-dropdown-item sub-item" routerLink="/product-management" (click)="showUserMenu = false">
-                  <i class="pi pi-box"></i>
-                  {{ 'secondaryNav.products' | translate }}
-                </button>
-                <button class="user-dropdown-item sub-item" routerLink="/retail-sales" (click)="showUserMenu = false">
-                  <i class="pi pi-shopping-bag"></i>
-                  {{ 'secondaryNav.retailSales' | translate }}
-                </button>
-                <button class="user-dropdown-item sub-item" routerLink="/expo-sales" (click)="showUserMenu = false">
-                  <i class="pi pi-shop"></i>
-                  {{ 'secondaryNav.expoSales' | translate }}
-                </button>
-                <button class="user-dropdown-item sub-item" routerLink="/users" (click)="showUserMenu = false">
-                  <i class="pi pi-users"></i>
-                  {{ 'secondaryNav.users' | translate }}
-                </button>
-                <button class="user-dropdown-item sub-item" routerLink="/companies" (click)="showUserMenu = false">
-                  <i class="pi pi-building"></i>
-                  {{ 'secondaryNav.companies' | translate }}
-                </button>
-                <button class="user-dropdown-item sub-item" routerLink="/employees" (click)="showUserMenu = false">
-                  <i class="pi pi-id-card"></i>
-                  {{ 'secondaryNav.employees' | translate }}
-                </button>
-                <button class="user-dropdown-item sub-item" routerLink="/manager-kpi" (click)="showUserMenu = false">
-                  <i class="pi pi-chart-bar"></i>
-                  {{ 'secondaryNav.managerKpi' | translate }}
-                </button>
-              </div>
-            </div>
-          </ng-container>
 
           <div class="user-dropdown-divider"></div>
           <!-- Dark Mode Toggle -->

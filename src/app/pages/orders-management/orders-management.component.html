@@ -17,10 +17,6 @@
       <p class="page-description">Track and manage all orders across every stage</p>
     </div>
     <div class="header-right">
-      <button class="test-reminder-btn" (click)="testDeadlineReminder()" *ngIf="isAdmin()" pTooltip="Send Telegram deadline reminder now">
-        <i class="pi pi-send"></i>
-        Test Reminder
-      </button>
       <button class="add-order-btn" (click)="openAddOrderDialog()" *ngIf="isAdminOrManager()">
         <i class="pi pi-plus"></i>
         Add Order
@@ -253,7 +249,7 @@
               </span>
               <span class="meta-pill" [class.pill-urgent]="isDeadlineUrgent(order.deadline)">
                 <i class="pi pi-calendar"></i>
-                {{ formatDate(order.deadline) }}
+                {{ order.deadline | appDate }}
               </span>
               <span class="meta-pill" *ngIf="order.clothType">
                 <i class="pi pi-tag"></i>
@@ -314,7 +310,7 @@
             <p-tag [value]="getStatusLabel(order.status)" [severity]="getStatusSeverity(order.status)"></p-tag>
           </td>
           <td>
-            <span [class.deadline-urgent]="isDeadlineUrgent(order.deadline)">{{ formatDate(order.deadline) }}</span>
+            <span [class.deadline-urgent]="isDeadlineUrgent(order.deadline)">{{ order.deadline | appDate }}</span>
           </td>
           <td>
             <div class="action-group">
@@ -433,19 +429,19 @@
                 <div class="creator-info">
                   <span class="creator-role">Created by</span>
                   <span class="creator-name">{{ selectedOrder.salesPerson }}</span>
-                  <span class="creator-date">{{ formatDate(selectedOrder.createdAt) }}</span>
+                  <span class="creator-date">{{ selectedOrder.createdAt | appDate }}</span>
                 </div>
               </div>
               <div class="dates-strip">
                 <div class="date-chip">
                   <i class="pi pi-play-circle"></i>
                   <span class="dc-label">Start</span>
-                  <span class="dc-value">{{ selectedOrder.startDate ? formatDate(selectedOrder.startDate) : '—' }}</span>
+                  <span class="dc-value">{{ selectedOrder.startDate ? (selectedOrder.startDate | appDate) : '—' }}</span>
                 </div>
                 <div class="date-chip" [class.urgent-chip]="isDeadlineUrgent(selectedOrder.deadline)">
                   <i class="pi pi-flag"></i>
                   <span class="dc-label">Deadline</span>
-                  <span class="dc-value">{{ formatDate(selectedOrder.deadline) }}</span>
+                  <span class="dc-value">{{ selectedOrder.deadline | appDate }}</span>
                 </div>
                 <div class="date-chip">
                   <i class="pi pi-box"></i>
@@ -470,6 +466,24 @@
                 <div class="detail-row">
                   <span class="dk">Sales Person</span>
                   <span class="dv">{{ selectedOrder.salesPerson }}</span>
+                </div>
+                <div class="detail-row" *ngIf="selectedOrder.customerId">
+                  <span class="dk">{{ 'orders.detail.customer' | translate }}</span>
+                  <a class="dv link-chip" [routerLink]="['/customer-profile', selectedOrder.customerId]">
+                    <i class="pi pi-building mr-1"></i>{{ selectedOrder.companyName || selectedOrder.customerId }}
+                  </a>
+                </div>
+                <div class="detail-row" *ngIf="selectedOrder.dealId">
+                  <span class="dk">{{ 'orders.detail.deal' | translate }}</span>
+                  <a class="dv link-chip" [routerLink]="['/pipeline']" [queryParams]="{ deal: selectedOrder.dealId }">
+                    <i class="pi pi-briefcase mr-1"></i>{{ selectedOrder.dealId }}
+                  </a>
+                </div>
+                <div class="detail-row" *ngIf="selectedOrder.quoteId">
+                  <span class="dk">{{ 'orders.detail.quote' | translate }}</span>
+                  <a class="dv link-chip" [routerLink]="['/quotes', selectedOrder.quoteId]">
+                    <i class="pi pi-file mr-1"></i>{{ selectedOrder.quoteNumber || selectedOrder.quoteId }}
+                  </a>
                 </div>
                 <div class="detail-row" *ngIf="selectedOrder.specialInstructions">
                   <span class="dk">Instructions</span>
@@ -582,11 +596,11 @@
 
                   <div class="product-details-grid">
                     <div class="product-detail-row">
-                      <span class="pdk">Cloth Type</span>
+                      <span class="pdk">Հագուստի տեսակ</span>
                       <span class="pdv">{{ product.clothType }}</span>
                     </div>
                     <div class="product-detail-row" *ngIf="product.textileType">
-                      <span class="pdk">Textile</span>
+                      <span class="pdk">Գործվածք</span>
                       <span class="pdv">{{ product.textileType }}</span>
                     </div>
                     <div class="product-detail-row" *ngIf="product.designMethod">
@@ -668,11 +682,11 @@
               <h4 class="jira-section-label"><i class="pi pi-box"></i> Product Details</h4>
               <div class="detail-grid">
                 <div class="detail-row" *ngIf="selectedOrder.clothType">
-                  <span class="dk">Cloth Type</span>
+                  <span class="dk">Հագուստի տեսակ</span>
                   <span class="dv">{{ selectedOrder.clothType }}</span>
                 </div>
                 <div class="detail-row" *ngIf="selectedOrder.textileType">
-                  <span class="dk">Textile</span>
+                  <span class="dk">Գործվածք</span>
                   <span class="dv">{{ selectedOrder.textileType }}</span>
                 </div>
                 <div class="detail-row" *ngIf="selectedOrder.designMethod || selectedOrder.printingMethod">
@@ -887,7 +901,7 @@
                       item.type === 'print'          ? 'printed order'    : ''
                     }}</span>
                   </div>
-                  <span class="act-date" [pTooltip]="formatFullDate(item.date)" tooltipPosition="top">{{ formatActivityDate(item.date) }}</span>
+                  <span class="act-date" [pTooltip]="item.date | appDate:'time'" tooltipPosition="top">{{ formatActivityDate(item.date) }}</span>
                 </div>
 
                 <div class="act-body">
@@ -1188,36 +1202,26 @@
           <!-- Product Details -->
           <div class="form-grid">
             <div class="form-field">
-              <label class="field-label required">Cloth Type</label>
-              <div class="select-with-add" *ngIf="!showAddClothType[i]">
-                <p-select formControlName="clothType" [options]="clothTypes" placeholder="Select cloth type" styleClass="full-width" appendTo="body" [class.ng-invalid]="isProductFieldInvalid(i, 'clothType')"></p-select>
-                <button type="button" class="btn-add-type" (click)="showAddClothType[i] = true; newClothTypeLabel[i] = ''" pTooltip="Add new cloth type">
-                  <i class="pi pi-plus"></i>
-                </button>
-              </div>
-              <div class="inline-add-type" *ngIf="showAddClothType[i]">
-                <input type="text" class="add-type-input" [(ngModel)]="newClothTypeLabel[i]" [ngModelOptions]="{standalone: true}"
-                  placeholder="New cloth type name" (keydown.enter)="confirmAddClothType(i)" (keydown.escape)="showAddClothType[i] = false" autofocus />
-                <button type="button" class="btn-confirm-type" (click)="confirmAddClothType(i)" [disabled]="!newClothTypeLabel[i]?.trim()"><i class="pi pi-check"></i></button>
-                <button type="button" class="btn-cancel-type" (click)="showAddClothType[i] = false"><i class="pi pi-times"></i></button>
-              </div>
+              <label class="field-label required">Հագուստի տեսակ</label>
+              <p-select formControlName="clothType"
+                [options]="clothTypes" optionLabel="nameArm" optionValue="nameArm"
+                placeholder="Ընտրեք տեսակ" styleClass="full-width" appendTo="body"
+                [filter]="true" filterBy="nameArm"
+                (onChange)="onClothTypeChange(i)"
+                [class.ng-invalid]="isProductFieldInvalid(i, 'clothType')">
+              </p-select>
               <span class="field-error" *ngIf="isProductFieldInvalid(i, 'clothType')">{{ getProductFieldError(i, 'clothType') }}</span>
             </div>
 
             <div class="form-field">
-              <label class="field-label required">Textile Type</label>
-              <div class="select-with-add" *ngIf="!showAddTextileType[i]">
-                <p-select formControlName="textileType" [options]="textileTypes" placeholder="Select textile" styleClass="full-width" appendTo="body" [class.ng-invalid]="isProductFieldInvalid(i, 'textileType')"></p-select>
-                <button type="button" class="btn-add-type" (click)="showAddTextileType[i] = true; newTextileTypeLabel[i] = ''" pTooltip="Add new textile type">
-                  <i class="pi pi-plus"></i>
-                </button>
-              </div>
-              <div class="inline-add-type" *ngIf="showAddTextileType[i]">
-                <input type="text" class="add-type-input" [(ngModel)]="newTextileTypeLabel[i]" [ngModelOptions]="{standalone: true}"
-                  placeholder="New textile type name" (keydown.enter)="confirmAddTextileType(i)" (keydown.escape)="showAddTextileType[i] = false" autofocus />
-                <button type="button" class="btn-confirm-type" (click)="confirmAddTextileType(i)" [disabled]="!newTextileTypeLabel[i]?.trim()"><i class="pi pi-check"></i></button>
-                <button type="button" class="btn-cancel-type" (click)="showAddTextileType[i] = false"><i class="pi pi-times"></i></button>
-              </div>
+              <label class="field-label required">Գործվածքի տեսակ</label>
+              <p-select formControlName="textileType"
+                [options]="getFabricOptionsForProduct(i)" optionLabel="nameArm" optionValue="nameArm"
+                placeholder="Ընտրեք գործվածք" styleClass="full-width" appendTo="body"
+                [filter]="true" filterBy="nameArm"
+                [class.ng-invalid]="isProductFieldInvalid(i, 'textileType')"
+                (onChange)="onFabricTypeChange(i)">
+              </p-select>
               <span class="field-error" *ngIf="isProductFieldInvalid(i, 'textileType')">{{ getProductFieldError(i, 'textileType') }}</span>
             </div>
 
@@ -1227,8 +1231,13 @@
             </div>
 
             <div class="form-field">
-              <label class="field-label">Colors</label>
-              <input pInputText formControlName="colors" placeholder="e.g. Black, White, Navy" class="full-width" />
+              <label class="field-label">Գույն</label>
+              <p-multiselect formControlName="colors"
+                [options]="getColorOptionsForProduct(i)" optionLabel="nameArm" optionValue="nameArm"
+                placeholder="Ընտրեք գույներ" styleClass="full-width" appendTo="body"
+                [filter]="true" filterBy="nameArm"
+                [emptyMessage]="getColorOptionsForProduct(i).length === 0 ? 'Նախ ընտրեք գործվածք' : 'Գույն չի գտնվել'">
+              </p-multiselect>
             </div>
 
             <div class="form-field">
@@ -1659,7 +1668,7 @@
             <p-datepicker
               formControlName="startDate"
               [showIcon]="true"
-              dateFormat="yy-mm-dd"
+              dateFormat="dd.mm.yy"
               placeholder="Select start date"
               appendTo="body"
               styleClass="full-width">
@@ -1671,7 +1680,7 @@
             <p-datepicker
               formControlName="deadline"
               [showIcon]="true"
-              dateFormat="yy-mm-dd"
+              dateFormat="dd.mm.yy"
               placeholder="Select deadline"
               appendTo="body"
               styleClass="full-width"

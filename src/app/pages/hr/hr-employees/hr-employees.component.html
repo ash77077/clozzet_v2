@@ -1,0 +1,91 @@
+<div class="hr-page">
+  <div class="hr-page-header">
+    <div>
+      <h1 class="hr-page-title">{{ 'hr.employees.title' | translate }}</h1>
+      <p class="hr-page-subtitle">
+        {{ counts().all }} {{ 'hr.employees.active' | translate }} ·
+        {{ counts().production }} {{ 'hr.employees.production' | translate }} ·
+        {{ counts().officeAndSales }} {{ 'hr.employees.officeSales' | translate }}
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <button pButton [label]="'hr.employees.addEmployee' | translate" icon="pi pi-plus" routerLink="/hr/employees/new"></button>
+    </div>
+  </div>
+
+  <!-- Filter tabs + search -->
+  <div class="flex items-center justify-between mb-4">
+    <div class="hr-filter-tabs">
+      <button class="hr-filter-tab" [class.active]="activeFilter() === 'all'" (click)="setFilter('all')">
+        {{ 'hr.employees.all' | translate }} {{ counts().all }}
+      </button>
+      <button class="hr-filter-tab" [class.active]="activeFilter() === 'Production'" (click)="setFilter('Production')">
+        {{ 'hr.employees.production' | translate }} {{ counts().production }}
+      </button>
+      <button class="hr-filter-tab" [class.active]="activeFilter() === 'Office'" (click)="setFilter('Office')">
+        {{ 'hr.employees.officeSales' | translate }} {{ counts().officeAndSales }}
+      </button>
+      <button class="hr-filter-tab" [class.active]="activeFilter() === 'Former'" (click)="setFilter('Former')">
+        {{ 'hr.employees.former' | translate }} {{ counts().former }}
+      </button>
+    </div>
+    <input pInputText
+      [placeholder]="'hr.employees.searchPlaceholder' | translate"
+      [ngModel]="search()" (ngModelChange)="search.set($event)"
+      class="w-72" />
+  </div>
+
+  @if (loading()) {
+    <div class="hr-loading"><i class="pi pi-spinner pi-spin"></i></div>
+  }
+
+  <!-- Table -->
+  <div class="hr-card p-0">
+    <table class="hr-table">
+      <thead>
+        <tr>
+          <th>{{ 'hr.employees.employee' | translate }}</th>
+          <th>{{ 'hr.employees.department' | translate }}</th>
+          <th>{{ 'hr.employees.pay' | translate }}</th>
+          <th>{{ 'hr.employees.absences' | translate }}</th>
+          <th>{{ 'hr.employees.lastPaid' | translate }}</th>
+          <th>{{ 'hr.employees.documents' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (emp of filtered(); track emp._id) {
+          <tr class="hr-table-row" tabindex="0" role="link" [attr.aria-label]="emp.firstName + ' ' + emp.lastName"
+              (click)="openProfile(emp._id)" (keydown.enter)="openProfile(emp._id)">
+            <td>
+              <div class="flex items-center gap-3">
+                <div class="hr-avatar" [style.background]="getAvatarColor(emp)">{{ getInitials(emp) }}</div>
+                <div>
+                  <div class="font-medium text-sm">{{ emp.firstName }} {{ emp.lastName }}</div>
+                  <div class="text-xs text-surface-400">{{ emp.position }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="dept-badge" [ngClass]="getDeptClass(emp.department)">{{ emp.department }}</span>
+            </td>
+            <td class="text-sm">{{ formatPay(emp) }}</td>
+            <td class="text-sm" [class.text-red-500]="(emp.absencesThisMonth ?? 0) > 0">
+              {{ emp.absencesThisMonth ?? 0 }}
+            </td>
+            <td class="text-sm font-medium">
+              {{ emp.lastPayment ? (emp.lastPayment | number) : '—' }}
+            </td>
+            <td>
+              <p-tag [value]="emp.docStatus || 'Complete'" [severity]="getDocTagSeverity(emp.docStatus || '')"></p-tag>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="text-center text-surface-400 py-8">{{ 'hr.employees.noResults' | translate }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="text-xs text-surface-400 px-4 py-3">{{ 'hr.employees.hint' | translate }}</p>
+  </div>
+</div>
