@@ -24,6 +24,10 @@ export class MeetingsService {
     return this.http.get<ApiResponse<Meeting[]>>(`${this.apiUrl}/by-customer/${customerId}`).pipe(map(r => r.data));
   }
 
+  getByDeal(dealId: string): Observable<Meeting[]> {
+    return this.http.get<ApiResponse<Meeting[]>>(`${this.apiUrl}/by-deal/${dealId}`).pipe(map(r => r.data));
+  }
+
   create(dto: CreateMeetingDto): Observable<Meeting> {
     return this.http.post<ApiResponse<Meeting>>(this.apiUrl, dto).pipe(map(r => r.data));
   }

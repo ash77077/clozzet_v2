@@ -94,7 +94,7 @@
             </div>
             <span *ngIf="!meeting.contactPerson" class="text-muted">—</span>
           </td>
-          <td>{{ formatDate(meeting.meetingDate) }}</td>
+          <td>{{ meeting.meetingDate | appDate:"time" }}</td>
           <td>{{ meeting.duration ? meeting.duration + ' min' : '—' }}</td>
           <td>
             <p-tag [value]="getStatusLabel(meeting.status)" [severity]="getStatusSeverity(meeting.status)"></p-tag>
@@ -127,20 +127,22 @@
     [resizable]="false"
     (onHide)="pendingMeeting = null; pendingNewDto = null">
 
-    <ng-container *ngIf="pendingMeeting as pm">
+    @if (pendingMeeting; as pm) {
       <div class="pending-meeting-warning">
         <div class="pmw-icon"><i class="pi pi-exclamation-triangle"></i></div>
         <p class="pmw-message">
           <strong>{{ pm.customerName }}</strong> already has a scheduled meeting that hasn't been completed yet.
         </p>
         <div class="pmw-details">
-          <div class="pmw-row"><i class="pi pi-calendar"></i><span>{{ formatDate(pm.meetingDate) }}</span></div>
+          <div class="pmw-row"><i class="pi pi-calendar"></i><span>{{ pm.meetingDate | appDate:"time" }}</span></div>
           <div class="pmw-row"><i class="pi pi-tag"></i><span>{{ pm.title }}</span></div>
-          <div class="pmw-row" *ngIf="pm.contactPerson"><i class="pi pi-user"></i><span>{{ pm.contactPerson }}</span></div>
+          @if (pm.contactPerson) {
+            <div class="pmw-row"><i class="pi pi-user"></i><span>{{ pm.contactPerson }}</span></div>
+          }
         </div>
         <p class="pmw-question">What would you like to do?</p>
       </div>
-    </ng-container>
+    }
 
     <ng-template pTemplate="footer">
       <div class="pmw-actions">
@@ -169,8 +171,33 @@
         </div>
 
         <div class="form-field">
-          <label class="field-label required">Customer / Company</label>
-          <input pInputText formControlName="customerName" placeholder="Company name" class="w-full" />
+          <label class="field-label required">Customer</label>
+          <p-select formControlName="customerId"
+            [options]="meetingCustomerOptions"
+            optionLabel="label" optionValue="value"
+            [filter]="true" filterBy="label"
+            [showClear]="true"
+            placeholder="Select customer…"
+            appendTo="body"
+            class="w-full" styleClass="w-full">
+          </p-select>
+          <div *ngIf="!meetingForm.get('customerId')?.value" class="mt-1">
+            <input pInputText formControlName="customerName" placeholder="Or type company name" class="w-full" style="font-size:0.85rem" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="field-label">Deal (optional)</label>
+          <p-select formControlName="dealId"
+            [options]="meetingDealOptions"
+            optionLabel="label" optionValue="value"
+            [filter]="true" filterBy="label"
+            [showClear]="true"
+            placeholder="Select deal…"
+            [disabled]="!meetingForm.get('customerId')?.value || isLoadingMeetingDeals"
+            appendTo="body"
+            class="w-full" styleClass="w-full">
+          </p-select>
         </div>
 
         <div class="form-field">
@@ -186,7 +213,7 @@
         <div class="form-field">
           <label class="field-label required">Date &amp; Time</label>
           <p-datepicker formControlName="meetingDate" [showIcon]="true" [showTime]="true" [hourFormat]="'24'"
-            dateFormat="yy-mm-dd" placeholder="Select date &amp; time" appendTo="body" class="w-full">
+            dateFormat="dd.mm.yy" placeholder="Select date &amp; time" appendTo="body" class="w-full">
           </p-datepicker>
           <small class="p-error" *ngIf="meetingForm.get('meetingDate')?.invalid && meetingForm.get('meetingDate')?.touched">Required</small>
         </div>
@@ -229,6 +256,52 @@
       <div class="dialog-footer-row">
         <p-button label="Cancel" icon="pi pi-times" (onClick)="showDialog = false" styleClass="p-button-text" [disabled]="isSaving"></p-button>
         <p-button [label]="isEditMode ? 'Save Changes' : 'Create Meeting'" icon="pi pi-check" type="submit" [loading]="isSaving" [disabled]="meetingForm.invalid || isSaving"></p-button>
+      </div>
+    </form>
+  </p-dialog>
+
+  <!-- Next Step Dialog (after completing a meeting) -->
+  <p-dialog
+    [(visible)]="showNextStepDialog"
+    header="Set Next Step"
+    [modal]="true"
+    [style]="{width: '440px', maxWidth: '96vw'}"
+    [draggable]="false"
+    [resizable]="false"
+    (onHide)="completingMeeting = null">
+    <form [formGroup]="nextStepForm" (ngSubmit)="saveNextStep()" class="meeting-form">
+      <div class="form-grid">
+        <div class="form-field full-width" *ngIf="nextStepDealOptions.length > 1">
+          <label class="field-label required">Deal</label>
+          <p-select formControlName="dealId"
+            [options]="nextStepDealOptions"
+            optionLabel="label" optionValue="value"
+            appendTo="body" class="w-full" styleClass="w-full">
+          </p-select>
+        </div>
+        <div class="form-field">
+          <label class="field-label required">Type</label>
+          <p-select formControlName="type"
+            [options]="nextStepTypeOptions"
+            optionLabel="label" optionValue="value"
+            appendTo="body" class="w-full" styleClass="w-full">
+          </p-select>
+        </div>
+        <div class="form-field">
+          <label class="field-label required">Date</label>
+          <p-datepicker formControlName="date"
+            [showIcon]="true" dateFormat="dd.mm.yy"
+            appendTo="body" class="w-full">
+          </p-datepicker>
+        </div>
+        <div class="form-field full-width">
+          <label class="field-label">Note</label>
+          <textarea pTextarea formControlName="note" rows="2" class="w-full"></textarea>
+        </div>
+      </div>
+      <div class="dialog-footer-row">
+        <p-button label="Skip" icon="pi pi-forward" (onClick)="skipNextStep()" styleClass="p-button-text" [disabled]="isSavingNextStep"></p-button>
+        <p-button label="Save Next Step" icon="pi pi-check" type="submit" [loading]="isSavingNextStep" [disabled]="nextStepForm.invalid || isSavingNextStep"></p-button>
       </div>
     </form>
   </p-dialog>

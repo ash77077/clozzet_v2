@@ -7,7 +7,7 @@
     <div class="drawer-logo">
       <span class="drawer-logo-text">Clozzet</span>
     </div>
-    <button class="drawer-close-btn" (click)="closeDrawer()">
+    <button class="drawer-close-btn" aria-label="Close menu" (click)="closeDrawer()">
       <i class="pi pi-times"></i>
     </button>
   </div>
@@ -62,11 +62,11 @@
     <a routerLink="/users" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-users"></i><span>{{ 'secondaryNav.users' | translate }}</span>
     </a>
-    <a routerLink="/companies" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
-      <i class="pi pi-building"></i><span>{{ 'secondaryNav.companies' | translate }}</span>
-    </a>
     <a routerLink="/employees" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-id-card"></i><span>{{ 'secondaryNav.employees' | translate }}</span>
+    </a>
+    <a routerLink="/hr" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
+      <i class="pi pi-briefcase"></i><span>{{ 'secondaryNav.hr' | translate }}</span>
     </a>
     <a routerLink="/manager-kpi" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-chart-bar"></i><span>{{ 'secondaryNav.managerKpi' | translate }}</span>
@@ -126,7 +126,7 @@
 <nav class="secondary-navbar" *ngIf="isAuthenticated">
   <div class="secondary-navbar-container">
     <!-- Hamburger menu button -->
-    <button class="hamburger-btn" (click)="openDrawer($event)">
+    <button class="hamburger-btn" aria-label="Open menu" (click)="openDrawer($event)">
       <i class="pi pi-bars"></i>
     </button>
 
@@ -218,6 +218,12 @@
             <a routerLink="/meetings" class="nav-link" routerLinkActive="active">
               <i class="pi pi-calendar"></i>
               <span>Meetings</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/hr" class="nav-link" routerLinkActive="active">
+              <i class="pi pi-briefcase"></i>
+              <span>{{ 'secondaryNav.hr' | translate }}</span>
             </a>
           </li>
         </ul>

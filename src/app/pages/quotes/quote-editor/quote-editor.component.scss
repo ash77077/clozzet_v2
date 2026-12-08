@@ -108,6 +108,60 @@
   }
 }
 
+// -- Locked banner
+.locked-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 24px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 13px;
+  font-weight: 500;
+  border-bottom: 1px solid #bfdbfe;
+
+  i { color: #3b82f6; flex-shrink: 0; }
+
+  button { margin-left: auto; }
+}
+
+// -- Read-only field look for locked quotes
+// PrimeNG disabled inputs still look interactive — give them a muted read-only style
+::ng-deep {
+  .quote-editor {
+    p-select.ng-pristine .p-select[aria-disabled="true"],
+    p-select .p-select.p-disabled {
+      opacity: 1;
+      background: var(--p-surface-50, #f8fafc);
+      border-color: transparent;
+      cursor: default;
+
+      .p-select-label { color: var(--p-text-color); font-weight: 400; }
+      .p-select-dropdown { display: none; }
+      .p-select-clear-icon { display: none; }
+    }
+
+    p-inputnumber .p-inputnumber-input:disabled,
+    input.p-inputtext:disabled,
+    textarea.p-textarea:disabled {
+      opacity: 1;
+      background: var(--p-surface-50, #f8fafc);
+      border-color: transparent;
+      cursor: default;
+      color: var(--p-text-color);
+      resize: none;
+    }
+
+    p-datepicker .p-datepicker-input:disabled {
+      opacity: 1;
+      background: var(--p-surface-50, #f8fafc);
+      border-color: transparent;
+      cursor: default;
+      color: var(--p-text-color);
+    }
+  }
+}
+
 // -- Body layout
 .editor-body {
   flex: 1;

@@ -50,6 +50,11 @@ export interface ProductDetailsFormData {
   specialInstructions?: string;
   packagingRequirements?: string;
   shippingAddress?: string;
+  customerId?: string;
+  salesPersonId?: string;
+  dealId?: string;
+  quoteId?: string;
+  quoteNumber?: string;
 }
 
 export interface ProductDetailsResponse {

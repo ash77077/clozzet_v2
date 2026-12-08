@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subject, forkJoin, takeUntil } from 'rxjs';
 
 // PrimeNG
@@ -27,6 +27,8 @@ import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 
 // i18n
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { AmdPipe } from '../../shared/pipes/amd.pipe';
+import { AppDatePipe } from '../../shared/pipes/app-date.pipe';
 
 // Services / models
 import { DealsService, Deal, DealSource, DealNextStepType, CreateDealPayload } from '../../services/deals.service';
@@ -40,6 +42,7 @@ import { AuthService } from '../../services/auth.service';
 
 // Child
 import { DealDetailComponent } from './deal-detail/deal-detail.component';
+import { QUOTE_REQUIRED_STAGES } from './pipeline-rules';
 
 interface StageColumn {
   stage: PipelineStage;
@@ -73,6 +76,7 @@ const NEXT_STEP_TYPE_OPTIONS: { label: string; value: DealNextStepType }[] = [
 ];
 
 type ViewMode = 'board' | 'table';
+type ClosedInPeriod = 30 | 90 | 180 | 365 | null;
 
 @Component({
   selector: 'app-pipeline',
@@ -101,6 +105,8 @@ type ViewMode = 'board' | 'table';
     DragDropModule,
     TranslateModule,
     DealDetailComponent,
+    AmdPipe,
+    AppDatePipe,
   ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './pipeline.component.html',
@@ -115,6 +121,7 @@ export class PipelineComponent implements OnInit, OnDestroy {
   private readonly usersService = inject(UsersService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route  = inject(ActivatedRoute);
   private readonly messageService = inject(MessageService);
   private readonly translate = inject(TranslateService);
   private readonly fb = inject(FormBuilder);
@@ -135,6 +142,18 @@ export class PipelineComponent implements OnInit, OnDestroy {
   readonly sourceFilter = signal<DealSource[]>([]);
   readonly overdueOnly = signal<boolean>(false);
   readonly searchText = signal<string>('');
+  // Table-only filters
+  readonly stageKeyFilter = signal<string[]>([]);
+  readonly closedInFilter = signal<ClosedInPeriod>(null);
+
+  readonly hasActiveFilter = computed(() =>
+    this.ownerFilter() !== null ||
+    this.sourceFilter().length > 0 ||
+    this.overdueOnly() ||
+    this.searchText().trim() !== '' ||
+    this.stageKeyFilter().length > 0 ||
+    this.closedInFilter() !== null
+  );
 
   // Column connect list (populated from stages)
   connectedDropLists = computed(() => this.stages().map(s => `stage-${s.key}`));
@@ -158,8 +177,9 @@ export class PipelineComponent implements OnInit, OnDestroy {
     const sources = this.sourceFilter();
     const overdue = this.overdueOnly();
     const search = this.searchText().trim().toLowerCase();
+    const stageKeys = this.stageKeyFilter();
+    const closedIn = this.closedInFilter();
     const now = Date.now();
-
     const me = this.currentUser?.id;
 
     return all.filter(d => {
@@ -170,7 +190,6 @@ export class PipelineComponent implements OnInit, OnDestroy {
       } else if (owner && owner !== 'all') {
         if (ownerId !== owner) return false;
       } else {
-        // null = my deals
         if (me && ownerId !== me) return false;
       }
 
@@ -190,6 +209,19 @@ export class PipelineComponent implements OnInit, OnDestroy {
         const company = this.companyName(d).toLowerCase();
         const title = (d.title || '').toLowerCase();
         if (!company.includes(search) && !title.includes(search)) return false;
+      }
+
+      // Stage key filter (table only)
+      if (stageKeys.length > 0) {
+        if (!stageKeys.includes(d.stageKey)) return false;
+      }
+
+      // Closed-in period filter (table only)
+      if (closedIn !== null) {
+        const closedDate = d.wonAt || d.lostAt;
+        if (!closedDate) return false;
+        const ms = closedIn * 24 * 60 * 60 * 1000;
+        if (now - new Date(closedDate).getTime() > ms) return false;
       }
 
       return true;
@@ -218,8 +250,36 @@ export class PipelineComponent implements OnInit, OnDestroy {
   });
 
   readonly openColumns = computed(() => this.columns().filter(c => c.stage.type === 'open'));
-  readonly wonColumn = computed(() => this.columns().find(c => c.stage.type === 'won') || null);
-  readonly lostColumn = computed(() => this.columns().find(c => c.stage.type === 'lost') || null);
+
+  // Board won/lost columns: only show last 30 days; track total for the "All" link
+  readonly wonColumn = computed(() => {
+    const col = this.columns().find(c => c.stage.type === 'won');
+    if (!col) return null;
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const recent = col.deals.filter(d => d.wonAt && new Date(d.wonAt).getTime() >= cutoff);
+    return { ...col, deals: recent, recentCount: recent.length, totalCount: col.count };
+  });
+  readonly lostColumn = computed(() => {
+    const col = this.columns().find(c => c.stage.type === 'lost');
+    if (!col) return null;
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const recent = col.deals.filter(d => d.lostAt && new Date(d.lostAt).getTime() >= cutoff);
+    return { ...col, deals: recent, recentCount: recent.length, totalCount: col.count };
+  });
+
+  readonly closedInOptions: { label: string; value: ClosedInPeriod }[] = [
+    { label: 'pipeline.filters.closedIn30',  value: 30  },
+    { label: 'pipeline.filters.closedIn90',  value: 90  },
+    { label: 'pipeline.filters.closedIn180', value: 180 },
+    { label: 'pipeline.filters.closedIn365', value: 365 },
+  ];
+
+  readonly stageFilterOptions = computed(() =>
+    this.stages().filter(s => s.isActive).sort((a, b) => a.order - b.order).map(s => ({
+      label: this.translate.currentLang === 'am' ? s.nameHy : s.nameEn,
+      value: s.key,
+    }))
+  );
 
   // ─── Owner options dropdown ───────────────────────────────────────────────
   readonly ownerOptions = computed(() => {
@@ -235,8 +295,7 @@ export class PipelineComponent implements OnInit, OnDestroy {
     return opts;
   });
 
-  // Stages that require a sent quote before entry
-  private readonly QUOTE_REQUIRED_STAGES = new Set(['quote_sent', 'negotiation', 'won']);
+  readonly QUOTE_REQUIRED_STAGES = QUOTE_REQUIRED_STAGES;
   // Cache: dealId → quotes (populated lazily when needed for validation)
   private dealQuotesCache = new Map<string, Quote[]>();
 
@@ -258,10 +317,73 @@ export class PipelineComponent implements OnInit, OnDestroy {
   // ─── Detail drawer ────────────────────────────────────────────────────────
   showDetailDrawer = false;
   selectedDeal: Deal | null = null;
+  detailInitialTab: 'activity' | 'quotes' | 'orders' | 'notes' = 'activity';
+  detailPendingAction: 'none' | 'create-quote' = 'none';
+
+  private get storageKey(): string {
+    return `pipeline_filters_${this.currentUser?.id ?? 'anon'}`;
+  }
+
+  private loadPersistedFilters(): void {
+    try {
+      const raw = localStorage.getItem(this.storageKey);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved.ownerFilter !== undefined) this.ownerFilter.set(saved.ownerFilter);
+      if (saved.sourceFilter)              this.sourceFilter.set(saved.sourceFilter);
+      if (saved.overdueOnly !== undefined) this.overdueOnly.set(saved.overdueOnly);
+      if (saved.searchText   !== undefined) this.searchText.set(saved.searchText);
+      if (saved.viewMode === 'board' || saved.viewMode === 'table') this.viewMode.set(saved.viewMode);
+      if (Array.isArray(saved.stageKeyFilter)) this.stageKeyFilter.set(saved.stageKeyFilter);
+      if ([30, 90, 180, 365, null].includes(saved.closedInFilter)) this.closedInFilter.set(saved.closedInFilter);
+    } catch { /* ignore corrupt data */ }
+  }
+
+  constructor() {
+    effect(() => {
+      const state = {
+        ownerFilter: this.ownerFilter(),
+        sourceFilter: this.sourceFilter(),
+        overdueOnly: this.overdueOnly(),
+        searchText: this.searchText(),
+        viewMode: this.viewMode(),
+        stageKeyFilter: this.stageKeyFilter(),
+        closedInFilter: this.closedInFilter(),
+      };
+      try { localStorage.setItem(this.storageKey, JSON.stringify(state)); } catch { /* ignore */ }
+    });
+  }
 
   ngOnInit(): void {
     this.initializeForms();
+    this.loadPersistedFilters();
     this.loadAll();
+  }
+
+  private openDealFromQueryParam(): void {
+    const dealId = this.route.snapshot.queryParamMap.get('deal');
+    if (!dealId) return;
+    const action = this.route.snapshot.queryParamMap.get('action');
+    let deal = this.deals().find(d => d._id === dealId);
+    if (deal) {
+      // If the owner filter hides this deal, switch to All Deals (admin) first
+      const ownerId = this.ownerId(deal);
+      const me = this.currentUser?.id;
+      const owner = this.ownerFilter();
+      const hidden =
+        (owner === null && me && ownerId !== me) ||
+        (owner && owner !== 'all' && ownerId !== owner);
+      if (hidden && this.isAdmin) {
+        this.ownerFilter.set('all');
+      }
+      if (action === 'lost') {
+        // Clear query params first, then open the lost dialog
+        this.router.navigate([], { relativeTo: this.route, queryParams: { deal: null, action: null }, queryParamsHandling: 'merge', replaceUrl: true });
+        this.openLostDialog(deal._id);
+      } else {
+        this.openDealDetail(deal);
+      }
+    }
   }
 
   ngOnDestroy(): void {
@@ -295,7 +417,7 @@ export class PipelineComponent implements OnInit, OnDestroy {
       stages:       this.stagesService.getAll(),
       lostReasons:  this.lostReasonsService.getAll(),
       customers:    this.customersService.getAll(),
-      users:        this.usersService.getAllUsers(),
+      users:        this.usersService.getManagers(),
     })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -304,20 +426,21 @@ export class PipelineComponent implements OnInit, OnDestroy {
           this.stages.set(data.stages.filter(s => s.isActive));
           this.lostReasons.set(data.lostReasons.filter(r => r.isActive));
           this.customers.set(data.customers);
-          this.users.set(data.users.filter(u => u.isActive && (u.role === 'admin' || u.role === 'manager')));
+          this.users.set(data.users);
           this.lostReasonOptions = this.lostReasons().map(r => ({
             label: this.translate.currentLang === 'am' ? r.nameHy : r.nameEn,
             value: r._id,
             requiresComment: r.requiresComment,
           }));
           this.isLoading.set(false);
+          this.openDealFromQueryParam();
         },
         error: () => {
           this.isLoading.set(false);
           this.messageService.add({
             severity: 'error',
             summary: this.translate.instant('common.error'),
-            detail: 'Failed to load pipeline data',
+            detail: this.translate.instant('pipeline.errors.loadFailed'),
           });
         },
       });
@@ -375,17 +498,6 @@ export class PipelineComponent implements OnInit, OnDestroy {
     return 'future';
   }
 
-  formatAmount(value: number | undefined | null): string {
-    if (value == null) return '';
-    return new Intl.NumberFormat('hy-AM', { maximumFractionDigits: 0 }).format(value);
-  }
-
-  formatDateShort(value: string | Date | undefined | null): string {
-    if (!value) return '';
-    const dt = new Date(value);
-    return `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}.${dt.getFullYear()}`;
-  }
-
   // ─── Drag & drop ──────────────────────────────────────────────────────────
   onDealDrop(event: CdkDragDrop<Deal[]>, targetStage: PipelineStage): void {
     if (event.previousContainer === event.container) return;
@@ -393,8 +505,14 @@ export class PipelineComponent implements OnInit, OnDestroy {
     if (!deal) return;
     if (deal.stageKey === targetStage.key) return;
 
+    // Non-admins cannot drag won/lost deals anywhere
+    if ((deal.stageKey === 'won' || deal.stageKey === 'lost') && !this.isAdmin) {
+      this.messageService.add({ severity: 'warn', summary: this.translate.instant('common.error'), detail: this.translate.instant('pipeline.errors.reopenRequiresAdmin'), life: 4000 });
+      return;
+    }
+
     if (targetStage.type === 'lost') { this.openLostDialog(deal._id); return; }
-    if (targetStage.type === 'won')  { this.messageService.add({ severity: 'warn', summary: 'Won', detail: 'Use the Won button in the deal drawer.' }); return; }
+    if (targetStage.type === 'won')  { this.messageService.add({ severity: 'warn', summary: this.translate.instant('pipeline.terminal.won'), detail: this.translate.instant('pipeline.errors.useWonButton') }); return; }
 
     if (this.QUOTE_REQUIRED_STAGES.has(targetStage.key)) {
       this.checkQuoteThenMove(deal, targetStage);
@@ -407,7 +525,7 @@ export class PipelineComponent implements OnInit, OnDestroy {
     const cached = this.dealQuotesCache.get(deal._id);
     if (cached !== undefined) {
       if (!cached.some(q => q.status === 'sent' || q.status === 'accepted')) {
-        this.messageService.add({ severity: 'warn', summary: 'Quote required', detail: `Stage "${targetStage.nameEn}" requires at least one sent quote.`, life: 4000 });
+        this.messageService.add({ severity: 'warn', summary: this.translate.instant('common.error'), detail: this.translate.instant('pipeline.errors.quoteRequired'), life: 4000 });
         return;
       }
       this.executeStageMove(deal, targetStage);
@@ -417,7 +535,7 @@ export class PipelineComponent implements OnInit, OnDestroy {
       next: (quotes) => {
         this.dealQuotesCache.set(deal._id, quotes);
         if (!quotes.some(q => q.status === 'sent' || q.status === 'accepted')) {
-          this.messageService.add({ severity: 'warn', summary: 'Quote required', detail: `Stage "${targetStage.nameEn}" requires at least one sent quote.`, life: 4000 });
+          this.messageService.add({ severity: 'warn', summary: this.translate.instant('common.error'), detail: this.translate.instant('pipeline.errors.quoteRequired'), life: 4000 });
           return;
         }
         this.executeStageMove(deal, targetStage);
@@ -439,7 +557,9 @@ export class PipelineComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.deals.update(list => list.map(d => d._id === deal._id ? { ...d, ...previous } : d));
-          this.messageService.add({ severity: 'error', summary: this.translate.instant('common.error'), detail: err?.error?.message || 'Failed to move deal' });
+          const key = err?.error?.errorKey;
+          const detail = key ? this.translate.instant(key) : (err?.error?.message || this.translate.instant('pipeline.errors.moveFailed'));
+          this.messageService.add({ severity: 'error', summary: this.translate.instant('common.error'), detail });
         },
       });
   }
@@ -464,6 +584,14 @@ export class PipelineComponent implements OnInit, OnDestroy {
     this.sourceFilter.set([]);
     this.overdueOnly.set(false);
     this.searchText.set('');
+    this.stageKeyFilter.set([]);
+    this.closedInFilter.set(null);
+  }
+
+  showAllInTable(stageKey: string): void {
+    this.stageKeyFilter.set([stageKey]);
+    this.closedInFilter.set(null);
+    this.viewMode.set('table');
   }
 
   onSearchInput(ev: Event): void {
@@ -472,12 +600,17 @@ export class PipelineComponent implements OnInit, OnDestroy {
   }
 
   // ─── New deal dialog ──────────────────────────────────────────────────────
+  openNewDealDialogFromHeader(): void {
+    const firstOpen = this.openColumns()[0]?.stage;
+    if (firstOpen) this.openNewDealDialog(firstOpen);
+  }
+
   openNewDealDialog(stage: PipelineStage): void {
     if (stage.type !== 'open') {
       this.messageService.add({
         severity: 'info',
-        summary: 'Info',
-        detail: 'New deals must start in an open stage',
+        summary: this.translate.instant('common.error'),
+        detail: this.translate.instant('pipeline.errors.newDealOpenStage'),
       });
       return;
     }
@@ -505,7 +638,7 @@ export class PipelineComponent implements OnInit, OnDestroy {
     }
     const customer = this.customers().find(c => c._id === customerId);
     const contacts: ContactPerson[] = customer?.contacts || [];
-    this.contactPersonOptions = contacts.map(c => ({ label: c.contactPerson, value: c.contactPerson }));
+    this.contactPersonOptions = contacts.map(c => ({ label: c.contactPerson, value: c._id ?? c.contactPerson }));
     if (this.contactPersonOptions.length === 0 && customer?.contactPerson) {
       this.contactPersonOptions = [{ label: customer.contactPerson, value: customer.contactPerson }];
     }
@@ -550,7 +683,7 @@ export class PipelineComponent implements OnInit, OnDestroy {
         this.messageService.add({
           severity: 'error',
           summary: this.translate.instant('common.error'),
-          detail: err?.error?.message || 'Failed to create deal',
+          detail: err?.error?.message || this.translate.instant('pipeline.errors.createFailed'),
         });
       },
     });
@@ -604,21 +737,32 @@ export class PipelineComponent implements OnInit, OnDestroy {
           this.messageService.add({
             severity: 'error',
             summary: this.translate.instant('common.error'),
-            detail: 'Failed to mark as lost',
+            detail: this.translate.instant('pipeline.errors.markLostFailed'),
           });
         },
       });
   }
 
   // ─── Drawer open/close ────────────────────────────────────────────────────
-  openDealDetail(deal: Deal): void {
+  openDealDetail(deal: Deal, tab: 'activity' | 'quotes' | 'orders' | 'notes' = 'activity', pendingAction: 'none' | 'create-quote' = 'none'): void {
+    this.detailInitialTab = tab;
+    this.detailPendingAction = pendingAction;
     this.selectedDeal = deal;
     this.showDetailDrawer = true;
+  }
+
+  onDetailPendingActionHandled(): void {
+    this.detailPendingAction = 'none';
   }
 
   closeDealDetail(): void {
     this.showDetailDrawer = false;
     this.selectedDeal = null;
+    this.detailPendingAction = 'none';
+    // Remove the ?deal= param without navigation side-effects
+    if (this.route.snapshot.queryParamMap.has('deal')) {
+      this.router.navigate([], { relativeTo: this.route, queryParams: { deal: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    }
   }
 
   onDealUpdated(updated: Deal): void {
@@ -683,14 +827,13 @@ export class PipelineComponent implements OnInit, OnDestroy {
   wonGuardOpenQuotes(): void {
     if (!this.wonGuardDeal) return;
     this.showWonGuardDialog = false;
-    this.openDealDetail(this.wonGuardDeal);
-    // Switch to quotes tab is handled by detail component input
+    this.openDealDetail(this.wonGuardDeal, 'quotes');
   }
 
   wonGuardCreateQuote(): void {
     if (!this.wonGuardDeal) return;
     this.showWonGuardDialog = false;
-    this.openDealDetail(this.wonGuardDeal);
+    this.openDealDetail(this.wonGuardDeal, 'quotes', 'create-quote');
   }
 
   wonGuardMarkWithoutOrder(): void {
@@ -712,7 +855,9 @@ export class PipelineComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.wonMarkingWithoutOrder = false;
-        this.messageService.add({ severity: 'error', summary: this.translate.instant('common.error'), detail: err?.error?.message || this.translate.instant('pipeline.won.error') });
+        const key = err?.error?.errorKey;
+        const detail = key ? this.translate.instant(key) : (err?.error?.message || this.translate.instant('pipeline.won.error'));
+        this.messageService.add({ severity: 'error', summary: this.translate.instant('common.error'), detail });
       },
     });
   }

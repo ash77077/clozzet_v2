@@ -1,0 +1,28 @@
+@use '../hr-shared';
+
+.hr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th {
+    text-align: left;
+    color: var(--text-color-secondary, #9ca3af);
+    font-weight: 500;
+    font-size: 11.5px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--surface-border, #e5e7eb);
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--surface-border, #f8f9fa);
+    vertical-align: middle;
+  }
+}
+
+.hr-table-row {
+  cursor: pointer;
+  transition: background 0.1s;
+  &:hover td { background: var(--surface-hover, #f8f9fa); }
+}

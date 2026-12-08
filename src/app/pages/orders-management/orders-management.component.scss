@@ -2565,6 +2565,15 @@
 
       &.wrap { white-space: pre-wrap; }
 
+      &.link-chip {
+        display: inline-flex;
+        align-items: center;
+        color: #3b82f6;
+        text-decoration: none;
+        font-weight: 500;
+        &:hover { text-decoration: underline; }
+      }
+
       @media (max-width: 400px) {
         font-size: 0.82rem;
       }

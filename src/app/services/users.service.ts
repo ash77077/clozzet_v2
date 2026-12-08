@@ -67,6 +67,10 @@ export class UsersService {
     return this.http.get<User[]>(this.apiUrl, { headers: this.getHeaders() });
   }
 
+  getManagers(): Observable<User[]> {
+    return this.http.get<User[]>(`${this.apiUrl}/managers`, { headers: this.getHeaders() });
+  }
+
   getUserById(id: string): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
   }

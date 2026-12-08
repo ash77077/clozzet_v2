@@ -1,0 +1,54 @@
+<div class="hr-shell">
+  <!-- Left sidebar (matches Figma design) -->
+  <aside class="hr-sidebar">
+    <div class="hr-sidebar-header">
+      <span class="hr-logo-text">Clozzet</span>
+      <span class="hr-logo-sub">CRM · Team</span>
+    </div>
+
+    <nav class="hr-nav">
+      <div class="hr-nav-group-label">{{ 'hr.nav.team' | translate }}</div>
+      <a routerLink="/hr/dashboard" routerLinkActive="active" class="hr-nav-item">
+        <i class="pi pi-home"></i>
+        <span>{{ 'hr.nav.dashboard' | translate }}</span>
+      </a>
+      <a routerLink="/hr/employees" routerLinkActive="active" class="hr-nav-item">
+        <i class="pi pi-users"></i>
+        <span>{{ 'hr.nav.employees' | translate }}</span>
+      </a>
+      <a routerLink="/hr/attendance" routerLinkActive="active" class="hr-nav-item">
+        <i class="pi pi-calendar"></i>
+        <span>{{ 'hr.nav.attendance' | translate }}</span>
+      </a>
+      <a routerLink="/hr/payroll" routerLinkActive="active" class="hr-nav-item">
+        <i class="pi pi-wallet"></i>
+        <span>{{ 'hr.nav.payroll' | translate }}</span>
+      </a>
+      <a routerLink="/hr/reports" routerLinkActive="active" class="hr-nav-item">
+        <i class="pi pi-chart-bar"></i>
+        <span>{{ 'hr.nav.reports' | translate }}</span>
+      </a>
+
+      <div class="hr-nav-divider"></div>
+      <div class="hr-nav-group-label">{{ 'hr.nav.system' | translate }}</div>
+      <a routerLink="/hr/taxes" routerLinkActive="active" class="hr-nav-item">
+        <i class="pi pi-percentage"></i>
+        <span>{{ 'hr.nav.taxes' | translate }}</span>
+      </a>
+      <a routerLink="/hr/settings" routerLinkActive="active" class="hr-nav-item">
+        <i class="pi pi-cog"></i>
+        <span>{{ 'hr.nav.settings' | translate }}</span>
+      </a>
+    </nav>
+
+    <a routerLink="/dashboard" class="hr-back-link">
+      <i class="pi pi-arrow-left"></i>
+      <span>{{ 'hr.nav.backToCrm' | translate }}</span>
+    </a>
+  </aside>
+
+  <!-- Main content -->
+  <main class="hr-main">
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -14,6 +14,8 @@ import { SelectModule } from 'primeng/select';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ProductDetailsService } from '../../services/product-details.service';
 import { ProductDetails } from '../../models/dashboard.models';
+import { AmdPipe } from '../../shared/pipes/amd.pipe';
+import { AppDatePipe } from '../../shared/pipes/app-date.pipe';
 
 interface ProductFinancial {
   clothType: string;
@@ -59,6 +61,8 @@ const PAYMENT_STATUS_LABELS: Record<string, string> = {
     Tooltip,
     SelectModule,
     InputNumberModule,
+    AmdPipe,
+    AppDatePipe,
   ],
   providers: [MessageService],
   templateUrl: './revenue.component.html',
@@ -438,15 +442,6 @@ export class RevenueComponent implements OnInit, OnDestroy {
   }
 
   // ─── Helpers ───────────────────────────────────────────────────────────────
-
-  formatDate(date: string | Date | undefined): string {
-    if (!date) return '—';
-    return new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-  }
-
-  formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(amount) + ' ֏';
-  }
 
   getProductSummary(order: OrderFinancial): string {
     const types = order.productsFinancial?.map(p => p.clothType).filter(Boolean) || [];

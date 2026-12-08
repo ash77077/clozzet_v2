@@ -22,6 +22,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { CustomersService } from '../../services/customers.service';
 import { InteractionsService } from '../../services/interactions.service';
 import { UsersService, User } from '../../services/users.service';
+import { DealsService, Deal, DealNextStepType, UpdateDealPayload } from '../../services/deals.service';
 import { AiService } from '../../services/ai.service';
 import { MeetingsService } from '../../services/meetings.service';
 import { Customer, CustomerStatus, CreateCustomerDto, UpdateCustomerDto } from '../../models/customer.model';
@@ -30,6 +31,7 @@ import { Meeting, MeetingStatus, CreateMeetingDto } from '../../models/meeting.m
 import { CustomerAiPayload } from '../../models/ai.models';
 import { AiStatusCellComponent } from '../../shared/components/ai-status-cell/ai-status-cell.component';
 import { AuthService } from '../../services/auth.service';
+import { AppDatePipe } from '../../shared/pipes/app-date.pipe';
 import { OverflowTooltipDirective } from '../../shared/directives/overflow-tooltip.directive';
 
 @Component({
@@ -56,6 +58,7 @@ import { OverflowTooltipDirective } from '../../shared/directives/overflow-toolt
     TranslateModule,
     AiStatusCellComponent,
     CheckboxModule,
+    AppDatePipe,
   ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './crm-dashboard.component.html',
@@ -79,6 +82,22 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
   isLoadingInteractions = false;
   showAllInteractions = false;
   readonly INTERACTIONS_PREVIEW = 3;
+
+  // Next-step dialog (shown after logging interaction)
+  showNextStepDialog = false;
+  nextStepForm!: FormGroup;
+  nextStepOptions: { label: string; value: DealNextStepType }[] = [
+    { label: 'Call', value: 'call' },
+    { label: 'Email', value: 'email' },
+    { label: 'WhatsApp', value: 'whatsapp' },
+    { label: 'Meeting', value: 'meeting' },
+    { label: 'Send Sample', value: 'send_sample' },
+    { label: 'Send Quote', value: 'send_quote' },
+    { label: 'Other', value: 'other' },
+  ];
+  customerOpenDeals: Deal[] = [];
+  selectedDealId: string | null = null;
+  isLoadingDeals = false;
   selectedFile: File | null = null;
   importResults: any = null;
   CustomerStatus = CustomerStatus;
@@ -91,7 +110,6 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
   isLoadingUsers = false;
   unassignedCustomersCount = 0;
   maxVisibleUsers = 5;
-  private followUpsCache: Customer[] = [];
 
   // Follow-up quick filter
   activeQuickFilter: 'today' | 'overdue' | null = null;
@@ -130,12 +148,6 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
   isCompletingCrmPending = false;
   crmPendingNewDto: CreateMeetingDto | null = null;
 
-  statusOptions = [
-    { label: 'Lead', value: CustomerStatus.LEAD },
-    { label: 'Active', value: CustomerStatus.ACTIVE },
-    { label: 'Inactive', value: CustomerStatus.INACTIVE },
-  ];
-
   // Statistics
   stats = {
     totalCustomers: 0,
@@ -151,6 +163,7 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
     private customersService: CustomersService,
     private interactionsService: InteractionsService,
     private usersService: UsersService,
+    private dealsService: DealsService,
     private meetingsService: MeetingsService,
     private messageService: MessageService,
     private confirmationService: ConfirmationService,
@@ -163,6 +176,7 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.initializeForm();
     this.initializeFollowUpForm();
+    this.initializeNextStepForm();
     this.initializeMeetingForm();
     const user = this.authService.getCurrentUser();
     this.isAdmin = user?.role === 'admin';
@@ -195,11 +209,9 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
       companyName: ['', [Validators.required, Validators.minLength(2)]],
       industry: ['', [Validators.required]],
       contacts: this.fb.array([this.createContactGroup()]),
-      status: [CustomerStatus.LEAD, [Validators.required]],
       address: [''],
       website: [''],
       notes: [''],
-      nextFollowUpAt: [null],
     });
   }
 
@@ -230,21 +242,16 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
   private initializeFollowUpForm(): void {
     this.followUpForm = this.fb.group({
       message: ['', [Validators.required, Validators.minLength(5)]],
-      status: [null],
-      nextFollowUpDate: [null],
     });
   }
 
   loadManagerUsers(): void {
     this.isLoadingUsers = true;
-    this.usersService.getAllUsers()
+    this.usersService.getManagers()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (users) => {
-          // Filter for manager and admin roles
-          this.managerUsers = users.filter(u =>
-            (u.role === 'manager' || u.role === 'admin') && u.isActive
-          );
+          this.managerUsers = users;
           this.isLoadingUsers = false;
         },
         error: () => {
@@ -260,15 +267,12 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
 
   loadCustomers(): void {
     this.isLoading = true;
-    forkJoin({
-      customers: this.customersService.getAll(),
-      followUps: this.customersService.getNeedingFollowUp(),
-    })
+    this.customersService.getAll()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (data) => {
+        next: (customers) => {
           // Sort newest first by default
-          this.customers = data.customers.slice().sort((a, b) =>
+          this.customers = customers.slice().sort((a, b) =>
             new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime()
           ).map(c => ({
             ...c,
@@ -276,7 +280,6 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
               [ct.contactPerson, ct.phone, ct.email, ct.position].filter(Boolean).join(' ')
             ).join(' '),
           }));
-          this.followUpsCache = data.followUps;
 
           // Count unassigned: no assignedTo AND no createdBy
           this.unassignedCustomersCount = this.customers.filter(c => !c.assignedTo && !c.createdBy).length;
@@ -298,73 +301,59 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
   private sortCustomersByFollowUp(customers: Customer[]): Customer[] {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
 
     return customers.sort((a, b) => {
-      const dateA = a.nextFollowUpAt ? new Date(a.nextFollowUpAt) : null;
-      const dateB = b.nextFollowUpAt ? new Date(b.nextFollowUpAt) : null;
+      const dateA = a.earliestNextStepDate ? new Date(a.earliestNextStepDate) : null;
+      const dateB = b.earliestNextStepDate ? new Date(b.earliestNextStepDate) : null;
 
       if (dateA) dateA.setHours(0, 0, 0, 0);
       if (dateB) dateB.setHours(0, 0, 0, 0);
 
-      // Priority 1: Today's follow-ups
       const isAToday = dateA && dateA.getTime() === today.getTime();
       const isBToday = dateB && dateB.getTime() === today.getTime();
-
       if (isAToday && !isBToday) return -1;
       if (!isAToday && isBToday) return 1;
 
-      // Priority 2: Overdue follow-ups
       const isAOverdue = dateA && dateA < today;
       const isBOverdue = dateB && dateB < today;
-
       if (isAOverdue && !isBOverdue) return -1;
       if (!isAOverdue && isBOverdue) return 1;
 
-      // Priority 3: Future follow-ups (earliest first)
-      if (dateA && dateB) {
-        return dateA.getTime() - dateB.getTime();
-      }
-
-      // No follow-up date goes to the end
+      if (dateA && dateB) return dateA.getTime() - dateB.getTime();
       if (dateA && !dateB) return -1;
       if (!dateA && dateB) return 1;
-
       return 0;
     });
   }
 
-  private calculateStats(customers: Customer[], followUps: Customer[]): void {
-    this.stats.totalCustomers = customers.length;
-    this.stats.leads = customers.filter(c => c.status === CustomerStatus.LEAD).length;
-    this.stats.activeCustomers = customers.filter(c => c.status === CustomerStatus.ACTIVE).length;
-    this.stats.needingFollowUp = followUps.length;
-
-    // Calculate customers with follow-up due today and overdue
+  private calculateStats(customers: Customer[]): void {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
+    this.stats.totalCustomers = customers.length;
+    this.stats.leads = customers.filter(c => c.status === CustomerStatus.LEAD).length;
+    this.stats.activeCustomers = customers.filter(c => c.status === CustomerStatus.ACTIVE).length;
+
     this.stats.followUpToday = customers.filter(c => {
-      if (!c.nextFollowUpAt) return false;
-      const followUpDate = new Date(c.nextFollowUpAt);
-      followUpDate.setHours(0, 0, 0, 0);
-      return followUpDate.getTime() === today.getTime();
+      if (!c.earliestNextStepDate) return false;
+      const d = new Date(c.earliestNextStepDate);
+      d.setHours(0, 0, 0, 0);
+      return d.getTime() === today.getTime();
     }).length;
 
     this.stats.followUpOverdue = customers.filter(c => {
-      if (!c.nextFollowUpAt) return false;
-      const followUpDate = new Date(c.nextFollowUpAt);
-      followUpDate.setHours(0, 0, 0, 0);
-      return followUpDate < today;
+      if (!c.earliestNextStepDate) return false;
+      const d = new Date(c.earliestNextStepDate);
+      d.setHours(0, 0, 0, 0);
+      return d < today;
     }).length;
+
+    this.stats.needingFollowUp = this.stats.followUpToday + this.stats.followUpOverdue;
   }
 
   openNewCustomerDialog(): void {
     this.isEditMode = false;
-    this.customerForm.reset({
-      status: CustomerStatus.LEAD,
-    });
+    this.customerForm.reset();
     // Reset contacts array to single empty contact
     this.contacts.clear();
     this.contacts.push(this.createContactGroup());
@@ -408,11 +397,9 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
     this.customerForm.patchValue({
       companyName: customer.companyName,
       industry: customer.industry,
-      status: customer.status,
       address: customer.address,
       website: customer.website,
       notes: customer.notes,
-      nextFollowUpAt: customer.nextFollowUpAt ? new Date(customer.nextFollowUpAt) : null,
     });
     this.showCustomerDialog = true;
   }
@@ -450,20 +437,6 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
 
     // Save contacts array to backend
     formValue.contacts = validContacts;
-
-    // Convert nextFollowUpAt to ISO string regardless of whether it's a Date or string
-    if (formValue.nextFollowUpAt) {
-      const d = formValue.nextFollowUpAt instanceof Date
-        ? formValue.nextFollowUpAt
-        : new Date(formValue.nextFollowUpAt);
-      if (!isNaN(d.getTime())) {
-        formValue.nextFollowUpAt = d.toISOString();
-      } else {
-        delete formValue.nextFollowUpAt;
-      }
-    } else {
-      delete formValue.nextFollowUpAt;
-    }
 
     // Block creating a new customer with an existing company name
     if (!this.isEditMode) {
@@ -609,15 +582,6 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  formatDate(date: Date | undefined): string {
-    if (!date) return 'Never';
-    return new Date(date).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  }
-
   isFollowUpOverdue(date: Date | undefined): boolean {
     if (!date) return false;
     const today = new Date();
@@ -672,22 +636,33 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
     this.selectedCustomer = customer;
     this.showAllInteractions = false;
     this.customerInteractions = [];
-    this.followUpForm.patchValue({
-      message: '',
-      status: customer.status,
-      nextFollowUpDate: null,
-    });
+    this.customerOpenDeals = [];
+    this.selectedDealId = null;
+    this.followUpForm.patchValue({ message: '' });
     this.showFollowUpDialog = true;
 
     this.isLoadingInteractions = true;
-    this.interactionsService.getByCustomer(customer._id!)
+    this.isLoadingDeals = true;
+
+    forkJoin({
+      interactions: this.interactionsService.getByCustomer(customer._id!),
+      deals: this.dealsService.getAll({ customerId: customer._id!, isDeleted: false }),
+    })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (interactions) => {
+        next: ({ interactions, deals }) => {
           this.customerInteractions = interactions;
+          this.customerOpenDeals = deals.filter(d => d.stageKey !== 'won' && d.stageKey !== 'lost');
+          if (this.customerOpenDeals.length === 1) {
+            this.selectedDealId = this.customerOpenDeals[0]._id;
+          }
           this.isLoadingInteractions = false;
+          this.isLoadingDeals = false;
         },
-        error: () => { this.isLoadingInteractions = false; }
+        error: () => {
+          this.isLoadingInteractions = false;
+          this.isLoadingDeals = false;
+        },
       });
   }
 
@@ -695,6 +670,8 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
     this.showFollowUpDialog = false;
     this.selectedCustomer = null;
     this.customerInteractions = [];
+    this.customerOpenDeals = [];
+    this.selectedDealId = null;
     this.showAllInteractions = false;
     this.followUpForm.reset();
   }
@@ -708,47 +685,94 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
     this.isProcessingFollowUp = true;
     const formValue = this.followUpForm.value;
 
-    // Create interaction
     const interactionDto: CreateInteractionDto = {
       customerId: this.selectedCustomer._id!,
       type: InteractionType.CALL,
       subject: 'Follow-up completed',
       summary: formValue.message,
       interactionDate: new Date().toISOString(),
-      nextFollowUpDate: formValue.nextFollowUpDate instanceof Date ? formValue.nextFollowUpDate.toISOString() : undefined,
     };
 
-    // Update customer status only — nextFollowUpAt is managed by interactionsService.create
-    const updateDto: UpdateCustomerDto = {
-      status: formValue.status || this.selectedCustomer.status,
-    };
-
-    // Process both operations
-    forkJoin({
-      interaction: this.interactionsService.create(interactionDto),
-      customer: this.customersService.update(this.selectedCustomer._id!, updateDto),
-    })
+    this.interactionsService.create(interactionDto)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'Follow-up completed successfully',
-          });
-          this.closeFollowUpDialog();
-          this.loadCustomers();
           this.isProcessingFollowUp = false;
+          this.showFollowUpDialog = false;
+          // Open next-step dialog — pre-select deal if only one open deal
+          this.nextStepForm.reset({
+            dealId: this.selectedDealId,
+            type: 'call',
+            date: null,
+            note: '',
+          });
+          this.showNextStepDialog = true;
         },
         error: (error) => {
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: error.error?.message || 'Failed to complete follow-up',
+            detail: error.error?.message || 'Failed to log interaction',
           });
           this.isProcessingFollowUp = false;
         },
       });
+  }
+
+  private initializeNextStepForm(): void {
+    this.nextStepForm = this.fb.group({
+      dealId: [null, Validators.required],
+      type: ['call', Validators.required],
+      date: [null, Validators.required],
+      note: [''],
+    });
+  }
+
+  saveNextStep(): void {
+    if (this.nextStepForm.invalid) {
+      this.nextStepForm.markAllAsTouched();
+      return;
+    }
+
+    const v = this.nextStepForm.value;
+    const dealId: string = v.dealId;
+    const payload: UpdateDealPayload = {
+      nextStepDate: v.date instanceof Date ? v.date.toISOString() : v.date,
+      nextStepType: v.type,
+      nextStepNote: v.note || undefined,
+    };
+
+    this.dealsService.update(dealId, payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Done',
+            detail: 'Follow-up logged and next step saved',
+          });
+          this.showNextStepDialog = false;
+          this.selectedCustomer = null;
+          this.customerOpenDeals = [];
+          this.selectedDealId = null;
+          this.loadCustomers();
+        },
+        error: (error) => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error.error?.message || 'Failed to save next step',
+          });
+        },
+      });
+  }
+
+  skipNextStep(): void {
+    this.showNextStepDialog = false;
+    this.selectedCustomer = null;
+    this.customerOpenDeals = [];
+    this.selectedDealId = null;
+    this.loadCustomers();
   }
 
   // Import Excel functionality
@@ -1030,18 +1054,18 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
 
     let base = this.customers;
 
-    // Apply quick filter first
+    // Apply quick filter first (uses earliestNextStepDate from open deals)
     if (this.activeQuickFilter === 'today') {
       base = base.filter(c => {
-        if (!c.nextFollowUpAt) return false;
-        const d = new Date(c.nextFollowUpAt);
+        if (!c.earliestNextStepDate) return false;
+        const d = new Date(c.earliestNextStepDate);
         d.setHours(0, 0, 0, 0);
         return d.getTime() === today.getTime();
       });
     } else if (this.activeQuickFilter === 'overdue') {
       base = base.filter(c => {
-        if (!c.nextFollowUpAt) return false;
-        const d = new Date(c.nextFollowUpAt);
+        if (!c.earliestNextStepDate) return false;
+        const d = new Date(c.earliestNextStepDate);
         d.setHours(0, 0, 0, 0);
         return d < today;
       });
@@ -1076,10 +1100,7 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
       });
     }
 
-    // Recalculate stats for the currently visible (filtered) customers
-    const filteredIds = new Set(this.filteredCustomers.map(c => c._id));
-    const filteredFollowUps = this.followUpsCache.filter(c => filteredIds.has(c._id));
-    this.calculateStats(this.filteredCustomers, filteredFollowUps);
+    this.calculateStats(this.filteredCustomers);
   }
 
   onDateFilterChange(): void {
@@ -1160,11 +1181,9 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
     this.customerForm.patchValue({
       companyName: match.companyName,
       industry: match.industry,
-      status: match.status,
       address: match.address,
       website: match.website,
       notes: match.notes,
-      nextFollowUpAt: match.nextFollowUpAt ? new Date(match.nextFollowUpAt) : null,
     });
 
     this.messageService.add({
@@ -1216,10 +1235,15 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
     };
   }
 
+  // CRM meeting form: deal options for the selected customer
+  crmMeetingDealOptions: { label: string; value: string }[] = [];
+  isLoadingCrmMeetingDeals = false;
+
   private initializeMeetingForm(): void {
     this.meetingForm = this.fb.group({
       title: ['', Validators.required],
       customerName: ['', Validators.required],
+      dealId: [null],
       contactPerson: [''],
       phone: [''],
       meetingDate: [null, Validators.required],
@@ -1239,13 +1263,30 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
     this.meetingForm.patchValue({
       title: `Meeting with ${customer.companyName}`,
       customerName: customer.companyName || '',
+      dealId: null,
       contactPerson: firstContact?.contactPerson || customer.contactPerson || '',
       phone: firstContact?.phone || customer.phone || '',
-      address: customer.address || '',
+      address: (customer as any).address || '',
       duration: 30,
       inviteCustomer: false,
       customerEmail: email,
     });
+    this.crmMeetingDealOptions = [];
+    if (customer._id) {
+      this.isLoadingCrmMeetingDeals = true;
+      this.dealsService.getAll({ customerId: customer._id, isDeleted: false }).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (deals) => {
+          this.isLoadingCrmMeetingDeals = false;
+          this.crmMeetingDealOptions = deals
+            .filter(d => d.stageKey !== 'won' && d.stageKey !== 'lost')
+            .map(d => ({ label: d.title, value: d._id }));
+          if (this.crmMeetingDealOptions.length === 1) {
+            this.meetingForm.patchValue({ dealId: this.crmMeetingDealOptions[0].value });
+          }
+        },
+        error: () => { this.isLoadingCrmMeetingDeals = false; },
+      });
+    }
     this.showMeetingDialog = true;
   }
 
@@ -1286,6 +1327,7 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
       notes: v.notes || undefined,
       status: MeetingStatus.SCHEDULED,
       customerId: this.selectedMeetingCustomer?._id || undefined,
+      dealId: v.dealId || undefined,
       inviteCustomer: v.inviteCustomer || undefined,
       customerEmail: v.inviteCustomer && v.customerEmail ? v.customerEmail : undefined,
     };
@@ -1347,11 +1389,6 @@ export class CrmDashboardComponent implements OnInit, OnDestroy {
   scheduleCrmNewAnyway(): void {
     if (!this.crmPendingNewDto) { this.showCrmPendingWarning = false; return; }
     this.doCreateMeeting(this.crmPendingNewDto);
-  }
-
-  formatMeetingDate(d: string): string {
-    if (!d) return '—';
-    return new Date(d).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
   }
 
   getCreatedByName(createdBy: any): string | null {

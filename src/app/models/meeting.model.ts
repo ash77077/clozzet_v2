@@ -19,6 +19,7 @@ export interface Meeting {
   createdBy?: string;
   createdByName?: string;
   customerId?: string;
+  dealId?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -34,6 +35,7 @@ export interface CreateMeetingDto {
   notes?: string;
   status?: MeetingStatus;
   customerId?: string;
+  dealId?: string;
   inviteCustomer?: boolean;
   customerEmail?: string;
 }

@@ -1,14 +1,87 @@
+@layer tailwind-base, tailwind-components, tailwind-utilities;
+
 /* Global Styles for CLOZZET B2B Landing Page */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 /* Tailwind CSS */
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@layer tailwind-base {
+  @tailwind base;
+}
+@layer tailwind-components {
+  @tailwind components;
+}
+@layer tailwind-utilities {
+  @tailwind utilities;
+}
 
 /* PrimeNG Styles */
 
 @import "primeicons/primeicons.css";
+
+/* Fix: p-select must not inherit Tailwind's .border reset */
+.p-select {
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--bg-input);
+
+  &:hover { border-color: var(--input-border-focus); }
+  &.p-focus {
+    border-color: var(--input-border-focus);
+    box-shadow: var(--input-shadow-focus);
+  }
+
+  .p-select-label {
+    padding: 0.5rem 0.75rem;
+    color: var(--text-primary);
+    background: transparent;
+    border: none;
+  }
+
+  .p-select-dropdown {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    width: 2.5rem;
+    padding: 0 0.5rem;
+  }
+}
+
+.p-select-overlay {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow-card-hover);
+
+  .p-select-filter-container {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+
+    .p-select-filter {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--input-border);
+      border-radius: 6px;
+      padding: 0.4rem 0.75rem;
+      color: var(--text-primary);
+      font-size: 0.875rem;
+    }
+  }
+
+  .p-select-list-container {
+    .p-select-option {
+      padding: 0.5rem 0.75rem;
+      color: var(--text-primary);
+      font-size: 0.875rem;
+
+      &:hover { background: var(--accent-light); color: var(--accent); }
+      &.p-select-option-selected {
+        background: var(--accent-light);
+        color: var(--accent);
+        font-weight: 600;
+      }
+    }
+  }
+}
 
 :root {
   // Professional B2B Color Palette

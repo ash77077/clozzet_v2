@@ -34,6 +34,9 @@ export interface MonthlyKpi {
   commission: number;
   /** Next tier the manager hasn't reached yet — null when already at top */
   nextTier: KpiTier | null;
+  wonThisMonth: { count: number; value: number };
+  openDeals: number;
+  overdueNextSteps: number;
   goal: {
     targetInteractions: number;
     targetMeetings: number;

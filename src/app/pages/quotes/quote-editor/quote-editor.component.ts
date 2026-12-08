@@ -10,6 +10,8 @@ import {
   FormGroup, FormArray, Validators, AbstractControl,
 } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { AmdPipe } from '../../../shared/pipes/amd.pipe';
+import { AppDatePipe } from '../../../shared/pipes/app-date.pipe';
 import { Subject } from 'rxjs';
 import { takeUntil, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
@@ -73,6 +75,8 @@ const LOGO_SIZES = [
     SkeletonModule,
     DialogModule,
     ToggleButtonModule,
+    AmdPipe,
+    AppDatePipe,
   ],
   templateUrl: './quote-editor.component.html',
   styleUrl: './quote-editor.component.scss',
@@ -116,6 +120,11 @@ export class QuoteEditorComponent implements OnInit, OnDestroy {
     const s = this.quote()?.status;
     return s === 'draft' || s == null;
   });
+  readonly canNewVersion = computed(() => {
+    const s = this.quote()?.status;
+    return s === 'sent' || s === 'expired' || s === 'rejected';
+  });
+  readonly canAcceptReject = computed(() => this.quote()?.status === 'sent');
 
   form!: FormGroup;
 
@@ -162,7 +171,11 @@ export class QuoteEditorComponent implements OnInit, OnDestroy {
   total       = signal(0);
 
   showMarkSentDialog = false;
-  converting = signal(false);
+  showRejectDialog   = false;
+  rejectReason       = '';
+  rejecting          = signal(false);
+  accepting          = signal(false);
+  converting         = signal(false);
 
   get contacts(): ContactPerson[] {
     return this.customer()?.contacts ?? [];
@@ -172,7 +185,7 @@ export class QuoteEditorComponent implements OnInit, OnDestroy {
     return [
       ...this.contacts.map(c => ({
         label: c.contactPerson + (c.position ? ` (${c.position})` : ''),
-        value: c.contactPerson,
+        value: c._id ?? c.contactPerson,
       })),
     ];
   }
@@ -539,7 +552,8 @@ export class QuoteEditorComponent implements OnInit, OnDestroy {
     const qty = v.sizeBreakdownEnabled
       ? Object.values(v.sizeBreakdown ?? {}).reduce((s: number, x) => s + (Number(x) || 0), 0)
       : (Number(v.quantity) || 0);
-    return this.formatAmt(costPerUnit * qty);
+    const n = costPerUnit * qty;
+    return String(Math.round(n)).replace(/B(?=(d{3})+(?!d))/g, ' ') + ' ֏';
   }
 
   get estimatedTotalCost(): number {
@@ -582,12 +596,12 @@ export class QuoteEditorComponent implements OnInit, OnDestroy {
       next: (updated) => {
         this.quote.set(updated);
         this.saving.set(false);
-        this.toast.add({ severity: 'success', summary: 'Saved', life: 2000 });
+        this.toast.add({ severity: 'success', summary: this.t('quotes.editor.saved'), life: 2000 });
         this.cdr.markForCheck();
       },
       error: () => {
         this.saving.set(false);
-        this.toast.add({ severity: 'error', summary: 'Save failed', life: 3000 });
+        this.toast.add({ severity: 'error', summary: this.t('quotes.editor.saveFailed'), life: 3000 });
         this.cdr.markForCheck();
       },
     });
@@ -668,10 +682,68 @@ export class QuoteEditorComponent implements OnInit, OnDestroy {
     this.quoteService.send(id).subscribe({
       next: (q) => {
         this.quote.set(q);
-        this.toast.add({ severity: 'success', summary: 'Marked as sent', life: 2000 });
+        this.toast.add({ severity: 'success', summary: this.t('quotes.editor.markedSent'), life: 2000 });
         this.cdr.markForCheck();
       },
-      error: () => { this.toast.add({ severity: 'error', summary: 'Failed', life: 3000 }); this.cdr.markForCheck(); },
+      error: () => { this.toast.add({ severity: 'error', summary: this.t('common.error'), life: 3000 }); this.cdr.markForCheck(); },
+    });
+  }
+
+  markAccepted() {
+    const id = this.quote()?._id;
+    if (!id) return;
+    this.accepting.set(true);
+    this.quoteService.markAccepted(id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (q) => {
+        this.quote.set(q);
+        this.accepting.set(false);
+        this.toast.add({ severity: 'success', summary: this.t('quotes.editor.markedAccepted'), life: 2000 });
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.accepting.set(false);
+        this.toast.add({ severity: 'error', summary: this.t('common.error'), life: 3000 });
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  openRejectDialog() {
+    this.rejectReason = '';
+    this.showRejectDialog = true;
+  }
+
+  confirmReject() {
+    const id = this.quote()?._id;
+    if (!id || !this.rejectReason.trim()) return;
+    this.rejecting.set(true);
+    this.quoteService.markRejected(id, this.rejectReason.trim()).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (q) => {
+        this.quote.set(q);
+        this.rejecting.set(false);
+        this.showRejectDialog = false;
+        this.toast.add({ severity: 'info', summary: this.t('quotes.editor.markedRejected'), life: 2500 });
+        this.cdr.markForCheck();
+        // Ask if the deal should also be marked lost
+        if (this.deal()?._id) {
+          this.confirm.confirm({
+            message: this.t('quotes.editor.rejectMarkDealLost'),
+            header: this.t('quotes.editor.rejectMarkDealLostTitle'),
+            icon: 'pi pi-exclamation-triangle',
+            acceptLabel: this.t('pipeline.lost.confirm'),
+            rejectLabel: this.t('common.cancel'),
+            accept: () => {
+              const dealId = this.deal()!._id;
+              this.router.navigate(['/pipeline'], { queryParams: { deal: dealId, action: 'lost' } });
+            },
+          });
+        }
+      },
+      error: () => {
+        this.rejecting.set(false);
+        this.toast.add({ severity: 'error', summary: this.t('common.error'), life: 3000 });
+        this.cdr.markForCheck();
+      },
     });
   }
 
@@ -680,11 +752,11 @@ export class QuoteEditorComponent implements OnInit, OnDestroy {
     if (!id) return;
     this.quoteService.createNewVersion(id).subscribe({
       next: (q) => {
-        this.toast.add({ severity: 'success', summary: 'New version created', life: 2000 });
+        this.toast.add({ severity: 'success', summary: this.t('quotes.editor.newVersionCreated'), life: 2000 });
         this.router.navigate(['/quotes', q._id]);
       },
       error: (err) => {
-        const msg = err?.error?.message ?? 'Failed';
+        const msg = err?.error?.message ?? this.t('common.error');
         this.toast.add({ severity: 'error', summary: msg, life: 4000 });
       },
     });
@@ -722,13 +794,15 @@ export class QuoteEditorComponent implements OnInit, OnDestroy {
     return map[status] ?? 'secondary';
   }
 
-  formatAmt(n: number): string {
-    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ֏';
-  }
-
   t(key: string): string { return this.translate.instant(key); }
 
   get dealTitle(): string { return this.deal()?.title ?? ''; }
+  get dealTitleDisplay(): string {
+    const title = this.dealTitle;
+    if (!title) return '';
+    if (title === this.customerName) return '';
+    return title;
+  }
   get customerName(): string {
     const c = this.customer();
     return c ? c.companyName : (this.quote()?.customerName ?? '');
@@ -773,7 +847,7 @@ export class QuoteEditorComponent implements OnInit, OnDestroy {
         // Navigate to the order in orders management
         const orderId = res.order?._id ?? res.order?.id;
         if (orderId) {
-          this.router.navigate(['/orders-management'], { queryParams: { orderId } });
+          this.router.navigate(['/orders'], { queryParams: { order: orderId } });
         }
       },
       error: (err) => {

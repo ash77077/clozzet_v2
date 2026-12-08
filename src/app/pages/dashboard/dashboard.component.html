@@ -1,4 +1,4 @@
-﻿<div class="dashboard-container">
+<div class="dashboard-container">
 	<!-- Loading State -->
 	<div class="loading-container" *ngIf="isLoading">
 		<div class="loading-spinner"></div>
@@ -16,180 +16,132 @@
 	<!-- Admin Dashboard -->
 	<div class="dashboard-content admin-dashboard" *ngIf="!isLoading && !error && currentUser && isUserAdmin()">
 		<div class="welcome-section">
-			<h1>Welcome, {{ currentUser.firstName }}!</h1>
-			<p>Here's your admin dashboard overview</p>
+			<h1>Բարի գալուստ, {{ currentUser.firstName }}!</h1>
+			<p>Վաճառքի ամփոփ</p>
 		</div>
 
-		<!-- Statistics Overview -->
+		<!-- Sales KPI Cards -->
 		<section class="statistics-section">
-			<div class="stats-grid">
-				<div class="stat-card">
-					<div class="stat-icon">📦</div>
-					<div class="stat-content">
-						<h3>{{ statisticsData.totalOrders }}</h3>
-						<p>Total Orders</p>
-						<span class="growth positive">+{{ statisticsData.monthlyGrowth }}%</span>
+			<div class="stats-grid kpi-grid">
+
+				<a class="stat-card kpi-card" routerLink="/pipeline">
+					<div class="kc-icon kc-blue"><i class="pi pi-chart-line"></i></div>
+					<div class="kc-body">
+						<div class="kc-value">{{ pipeline.openValue | amd }}</div>
+						<div class="kc-label">Pipeline (բաց)</div>
+						<div class="kc-sub">{{ pipeline.openCount }} գործ · կշռված {{ pipeline.openWeightedValue | amd }}</div>
 					</div>
-				</div>
-				<div class="stat-card">
-					<div class="stat-icon">👥</div>
-					<div class="stat-content">
-						<h3>{{ statisticsData.totalUsers }}</h3>
-						<p>Total Users</p>
-						<span class="growth">{{ statisticsData.activeUsers }} active</span>
+				</a>
+
+				<a class="stat-card kpi-card" routerLink="/pipeline" [queryParams]="{view:'table', stage:'won'}">
+					<div class="kc-icon kc-green"><i class="pi pi-trophy"></i></div>
+					<div class="kc-body">
+						<div class="kc-value">{{ dealsWonThisMonth.value | amd }}</div>
+						<div class="kc-label">Հաղթած այս ամիս</div>
+						<div class="kc-sub">{{ dealsWonThisMonth.count }} գործ</div>
 					</div>
-				</div>
-				<div class="stat-card">
-					<div class="stat-icon">🏢</div>
-					<div class="stat-content">
-						<h3>{{ statisticsData.totalCompanies }}</h3>
-						<p>Companies</p>
+				</a>
+
+				<a class="stat-card kpi-card" routerLink="/pipeline" [queryParams]="{view:'table'}">
+					<div class="kc-icon kc-purple"><i class="pi pi-percentage"></i></div>
+					<div class="kc-body">
+						<div class="kc-value">{{ winRate90d }}%</div>
+						<div class="kc-label">Win rate (90 օր)</div>
+						<div class="kc-sub">Հաղ. / (Հաղ. + Կոր.)</div>
 					</div>
-				</div>
-				<div class="stat-card">
-					<div class="stat-icon">💰</div>
-					<div class="stat-content">
-						<h3>{{ formatCurrency(statisticsData.totalRevenue) }}</h3>
-						<p>Total Revenue</p>
-						<span class="growth positive">+{{ statisticsData.monthlyGrowth }}%</span>
+				</a>
+
+				<a class="stat-card kpi-card" [class.kc-alert]="overdueDeals.count > 0"
+				   routerLink="/pipeline" [queryParams]="{overdue:'true'}">
+					<div class="kc-icon kc-red"><i class="pi pi-clock"></i></div>
+					<div class="kc-body">
+						<div class="kc-value">{{ overdueDeals.count }}</div>
+						<div class="kc-label">Ուշ հաջորդ քայլ</div>
+						<div class="kc-sub">Բաց գործ · ժամկետ անց</div>
 					</div>
-				</div>
-				<div class="stat-card" routerLink="/orders">
-					<div class="stat-icon">📋</div>
-					<div class="stat-content">
-						<h3>Orders Board</h3>
-						<p>Kanban order management</p>
+				</a>
+
+				<a class="stat-card kpi-card" [class.kc-alert]="ordersUnpaid.count > 0" routerLink="/orders">
+					<div class="kc-icon kc-orange"><i class="pi pi-wallet"></i></div>
+					<div class="kc-body">
+						<div class="kc-value">{{ ordersUnpaid.remainingSum | amd }}</div>
+						<div class="kc-label">Պատրաստ, չվճարված</div>
+						<div class="kc-sub">{{ ordersUnpaid.count }} պատ. · մնացորդ {{ ordersUnpaid.remainingSum | amd }}</div>
 					</div>
-				</div>
-				<div class="stat-card" routerLink="/retail-sales">
-					<div class="stat-icon">💰</div>
-					<div class="stat-content">
-						<h3>Retail Sales</h3>
-						<p>Manage retail products</p>
+				</a>
+
+				<a class="stat-card kpi-card" routerLink="/quotes" [queryParams]="{status:'sent'}">
+					<div class="kc-icon kc-teal"><i class="pi pi-file-edit"></i></div>
+					<div class="kc-body">
+						<div class="kc-value">{{ quotesSent.count }}</div>
+						<div class="kc-label">Quotes՝ սպասում պատասխանի</div>
+						<div class="kc-sub">Ուղարկված</div>
 					</div>
-				</div>
-				<div class="stat-card" routerLink="/expo-sales">
-					<div class="stat-icon">🏪</div>
-					<div class="stat-content">
-						<h3>Expo Sales</h3>
-						<p>Manage expo stock &amp; sales</p>
-					</div>
-				</div>
-				<div class="stat-card" routerLink="/meetings">
-					<div class="stat-icon">📅</div>
-					<div class="stat-content">
-						<h3>Meetings</h3>
-						<p>Schedule &amp; manage meetings</p>
-					</div>
-				</div>
-				<div class="stat-card" routerLink="/employees">
-					<div class="stat-icon">💼</div>
-					<div class="stat-content">
-						<h3>Employees</h3>
-						<p>Salary &amp; payroll tracker</p>
-					</div>
-				</div>
+				</a>
+
 			</div>
 		</section>
 
-		<!-- Charts Section -->
-		<section class="charts-section">
-			<h2 class="section-title">Analytics Overview</h2>
-
-			<div class="charts-grid">
-				<!-- Orders Trend Chart -->
-				<div class="chart-card">
-					<div class="chart-header">
-						<h3>Orders Trend</h3>
-						<p>Last 6 months performance</p>
-					</div>
-					<div class="chart-container">
-						<p-chart type="line" [data]="ordersChartData" [options]="chartOptions"></p-chart>
-					</div>
-				</div>
-
-				<!-- Users Growth Chart -->
-				<div class="chart-card">
-					<div class="chart-header">
-						<h3>User Growth</h3>
-						<p>New user registrations</p>
-					</div>
-					<div class="chart-container">
-						<p-chart type="line" [data]="usersChartData" [options]="chartOptions"></p-chart>
-					</div>
-				</div>
-
-				<!-- Revenue Chart -->
-				<div class="chart-card">
-					<div class="chart-header">
-						<h3>Quarterly Revenue</h3>
-						<p>Revenue breakdown by quarter</p>
-					</div>
-					<div class="chart-container">
-						<p-chart type="bar" [data]="revenueChartData" [options]="chartOptions"></p-chart>
-					</div>
-				</div>
-
-				<!-- Orders Status Chart -->
-				<div class="chart-card">
-					<div class="chart-header">
-						<h3>Order Status</h3>
-						<p>Current order distribution</p>
-					</div>
-					<div class="chart-container">
-						<p-chart type="doughnut" [data]="ordersStatusChartData" [options]="{ responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }"></p-chart>
-					</div>
-				</div>
-
-				<!-- Companies Chart -->
-				<div class="chart-card">
-					<div class="chart-header">
-						<h3>Company Distribution</h3>
-						<p>Companies by size</p>
-					</div>
-					<div class="chart-container">
-						<p-chart type="pie" [data]="companiesChartData" [options]="{ responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }"></p-chart>
-					</div>
-				</div>
-
-				<!-- Key Metrics Card -->
-				<div class="chart-card metrics-card">
-					<div class="chart-header">
-						<h3>Key Metrics</h3>
-						<p>Important indicators</p>
-					</div>
-					<div class="metrics-container">
-						<div class="metric-item">
-							<span class="metric-label">Pending Orders</span>
-							<span class="metric-value">{{ statisticsData.pendingOrders }}</span>
-						</div>
-						<div class="metric-item">
-							<span class="metric-label">Completed Orders</span>
-							<span class="metric-value">{{ statisticsData.completedOrders }}</span>
-						</div>
-						<div class="metric-item">
-							<span class="metric-label">Active Users</span>
-							<span class="metric-value">{{ statisticsData.activeUsers }}</span>
-						</div>
-						<div class="metric-item">
-							<span class="metric-label">Growth Rate</span>
-							<span class="metric-value growth positive">+{{ statisticsData.monthlyGrowth }}%</span>
-						</div>
-					</div>
-				</div>
+		<!-- Order Status Breakdown -->
+		<section class="statistics-section" *ngIf="salesSummary">
+			<h2 class="section-title">Orders by status</h2>
+			<div class="stats-grid order-status-grid">
+				<a class="stat-card order-status-card os-pending"    routerLink="/orders"><div class="osc-label">Pending</div>         <div class="osc-count">{{ orderStatusCounts.pending          ?? 0 }}</div></a>
+				<a class="stat-card order-status-card os-waiting"    routerLink="/orders"><div class="osc-label">Waiting info</div>    <div class="osc-count">{{ orderStatusCounts.waiting_for_info ?? 0 }}</div></a>
+				<a class="stat-card order-status-card os-inprogress" routerLink="/orders"><div class="osc-label">In progress</div>     <div class="osc-count">{{ orderStatusCounts.in_progress      ?? 0 }}</div></a>
+				<a class="stat-card order-status-card os-printing"   routerLink="/orders"><div class="osc-label">Printing</div>        <div class="osc-count">{{ orderStatusCounts.printing          ?? 0 }}</div></a>
+				<a class="stat-card order-status-card os-qc"         routerLink="/orders"><div class="osc-label">QC</div>              <div class="osc-count">{{ orderStatusCounts.quality_check     ?? 0 }}</div></a>
+				<a class="stat-card order-status-card os-packaging"  routerLink="/orders"><div class="osc-label">Packaging</div>       <div class="osc-count">{{ orderStatusCounts.packaging          ?? 0 }}</div></a>
+				<a class="stat-card order-status-card os-done"       routerLink="/orders"><div class="osc-label">Done</div>            <div class="osc-count">{{ orderStatusCounts.done               ?? 0 }}</div></a>
+				<a class="stat-card order-status-card os-hold"       routerLink="/orders"><div class="osc-label">On hold</div>         <div class="osc-count">{{ orderStatusCounts.on_hold            ?? 0 }}</div></a>
 			</div>
 		</section>
 
+		<!-- Quick Nav -->
+		<section class="quick-actions-section">
+			<h2 class="section-title">Quick nav</h2>
+			<div class="action-cards">
+				<div class="action-card" routerLink="/orders">
+					<div class="action-icon">📋</div>
+					<h3>Orders</h3>
+					<p>Kanban Board</p>
+				</div>
+				<div class="action-card" routerLink="/pipeline">
+					<div class="action-icon">📈</div>
+					<h3>Pipeline</h3>
+					<p>CRM deals</p>
+				</div>
+				<div class="action-card" routerLink="/quotes">
+					<div class="action-icon">📄</div>
+					<h3>Quotes</h3>
+					<p>Proposals</p>
+				</div>
+				<div class="action-card" routerLink="/manager-kpi">
+					<div class="action-icon">🏆</div>
+					<h3>Manager KPI</h3>
+					<p>Commission</p>
+				</div>
+				<div class="action-card" routerLink="/retail-sales">
+					<div class="action-icon">💰</div>
+					<h3>Retail Sales</h3>
+					<p>Retail</p>
+				</div>
+				<div class="action-card" routerLink="/hr">
+					<div class="action-icon">🧑‍💼</div>
+					<h3>HR</h3>
+					<p>Payroll</p>
+				</div>
+			</div>
+		</section>
 	</div>
 
 	<!-- Manager Dashboard -->
 	<div class="dashboard-content manager-dashboard" *ngIf="!isLoading && !error && currentUser && isUserManager()">
 		<div class="welcome-section">
 			<h1>Welcome, {{ currentUser.firstName }}!</h1>
-			<p>Here's your manager dashboard overview</p>
+			<p>Manager dashboard</p>
 		</div>
 
-		<!-- Manager Statistics -->
 		<section class="statistics-section">
 			<div class="stats-grid">
 				<div class="stat-card" routerLink="/crm-dashboard">
@@ -216,7 +168,6 @@
 			</div>
 		</section>
 
-		<!-- Quick Actions -->
 		<section class="quick-actions-section">
 			<h2 class="section-title">Quick Actions</h2>
 			<div class="action-cards">
@@ -249,14 +200,13 @@
 		</section>
 	</div>
 
-	<!-- Client Dashboard (Business Users/Customers) -->
+	<!-- Client Dashboard -->
 	<div class="dashboard-content client-dashboard" *ngIf="!isLoading && !error && currentUser && isUserClient()">
 		<div class="welcome-section">
 			<h1>Welcome back, {{ currentUser.firstName }}!</h1>
 			<p class="company-name" *ngIf="getCompanyName()">{{ getCompanyName() }}</p>
 		</div>
 
-		<!-- Client Stats Grid -->
 		<section class="statistics-section">
 			<div class="stats-grid client-stats">
 				<div class="stat-card primary">
@@ -290,7 +240,6 @@
 			</div>
 		</section>
 
-		<!-- Quick Actions -->
 		<section class="quick-actions-section">
 			<h2 class="section-title">Quick Actions</h2>
 			<div class="action-cards">
@@ -307,11 +256,10 @@
 			</div>
 		</section>
 
-		<!-- Recent Orders -->
 		<section class="recent-orders-section" *ngIf="clientOrders.length > 0">
 			<div class="section-header">
 				<h2 class="section-title">Recent Orders</h2>
-				<a routerLink="/my-orders" class="view-all-link">View All →</a>
+				<a routerLink="/my-orders" class="view-all-link">View All</a>
 			</div>
 			<div class="orders-table">
 				<table class="client-orders-table">
@@ -326,18 +274,15 @@
 					<tbody>
 						<tr *ngFor="let order of getRecentOrders()" class="order-row">
 							<td class="order-id">#{{ getOrderId(order).slice(-8).toUpperCase() }}</td>
-							<td class="order-date">{{ order.createdAt | date:'MMM d, y' }}</td>
+							<td class="order-date">{{ order.createdAt | appDate }}</td>
 							<td class="order-items">{{ getTotalItems(order) }} items</td>
 							<td>
-								<span class="status-badge" [ngClass]="getB2BStatusClass(order.status)">
-									{{ order.status }}
-								</span>
+								<span class="status-badge" [ngClass]="getB2BStatusClass(order.status)">{{ order.status }}</span>
 							</td>
 						</tr>
 					</tbody>
 				</table>
 			</div>
 		</section>
-
 	</div>
 </div>

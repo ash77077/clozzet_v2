@@ -30,6 +30,8 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { AmdPipe } from '../../../shared/pipes/amd.pipe';
+import { AppDatePipe } from '../../../shared/pipes/app-date.pipe';
 import { MessageService, ConfirmationService } from 'primeng/api';
 
 import {
@@ -44,10 +46,15 @@ import { PipelineStage } from '../../../services/pipeline-stages.service';
 import { User as AppUser } from '../../../services/users.service';
 import { InteractionsService } from '../../../services/interactions.service';
 import { Interaction } from '../../../models/interaction.model';
+import { MeetingsService } from '../../../services/meetings.service';
+import { Meeting, MeetingStatus } from '../../../models/meeting.model';
 import { AuthService } from '../../../services/auth.service';
 import { QuoteService, Quote, CreateQuoteDto } from '../../../services/quote.service';
 import { CustomersService } from '../../../services/customers.service';
 import { ContactPerson } from '../../../models/customer.model';
+import { ProductDetailsService } from '../../../services/product-details.service';
+import { LostReasonsService, LostReason } from '../../../services/lost-reasons.service';
+import { QUOTE_REQUIRED_STAGES } from '../pipeline-rules';
 
 interface ActivityEntry {
   kind: 'interaction' | 'stage';
@@ -59,8 +66,7 @@ interface ActivityEntry {
   actor?: string;
 }
 
-// Stages that require at least one sent quote before the deal can enter them
-const STAGES_REQUIRING_QUOTE = new Set(['quote_sent', 'negotiation', 'won']);
+const STAGES_REQUIRING_QUOTE = QUOTE_REQUIRED_STAGES;
 
 @Component({
   selector: 'app-deal-detail',
@@ -86,6 +92,8 @@ const STAGES_REQUIRING_QUOTE = new Set(['quote_sent', 'negotiation', 'won']);
     ConfirmDialogModule,
     DialogModule,
     TranslateModule,
+    AmdPipe,
+    AppDatePipe,
   ],
   templateUrl: './deal-detail.component.html',
   styleUrl: './deal-detail.component.scss',
@@ -97,6 +105,9 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
   @Input() users: AppUser[] = [];
   @Input() sourceOptions: { label: string; value: DealSource }[] = [];
   @Input() nextStepTypeOptions: { label: string; value: DealNextStepType }[] = [];
+  @Input() initialTab: 'activity' | 'quotes' | 'orders' | 'notes' = 'activity';
+  @Input() pendingAction: 'none' | 'create-quote' = 'none';
+  @Output() pendingActionHandled = new EventEmitter<void>();
 
   @Output() close = new EventEmitter<void>();
   @Output() dealUpdated = new EventEmitter<Deal>();
@@ -105,9 +116,12 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
 
   private readonly dealsService    = inject(DealsService);
   private readonly interactionsService = inject(InteractionsService);
-  private readonly quoteService    = inject(QuoteService);
-  private readonly customersService = inject(CustomersService);
-  private readonly authService     = inject(AuthService);
+  private readonly meetingsService     = inject(MeetingsService);
+  private readonly quoteService           = inject(QuoteService);
+  private readonly customersService       = inject(CustomersService);
+  private readonly authService            = inject(AuthService);
+  private readonly productDetailsService  = inject(ProductDetailsService);
+  private readonly lostReasonsService     = inject(LostReasonsService);
   private readonly router          = inject(Router);
   private readonly fb              = inject(FormBuilder);
   private readonly translate       = inject(TranslateService);
@@ -135,6 +149,7 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
   // Activity
   interactions: Interaction[] = [];
   stageHistory: DealStageHistory[] = [];
+  meetings: Meeting[] = [];
   isLoadingActivity = false;
 
   // Notes
@@ -146,11 +161,21 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
   isLoadingQuotes = false;
   isCreatingQuote = false;
 
+  // Orders tab
+  dealOrders: { _id: string; orderNumber: string; status: string }[] = [];
+  isLoadingOrders = false;
+
   // Contact person options (from this customer's contacts)
   contactPersonOptions: { label: string; value: string }[] = [];
 
-  // Won dialog (unused — routing through parent pipeline guard now)
-  showWonDialog = false;
+  // Reopen dialog (admin only)
+  showReopenDialog = false;
+  reopenNote = '';
+  isReopening = false;
+  reopenStageId: string | null = null;
+
+  // Lost reason cache for display
+  lostReasons: LostReason[] = [];
 
   constructor() {
     this.overviewForm = this.fb.group({
@@ -168,28 +193,35 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
       nextStepNote: [''],
     });
 
-    // Autosave overview on any change, debounced
+    // Autosave overview on any change, debounced (skip for won/lost deals)
     this.overviewForm.valueChanges.pipe(
       debounceTime(800),
       distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
       takeUntil(this.destroy$),
     ).subscribe(() => {
-      if (this.overviewForm.dirty && this.deal) this.autoSaveOverview();
+      if (this.overviewForm.dirty && this.deal && !this.isTerminal) this.autoSaveOverview();
     });
 
-    // Autosave next step
+    // Autosave next step (skip for won/lost deals)
     this.nextStepForm.valueChanges.pipe(
       debounceTime(800),
       distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
       takeUntil(this.destroy$),
     ).subscribe(() => {
-      if (this.nextStepForm.dirty && this.deal) this.autoSaveNextStep();
+      if (this.nextStepForm.dirty && this.deal && !this.isTerminal) this.autoSaveNextStep();
     });
   }
 
   get isAdmin(): boolean {
     return this.authService.getCurrentUser()?.role === 'admin';
   }
+
+  get isTerminal(): boolean {
+    return this.deal?.stageKey === 'won' || this.deal?.stageKey === 'lost';
+  }
+
+  get isWon(): boolean { return this.deal?.stageKey === 'won'; }
+  get isLost(): boolean { return this.deal?.stageKey === 'lost'; }
 
   get hasSentQuote(): boolean {
     return this.dealQuotes.some(q => q.status === 'sent' || q.status === 'accepted');
@@ -199,18 +231,31 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
     return [...this.stages].filter(s => s.type === 'open').sort((a, b) => a.order - b.order);
   }
 
+  private readonly TAB_INDEX: Record<string, number> = {
+    activity: 0, quotes: 1, orders: 2, notes: 3,
+  };
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['deal'] && this.deal) {
       this.syncFormsFromDeal();
       this.loadActivity();
       this.loadDealQuotes();
       this.loadContactPersons();
+      this.loadDealOrders();
+      this.loadLostReasonsIfNeeded();
     }
     if (changes['visible'] && this.visible && this.deal) {
+      this.activeTabIndex = this.TAB_INDEX[this.initialTab] ?? 0;
       this.syncFormsFromDeal();
       this.loadActivity();
       this.loadDealQuotes();
       this.loadContactPersons();
+      this.loadDealOrders();
+      this.loadLostReasonsIfNeeded();
+      if (this.pendingAction === 'create-quote') {
+        this.pendingActionHandled.emit();
+        this.createNewQuote();
+      }
     }
   }
 
@@ -236,7 +281,7 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
       nextStepDate: this.deal.nextStepDate ? new Date(this.deal.nextStepDate) : null,
       nextStepNote: this.deal.nextStepNote ?? '',
     }, { emitEvent: false });
-    this.notesText = this.deal.nextStepNote || '';
+    this.notesText = this.deal.notes || '';
     this.editedTitle = this.deal.title;
     this.overviewForm.markAsPristine();
     this.nextStepForm.markAsPristine();
@@ -248,13 +293,19 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
     this.customersService.getById(cid).pipe(takeUntil(this.destroy$)).subscribe({
       next: (customer) => {
         const contacts: ContactPerson[] = customer.contacts || [];
-        this.contactPersonOptions = contacts.map(c => ({ label: c.contactPerson, value: c.contactPerson }));
+        this.contactPersonOptions = contacts.map(c => ({ label: c.contactPerson, value: c._id ?? c.contactPerson }));
         if (this.contactPersonOptions.length === 0 && customer.contactPerson) {
           this.contactPersonOptions = [{ label: customer.contactPerson, value: customer.contactPerson }];
         }
         this.cdr.markForCheck();
       },
     });
+  }
+
+  contactPersonLabel(): string {
+    const id = this.deal?.contactPersonId;
+    if (!id) return '—';
+    return this.contactPersonOptions.find(o => o.value === id)?.label ?? id;
   }
 
   loadDealQuotes(): void {
@@ -267,6 +318,39 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
         this.cdr.markForCheck();
       },
       error: () => { this.isLoadingQuotes = false; this.cdr.markForCheck(); },
+    });
+  }
+
+  loadDealOrders(): void {
+    const ids = this.deal?.orderIds ?? [];
+    if (!ids.length) { this.dealOrders = []; return; }
+    this.isLoadingOrders = true;
+    this.dealOrders = [];
+    let completed = 0;
+    const results: { _id: string; orderNumber: string; status: string }[] = [];
+    ids.forEach((id, i) => {
+      this.productDetailsService.getProductDetailsById(id).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (res) => {
+          results[i] = {
+            _id: id,
+            orderNumber: res.data?.orderNumber ?? id,
+            status: res.data?.status ?? '',
+          };
+          if (++completed === ids.length) {
+            this.dealOrders = results.filter(Boolean);
+            this.isLoadingOrders = false;
+            this.cdr.markForCheck();
+          }
+        },
+        error: () => {
+          results[i] = { _id: id, orderNumber: id, status: '' };
+          if (++completed === ids.length) {
+            this.dealOrders = results.filter(Boolean);
+            this.isLoadingOrders = false;
+            this.cdr.markForCheck();
+          }
+        },
+      });
     });
   }
 
@@ -295,7 +379,7 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
       },
       error: () => {
         this.isCreatingQuote = false;
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to create quote', life: 3000 });
+        this.messageService.add({ severity: 'error', summary: this.translate.instant('common.error'), detail: this.translate.instant('pipeline.errors.createQuoteFailed'), life: 3000 });
         this.cdr.markForCheck();
       },
     });
@@ -316,20 +400,6 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
       a.click();
       URL.revokeObjectURL(url);
     });
-  }
-
-  formatAmt(n: number): string {
-    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ֏';
-  }
-
-  formatDate(d?: string): string {
-    if (!d) return '—';
-    const dt = new Date(d);
-    return [
-      String(dt.getDate()).padStart(2, '0'),
-      String(dt.getMonth() + 1).padStart(2, '0'),
-      dt.getFullYear(),
-    ].join('.');
   }
 
   quoteStatusSeverity(status: Quote['status']): 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast' {
@@ -399,12 +469,14 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
     forkJoin({
       history:      this.dealsService.getStageHistory(this.deal._id),
       interactions: interactionsObs,
+      meetings:     this.meetingsService.getByDeal(this.deal._id),
     })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data) => {
           this.stageHistory    = data.history;
           this.interactions    = data.interactions;
+          this.meetings        = data.meetings;
           this.isLoadingActivity = false;
           this.cdr.markForCheck();
         },
@@ -426,14 +498,28 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
       });
     }
     for (const h of this.stageHistory) {
+      const fromName = h.fromStageKey ? this.stageKeyToName(h.fromStageKey) : '—';
+      const toName = this.stageKeyToName(h.toStageKey);
       entries.push({
         kind: 'stage',
         date: new Date(h.changedAt),
         icon: 'pi pi-arrow-right',
         iconColor: '#2563eb',
-        title: `${h.fromStageKey || '—'} → ${h.toStageKey}`,
+        title: `${fromName} → ${toName}`,
         subtitle: h.note,
         actor: h.changedByName || '',
+      });
+    }
+    for (const m of this.meetings) {
+      const statusIcon = m.status === MeetingStatus.COMPLETED ? '✓ ' : m.status === MeetingStatus.CANCELLED ? '✕ ' : '';
+      entries.push({
+        kind: 'interaction',
+        date: new Date(m.meetingDate),
+        icon: 'pi pi-calendar',
+        iconColor: m.status === MeetingStatus.COMPLETED ? '#10b981' : m.status === MeetingStatus.CANCELLED ? '#6b7280' : '#f59e0b',
+        title: `${statusIcon}Meeting · ${m.title}`,
+        subtitle: m.notes || m.contactPerson || undefined,
+        actor: m.createdByName || '',
       });
     }
     return entries.sort((a, b) => b.date.getTime() - a.date.getTime());
@@ -455,6 +541,60 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
     return map[type] || '#6b7280';
   }
 
+  // ─── Lost reasons / terminal display ───────────────────────────────
+  private loadLostReasonsIfNeeded(): void {
+    if (!this.deal?.lostReasonId || this.lostReasons.length) return;
+    this.lostReasonsService.getAll().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (list) => { this.lostReasons = list; this.cdr.markForCheck(); },
+    });
+  }
+
+  lostReasonLabel(): string {
+    if (!this.deal?.lostReasonId) return '—';
+    const r = this.lostReasons.find(x => x._id === this.deal!.lostReasonId);
+    if (!r) return '—';
+    return this.translate.currentLang === 'am' ? r.nameHy : r.nameEn;
+  }
+
+  // ─── Reopen (admin only) ────────────────────────────────────────────
+  openReopenDialog(): void {
+    this.reopenNote = '';
+    this.reopenStageId = this.orderedOpenStages[0]?._id ?? null;
+    this.showReopenDialog = true;
+  }
+
+  cancelReopen(): void {
+    this.showReopenDialog = false;
+  }
+
+  submitReopen(): void {
+    if (!this.deal || !this.reopenStageId || !this.reopenNote.trim()) return;
+    this.isReopening = true;
+    this.dealsService.reopen(this.deal._id, this.reopenStageId, this.reopenNote.trim())
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (saved) => {
+          this.isReopening = false;
+          this.showReopenDialog = false;
+          this.dealUpdated.emit(saved);
+          this.messageService.add({
+            severity: 'success',
+            summary: this.translate.instant('common.success'),
+            detail: this.translate.instant('pipeline.reopen.success'),
+            life: 3000,
+          });
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          this.isReopening = false;
+          const key = err?.error?.errorKey;
+          const detail = key ? this.translate.instant(key) : (err?.error?.message || this.translate.instant('common.error'));
+          this.messageService.add({ severity: 'error', summary: this.translate.instant('common.error'), detail });
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
   // ─── Visibility/close ────────────────────────────────────────────────
   onVisibleChange(v: boolean): void {
     if (!v) this.close.emit();
@@ -462,7 +602,7 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
 
   // ─── Title edit ─────────────────────────────────────────────────────
   startEditTitle(): void {
-    if (!this.deal) return;
+    if (!this.deal || this.isTerminal) return;
     this.editedTitle = this.deal.title;
     this.isEditingTitle = true;
   }
@@ -471,7 +611,7 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
     if (this.deal) this.editedTitle = this.deal.title;
   }
   saveTitle(): void {
-    if (!this.deal || !this.editedTitle?.trim()) return;
+    if (!this.deal || !this.editedTitle?.trim() || this.isTerminal) return;
     const title = this.editedTitle.trim();
     if (title === this.deal.title) { this.isEditingTitle = false; return; }
     this.dealsService.update(this.deal._id, { title })
@@ -503,8 +643,8 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
     if (STAGES_REQUIRING_QUOTE.has(stage.key) && !this.hasSentQuote) {
       this.messageService.add({
         severity: 'warn',
-        summary: 'Quote required',
-        detail: `Stage "${stage.nameEn}" requires at least one sent quote.`,
+        summary: this.translate.instant('common.error'),
+        detail: this.translate.instant('pipeline.errors.quoteRequired'),
         life: 4000,
       });
       return;
@@ -528,9 +668,9 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
 
   // ─── Notes save (blur) ─────────────────────────────────────────────
   saveNotes(): void {
-    if (!this.deal) return;
+    if (!this.deal || this.isTerminal) return;
     this.isSavingNotes = true;
-    this.dealsService.update(this.deal._id, { nextStepNote: this.notesText })
+    this.dealsService.update(this.deal._id, { notes: this.notesText })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (saved) => {
@@ -554,6 +694,11 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
   stageLabel(stage: PipelineStage): string {
     return this.translate.currentLang === 'am' ? stage.nameHy : stage.nameEn;
   }
+  private stageKeyToName(key: string): string {
+    const stage = this.stages.find(s => s.key === key);
+    if (!stage) return key;
+    return this.translate.currentLang === 'am' ? stage.nameHy : stage.nameEn;
+  }
   nextStepStatus(): 'overdue' | 'today' | 'future' | null {
     if (!this.deal?.nextStepDate) return null;
     const d = new Date(this.deal.nextStepDate);
@@ -572,13 +717,15 @@ export class DealDetailComponent implements OnChanges, OnDestroy {
     const u = this.users.find(x => x._id === ownerId);
     return u ? `${u.firstName} ${u.lastName}` : '—';
   }
-  formatDateTime(d: Date): string {
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  }
   goToCustomer(): void {
     const id = this.customerId();
     if (id) this.router.navigate(['/customer-profile', id]);
+  }
+
+  currentStageOrder(): number {
+    if (!this.deal) return -1;
+    const s = this.stages.find(x => x.key === this.deal!.stageKey);
+    return s?.order ?? -1;
   }
 
   trackStage = (_: number, s: PipelineStage) => s._id;

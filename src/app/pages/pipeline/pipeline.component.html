@@ -1,7 +1,7 @@
 <p-toast></p-toast>
 <p-confirmDialog></p-confirmDialog>
 
-<div class="pipeline-page p-4 min-h-screen">
+<div class="pipeline-page p-4">
   <!-- ── Header & filters row ───────────────────────────────────────────── -->
   <div class="pipeline-header mb-4 flex flex-col gap-3">
     <div class="flex items-center justify-between flex-wrap gap-3">
@@ -10,6 +10,16 @@
       </h1>
 
       <div class="flex items-center gap-2">
+        @if (viewMode() === 'board') {
+          <button
+            type="button"
+            pButton
+            icon="pi pi-plus"
+            [label]="'pipeline.newDeal' | translate"
+            class="p-button-sm"
+            (click)="openNewDealDialogFromHeader()">
+          </button>
+        }
         <button
           type="button"
           class="view-toggle-btn"
@@ -58,9 +68,7 @@
           </ng-template>
           <ng-template let-value pTemplate="selectedItems">
             @if (value?.length) {
-              <span>{{ value.length }}</span>
-            } @else {
-              <span class="text-gray-400">{{ 'pipeline.deal.source' | translate }}</span>
+              <span>{{ value.length }} {{ 'pipeline.deal.source' | translate }}</span>
             }
           </ng-template>
         </p-multiselect>
@@ -73,7 +81,7 @@
           type="text"
           [value]="searchText()"
           (input)="onSearchInput($event)"
-          [placeholder]="'pipeline.filters.search' | translate"
+          [placeholder]="'pipeline.filters.searchPlaceholder' | translate"
           class="w-56" />
       </div>
 
@@ -85,13 +93,55 @@
         <label for="overdueOnly" class="filter-label !mb-0">{{ 'pipeline.filters.overdueOnly' | translate }}</label>
       </div>
 
-      <button
-        type="button"
-        class="clear-filters-btn"
-        (click)="clearFilters()">
-        <i class="pi pi-filter-slash"></i>
-        <span>{{ 'common.cancel' | translate }}</span>
-      </button>
+      @if (viewMode() === 'table') {
+        <div class="filter-field">
+          <label class="filter-label">{{ 'pipeline.filters.stage' | translate }}</label>
+          <p-multiselect
+            [options]="stageFilterOptions()"
+            [ngModel]="stageKeyFilter()"
+            (ngModelChange)="stageKeyFilter.set($event)"
+            optionValue="value"
+            [style]="{ minWidth: '200px' }"
+            [filter]="false"
+            [showHeader]="false"
+            [placeholder]="'pipeline.filters.allStages' | translate"
+            appendTo="body">
+            <ng-template let-value pTemplate="selectedItems">
+              @if (value?.length) {
+                <span>{{ value.length }} {{ 'pipeline.filters.stages' | translate }}</span>
+              }
+            </ng-template>
+          </p-multiselect>
+        </div>
+
+        <div class="filter-field">
+          <label class="filter-label">{{ 'pipeline.filters.closedIn' | translate }}</label>
+          <p-select
+            [options]="closedInOptions"
+            [ngModel]="closedInFilter()"
+            (ngModelChange)="closedInFilter.set($event)"
+            optionValue="value"
+            [showClear]="true"
+            [placeholder]="'pipeline.filters.allTime' | translate"
+            [style]="{ minWidth: '160px' }"
+            appendTo="body">
+            <ng-template let-opt pTemplate="item"><span>{{ opt.label | translate }}</span></ng-template>
+            <ng-template let-opt pTemplate="selectedItem">
+              @if (opt) { <span>{{ opt.label | translate }}</span> }
+            </ng-template>
+          </p-select>
+        </div>
+      }
+
+      @if (hasActiveFilter()) {
+        <button
+          type="button"
+          class="clear-filters-btn"
+          (click)="clearFilters()">
+          <i class="pi pi-filter-slash"></i>
+          <span>{{ 'pipeline.filters.clearFilters' | translate }}</span>
+        </button>
+      }
     </div>
   </div>
 
@@ -111,12 +161,22 @@
               <div class="stage-header">
                 <div class="flex items-center justify-between">
                   <span class="stage-name">{{ stageLabel(col.stage) }}</span>
-                  <span class="stage-count">{{ col.count }}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="stage-count">{{ col.count }}</span>
+                    <button
+                      type="button"
+                      class="col-add-btn"
+                      [pTooltip]="'pipeline.newDeal' | translate"
+                      tooltipPosition="top"
+                      (click)="openNewDealDialog(col.stage)">
+                      <i class="pi pi-plus"></i>
+                    </button>
+                  </div>
                 </div>
                 <div class="stage-totals">
-                  <span class="stage-total">֏ {{ formatAmount(col.totalValue) }}</span>
+                  <span class="stage-total">{{ col.totalValue | amd }}</span>
                   <span class="stage-weighted" [pTooltip]="'pipeline.deal.probability' | translate">
-                    ≈ ֏ {{ formatAmount(col.weightedValue) }}
+                    ≈ {{ col.weightedValue | amd }}
                   </span>
                 </div>
               </div>
@@ -136,17 +196,19 @@
                     [cdkDragData]="deal"
                     (click)="openDealDetail(deal)">
                     <div class="deal-top">
-                      <span class="deal-company">{{ companyName(deal) || '—' }}</span>
+                      <span class="deal-company font-semibold">{{ companyName(deal) || '—' }}</span>
                       <span class="owner-initials" [pTooltip]="ownerName(deal)">
                         {{ ownerInitials(deal) }}
                       </span>
                     </div>
-                    <div class="deal-title">{{ deal.title }}</div>
+                    @if (deal.title && deal.title !== companyName(deal)) {
+                      <div class="deal-title">{{ deal.title }}</div>
+                    }
                     <div class="deal-mid">
                       @if (deal.estimatedValue != null) {
-                        <span class="deal-value">֏ {{ formatAmount(deal.estimatedValue) }}</span>
+                        <span class="deal-value">{{ deal.estimatedValue | amd }}</span>
                       } @else {
-                        <span class="deal-value muted">—</span>
+                        <span class="deal-value deal-value--empty">{{ 'pipeline.deal.noValue' | translate }}</span>
                       }
                       @if (deal.quoteIds.length) {
                         <span class="quote-badge" [pTooltip]="'pipeline.deal.quotes' | translate">
@@ -158,21 +220,17 @@
                       @if (deal.nextStepDate) {
                         <span class="next-step" [class.overdue]="nextStepStatus(deal) === 'overdue'" [class.today]="nextStepStatus(deal) === 'today'">
                           <i class="pi pi-calendar"></i>
-                          {{ formatDateShort(deal.nextStepDate) }}
+                          {{ deal.nextStepDate | appDate:'short' }}
                         </span>
                       }
-                      <span class="days-in-stage">{{ daysInStage(deal) }} {{ 'pipeline.daysInStage' | translate }}</span>
+                      @if (daysInStage(deal) > 14) {
+                        <span class="days-in-stage">{{ daysInStage(deal) }} {{ 'pipeline.daysInStage' | translate }}</span>
+                      }
                     </div>
                   </div>
+                } @empty {
+                  <div class="column-empty">{{ 'pipeline.empty.columnEmpty' | translate }}</div>
                 }
-
-                <button
-                  type="button"
-                  class="new-deal-btn"
-                  (click)="openNewDealDialog(col.stage)">
-                  <i class="pi pi-plus"></i>
-                  <span>{{ 'pipeline.newDeal' | translate }}</span>
-                </button>
               </div>
             </div>
           }
@@ -183,28 +241,45 @@
               <div class="stage-header">
                 <div class="flex items-center justify-between">
                   <span class="stage-name">{{ stageLabel(col.stage) }}</span>
-                  <span class="stage-count">{{ col.count }}</span>
+                  <span class="stage-count">{{ col.recentCount }}</span>
                 </div>
                 <div class="stage-totals">
-                  <span class="stage-total">֏ {{ formatAmount(col.totalValue) }}</span>
+                  <span class="stage-total">{{ col.totalValue | amd }}</span>
+                  <span class="closed-period-note">{{ 'pipeline.boardCol.last30days' | translate }}</span>
                 </div>
+                @if (col.totalCount > col.recentCount) {
+                  <button type="button" class="show-all-link" (click)="showAllInTable(col.stage.key)">
+                    {{ 'pipeline.boardCol.showAll' | translate }} ({{ col.totalCount }})
+                  </button>
+                }
               </div>
               <div
                 class="stage-body"
                 cdkDropList
                 [id]="'stage-' + col.stage.key"
                 [cdkDropListData]="col.deals"
-                [cdkDropListConnectedTo]="connectedDropLists()"
+                [cdkDropListConnectedTo]="isAdmin ? connectedDropLists() : []"
                 (cdkDropListDropped)="onDealDrop($event, col.stage)">
                 @for (deal of col.deals; track trackDeal($index, deal)) {
-                  <div class="deal-card" cdkDrag [cdkDragData]="deal" (click)="openDealDetail(deal)">
+                  <div class="deal-card" [cdkDragDisabled]="!isAdmin" cdkDrag [cdkDragData]="deal" (click)="openDealDetail(deal)">
                     <div class="deal-top">
-                      <span class="deal-company">{{ companyName(deal) || '—' }}</span>
+                      <span class="deal-company font-semibold">{{ companyName(deal) || '—' }}</span>
                       <span class="owner-initials">{{ ownerInitials(deal) }}</span>
                     </div>
-                    <div class="deal-title">{{ deal.title }}</div>
+                    @if (deal.title && deal.title !== companyName(deal)) {
+                      <div class="deal-title">{{ deal.title }}</div>
+                    }
                     <div class="deal-mid">
-                      <span class="deal-value">֏ {{ formatAmount(deal.estimatedValue) }}</span>
+                      @if (deal.estimatedValue != null) {
+                        <span class="deal-value">{{ deal.estimatedValue | amd }}</span>
+                      } @else {
+                        <span class="deal-value deal-value--empty">{{ 'pipeline.deal.noValue' | translate }}</span>
+                      }
+                    </div>
+                    <div class="deal-footer">
+                      @if (deal.wonAt) {
+                        <span class="days-in-stage">{{ deal.wonAt | appDate:'short' }}</span>
+                      }
                     </div>
                   </div>
                 }
@@ -218,23 +293,38 @@
               <div class="stage-header">
                 <div class="flex items-center justify-between">
                   <span class="stage-name">{{ stageLabel(col.stage) }}</span>
-                  <span class="stage-count">{{ col.count }}</span>
+                  <span class="stage-count">{{ col.recentCount }}</span>
                 </div>
+                <div class="stage-totals">
+                  <span class="closed-period-note">{{ 'pipeline.boardCol.last30days' | translate }}</span>
+                </div>
+                @if (col.totalCount > col.recentCount) {
+                  <button type="button" class="show-all-link" (click)="showAllInTable(col.stage.key)">
+                    {{ 'pipeline.boardCol.showAll' | translate }} ({{ col.totalCount }})
+                  </button>
+                }
               </div>
               <div
                 class="stage-body"
                 cdkDropList
                 [id]="'stage-' + col.stage.key"
                 [cdkDropListData]="col.deals"
-                [cdkDropListConnectedTo]="connectedDropLists()"
+                [cdkDropListConnectedTo]="isAdmin ? connectedDropLists() : []"
                 (cdkDropListDropped)="onDealDrop($event, col.stage)">
                 @for (deal of col.deals; track trackDeal($index, deal)) {
-                  <div class="deal-card" cdkDrag [cdkDragData]="deal" (click)="openDealDetail(deal)">
+                  <div class="deal-card" [cdkDragDisabled]="!isAdmin" cdkDrag [cdkDragData]="deal" (click)="openDealDetail(deal)">
                     <div class="deal-top">
-                      <span class="deal-company">{{ companyName(deal) || '—' }}</span>
+                      <span class="deal-company font-semibold">{{ companyName(deal) || '—' }}</span>
                       <span class="owner-initials">{{ ownerInitials(deal) }}</span>
                     </div>
-                    <div class="deal-title">{{ deal.title }}</div>
+                    @if (deal.title && deal.title !== companyName(deal)) {
+                      <div class="deal-title">{{ deal.title }}</div>
+                    }
+                    <div class="deal-footer">
+                      @if (deal.lostAt) {
+                        <span class="days-in-stage">{{ deal.lostAt | appDate:'short' }}</span>
+                      }
+                    </div>
                   </div>
                 }
               </div>
@@ -276,20 +366,30 @@
                 [value]="stageName(undefined, deal) || deal.stageKey"></p-tag>
             </td>
             <td>{{ ownerName(deal) || '—' }}</td>
-            <td>{{ deal.estimatedValue ? '֏ ' + formatAmount(deal.estimatedValue) : '—' }}</td>
+            <td>{{ deal.estimatedValue != null ? (deal.estimatedValue | amd) : '—' }}</td>
             <td>{{ deal.probability }}%</td>
-            <td>{{ formatDateShort(deal.expectedCloseDate) || '—' }}</td>
+            <td>{{ deal.expectedCloseDate | appDate:'short' }}</td>
             <td>
               @if (deal.nextStepDate) {
                 <span [class.text-red-600]="nextStepStatus(deal) === 'overdue'">
-                  {{ formatDateShort(deal.nextStepDate) }}
+                  {{ deal.nextStepDate | appDate:"short" }}
                 </span>
               } @else { — }
             </td>
           </tr>
         </ng-template>
         <ng-template pTemplate="emptymessage">
-          <tr><td colspan="8" class="text-center text-gray-500 py-6">—</td></tr>
+          <tr>
+            <td colspan="8">
+              <div class="table-empty-state">
+                <i class="pi pi-filter-slash"></i>
+                <p>{{ 'pipeline.empty.tableNoDeals' | translate }}</p>
+                @if (hasActiveFilter()) {
+                  <button pButton type="button" [label]="'pipeline.empty.tableAction' | translate" severity="secondary" [outlined]="true" size="small" (click)="clearFilters()"></button>
+                }
+              </div>
+            </td>
+          </tr>
         </ng-template>
       </p-table>
     }
@@ -357,7 +457,7 @@
         <label class="field-label">{{ 'pipeline.expectedClose' | translate }}</label>
         <p-datepicker
           formControlName="expectedCloseDate"
-          dateFormat="dd/mm/yy"
+          dateFormat="dd.mm.yy"
           appendTo="body"
           [style]="{ width: '100%' }"
           styleClass="w-full"></p-datepicker>
@@ -402,7 +502,7 @@
         <label class="field-label">{{ 'pipeline.deal.nextStepDate' | translate }} *</label>
         <p-datepicker
           formControlName="nextStepDate"
-          dateFormat="dd/mm/yy"
+          dateFormat="dd.mm.yy"
           appendTo="body"
           [style]="{ width: '100%' }"
           styleClass="w-full"></p-datepicker>
@@ -494,10 +594,13 @@
     [users]="users()"
     [sourceOptions]="sourceOptions"
     [nextStepTypeOptions]="nextStepTypeOptions"
+    [initialTab]="detailInitialTab"
+    [pendingAction]="detailPendingAction"
     (close)="closeDealDetail()"
     (dealUpdated)="onDealUpdated($event)"
     (stageChangeRequest)="onDealStageChangeRequest($event)"
-    (lostRequest)="openLostDialog($event)">
+    (lostRequest)="openLostDialog($event)"
+    (pendingActionHandled)="onDetailPendingActionHandled()">
   </app-deal-detail>
 }
 

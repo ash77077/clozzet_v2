@@ -18,6 +18,9 @@ import { Select } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
 import { SkeletonModule } from 'primeng/skeleton';
 
+import { TranslateService } from '@ngx-translate/core';
+import { AmdPipe } from '../../shared/pipes/amd.pipe';
+import { AppDatePipe } from '../../shared/pipes/app-date.pipe';
 import { QuoteService, Quote } from '../../services/quote.service';
 import { AuthService } from '../../services/auth.service';
 
@@ -38,6 +41,8 @@ type StatusFilter = '' | 'draft' | 'sent' | 'accepted' | 'rejected' | 'expired';
     Select,
     TooltipModule,
     SkeletonModule,
+    AmdPipe,
+    AppDatePipe,
   ],
   templateUrl: './quotes.component.html',
   styleUrl: './quotes.component.scss',
@@ -46,6 +51,7 @@ export class QuotesComponent implements OnInit {
   private readonly quoteService = inject(QuoteService);
   private readonly authService  = inject(AuthService);
   private readonly router       = inject(Router);
+  private readonly translate    = inject(TranslateService);
 
   loading   = signal(true);
   quotes    = signal<Quote[]>([]);
@@ -53,14 +59,16 @@ export class QuotesComponent implements OnInit {
   statusFilter = signal<StatusFilter>('');
   myOnly    = signal(false);
 
-  statusOptions = [
-    { label: 'All statuses', value: '' },
-    { label: 'Draft',        value: 'draft' },
-    { label: 'Sent',         value: 'sent' },
-    { label: 'Accepted',     value: 'accepted' },
-    { label: 'Rejected',     value: 'rejected' },
-    { label: 'Expired',      value: 'expired' },
-  ];
+  get statusOptions() {
+    return [
+      { label: this.translate.instant('quotes.filters.all'), value: '' },
+      { label: this.translate.instant('quotes.statuses.draft'),    value: 'draft' },
+      { label: this.translate.instant('quotes.statuses.sent'),     value: 'sent' },
+      { label: this.translate.instant('quotes.statuses.accepted'), value: 'accepted' },
+      { label: this.translate.instant('quotes.statuses.rejected'), value: 'rejected' },
+      { label: this.translate.instant('quotes.statuses.expired'),  value: 'expired' },
+    ];
+  }
 
   filtered = computed(() => {
     const q   = this.search().toLowerCase();
@@ -100,17 +108,4 @@ export class QuotesComponent implements OnInit {
     return map[status] ?? 'secondary';
   }
 
-  formatAmt(n: number): string {
-    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ֏';
-  }
-
-  formatDate(d?: string): string {
-    if (!d) return '—';
-    const dt = new Date(d);
-    return [
-      String(dt.getDate()).padStart(2, '0'),
-      String(dt.getMonth() + 1).padStart(2, '0'),
-      dt.getFullYear(),
-    ].join('.');
-  }
 }

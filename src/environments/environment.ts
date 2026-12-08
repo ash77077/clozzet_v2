@@ -3,7 +3,7 @@ export const environment = {
   apiUrl: 'http://localhost:3000/api',
   socketUrl: 'http://localhost:3000',
   features: {
-    christmasTheme: false
+    christmasTheme: true
   },
   googleAnalyticsId: 'G-XXXXXXXXXX',
   aiEnabled: false,

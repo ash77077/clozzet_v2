@@ -16,7 +16,11 @@ import { TooltipModule } from 'primeng/tooltip';
 import { CheckboxModule } from 'primeng/checkbox';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { MeetingsService } from '../../services/meetings.service';
+import { CustomersService } from '../../services/customers.service';
+import { DealsService, DealNextStepType, UpdateDealPayload } from '../../services/deals.service';
 import { Meeting, MeetingStatus, CreateMeetingDto } from '../../models/meeting.model';
+import { AppDatePipe } from '../../shared/pipes/app-date.pipe';
+import { Customer } from '../../models/customer.model';
 
 @Component({
   selector: 'app-meetings',
@@ -26,6 +30,7 @@ import { Meeting, MeetingStatus, CreateMeetingDto } from '../../models/meeting.m
     TableModule, ButtonModule, DialogModule, InputTextModule,
     TextareaModule, TagModule, ToastModule, ConfirmDialogModule,
     SelectModule, DatePicker, TooltipModule, CheckboxModule,
+    AppDatePipe,
   ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './meetings.component.html',
@@ -52,6 +57,28 @@ export class MeetingsComponent implements OnInit, OnDestroy {
   isCompletingPending = false;
   pendingNewDto: CreateMeetingDto | null = null;
 
+  // Customer / deal dropdowns in the meeting form
+  allCustomers: Customer[] = [];
+  meetingCustomerOptions: { label: string; value: string }[] = [];
+  meetingDealOptions: { label: string; value: string }[] = [];
+  isLoadingMeetingDeals = false;
+
+  // Next-step dialog after completing a meeting
+  showNextStepDialog = false;
+  nextStepForm!: FormGroup;
+  completingMeeting: Meeting | null = null;
+  isSavingNextStep = false;
+  nextStepDealOptions: { label: string; value: string }[] = [];
+  nextStepTypeOptions: { label: string; value: DealNextStepType }[] = [
+    { label: 'Call', value: 'call' },
+    { label: 'Email', value: 'email' },
+    { label: 'WhatsApp', value: 'whatsapp' },
+    { label: 'Meeting', value: 'meeting' },
+    { label: 'Send Sample', value: 'send_sample' },
+    { label: 'Send Quote', value: 'send_quote' },
+    { label: 'Other', value: 'other' },
+  ];
+
   statusOptions = [
     { label: 'Scheduled', value: MeetingStatus.SCHEDULED },
     { label: 'Completed', value: MeetingStatus.COMPLETED },
@@ -72,13 +99,17 @@ export class MeetingsComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private meetingsService: MeetingsService,
+    private customersService: CustomersService,
+    private dealsService: DealsService,
     private messageService: MessageService,
     private confirmationService: ConfirmationService,
   ) {}
 
   ngOnInit(): void {
     this.initForm();
+    this.initNextStepForm();
     this.loadMeetings();
+    this.loadCustomers();
   }
 
   ngOnDestroy(): void {
@@ -88,10 +119,12 @@ export class MeetingsComponent implements OnInit, OnDestroy {
 
   private initForm(): void {
     this.meetingForm = this.fb.group({
+      customerId: [null],
       title: ['', Validators.required],
       customerName: ['', Validators.required],
       contactPerson: [''],
       phone: [''],
+      dealId: [null],
       meetingDate: [null, Validators.required],
       duration: [30],
       address: [''],
@@ -99,6 +132,54 @@ export class MeetingsComponent implements OnInit, OnDestroy {
       status: [MeetingStatus.SCHEDULED],
       inviteCustomer: [false],
       customerEmail: [''],
+    });
+
+    this.meetingForm.get('customerId')!.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(id => {
+      this.onMeetingCustomerChange(id);
+    });
+  }
+
+  private initNextStepForm(): void {
+    this.nextStepForm = this.fb.group({
+      dealId: [null, Validators.required],
+      type: ['call', Validators.required],
+      date: [null, Validators.required],
+      note: [''],
+    });
+  }
+
+  private loadCustomers(): void {
+    this.customersService.getAll().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (list) => {
+        this.allCustomers = list;
+        this.meetingCustomerOptions = list.map(c => ({ label: c.companyName, value: c._id! }));
+      },
+    });
+  }
+
+  onMeetingCustomerChange(customerId: string | null): void {
+    this.meetingForm.patchValue({ dealId: null });
+    this.meetingDealOptions = [];
+    if (!customerId) return;
+    const customer = this.allCustomers.find(c => c._id === customerId);
+    if (customer) {
+      const firstContact = customer.contacts?.[0];
+      this.meetingForm.patchValue({
+        customerName: customer.companyName,
+        contactPerson: this.meetingForm.get('contactPerson')?.value || firstContact?.contactPerson || customer.contactPerson || '',
+        phone: this.meetingForm.get('phone')?.value || firstContact?.phone || customer.phone || '',
+        address: this.meetingForm.get('address')?.value || (customer as any).address || '',
+      }, { emitEvent: false });
+    }
+    this.isLoadingMeetingDeals = true;
+    this.dealsService.getAll({ customerId, isDeleted: false }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (deals) => {
+        this.isLoadingMeetingDeals = false;
+        this.meetingDealOptions = deals
+          .filter(d => d.stageKey !== 'won' && d.stageKey !== 'lost')
+          .map(d => ({ label: d.title, value: d._id }));
+      },
+      error: () => { this.isLoadingMeetingDeals = false; },
     });
   }
 
@@ -132,6 +213,7 @@ export class MeetingsComponent implements OnInit, OnDestroy {
     this.isEditMode = false;
     this.editingId = null;
     this.meetingForm.reset({ status: MeetingStatus.SCHEDULED, duration: 30 });
+    this.meetingDealOptions = [];
     this.showDialog = true;
   }
 
@@ -151,12 +233,14 @@ export class MeetingsComponent implements OnInit, OnDestroy {
   completePendingMeeting(): void {
     if (!this.pendingMeeting?._id) return;
     this.isCompletingPending = true;
-    this.meetingsService.updateStatus(this.pendingMeeting._id, MeetingStatus.COMPLETED).subscribe({
+    const meeting = this.pendingMeeting;
+    this.meetingsService.updateStatus(meeting._id!, MeetingStatus.COMPLETED).subscribe({
       next: () => {
         this.isCompletingPending = false;
         this.showPendingWarning = false;
         this.messageService.add({ severity: 'success', summary: 'Done', detail: 'Meeting marked as completed.' });
         this.loadMeetings();
+        if (meeting.customerId) this.openNextStepDialog(meeting);
       },
       error: () => {
         this.isCompletingPending = false;
@@ -193,17 +277,33 @@ export class MeetingsComponent implements OnInit, OnDestroy {
   openEditDialog(meeting: Meeting): void {
     this.isEditMode = true;
     this.editingId = meeting._id!;
+    this.meetingDealOptions = [];
     this.meetingForm.patchValue({
+      customerId: meeting.customerId || null,
       title: meeting.title,
       customerName: meeting.customerName,
       contactPerson: meeting.contactPerson || '',
       phone: meeting.phone || '',
+      dealId: meeting.dealId || null,
       meetingDate: meeting.meetingDate ? new Date(meeting.meetingDate) : null,
       duration: meeting.duration || 30,
       address: meeting.address || '',
       notes: meeting.notes || '',
       status: meeting.status,
-    });
+    }, { emitEvent: false });
+    // Load deals for the customer so the deal dropdown is populated
+    if (meeting.customerId) {
+      this.isLoadingMeetingDeals = true;
+      this.dealsService.getAll({ customerId: meeting.customerId, isDeleted: false }).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (deals) => {
+          this.isLoadingMeetingDeals = false;
+          this.meetingDealOptions = deals
+            .filter(d => d.stageKey !== 'won' && d.stageKey !== 'lost')
+            .map(d => ({ label: d.title, value: d._id }));
+        },
+        error: () => { this.isLoadingMeetingDeals = false; },
+      });
+    }
     this.showDialog = true;
   }
 
@@ -221,6 +321,8 @@ export class MeetingsComponent implements OnInit, OnDestroy {
       duration: v.duration || undefined,
       notes: v.notes || undefined,
       status: v.status,
+      customerId: v.customerId || undefined,
+      dealId: v.dealId || undefined,
       inviteCustomer: v.inviteCustomer || undefined,
       customerEmail: v.inviteCustomer && v.customerEmail ? v.customerEmail : undefined,
     };
@@ -239,10 +341,11 @@ export class MeetingsComponent implements OnInit, OnDestroy {
     if (!this.isEditMode) {
       const pending = this.meetings.find(
         m => m.status === MeetingStatus.SCHEDULED &&
-             m.customerName.toLowerCase() === v.customerName.toLowerCase()
+             (v.customerId ? m.customerId === v.customerId : m.customerName.toLowerCase() === v.customerName.toLowerCase())
       );
       if (pending) {
         this.pendingMeeting = pending;
+        this.pendingNewDto = dto;
         this.isSaving = false;
         this.showDialog = false;
         this.showPendingWarning = true;
@@ -253,7 +356,6 @@ export class MeetingsComponent implements OnInit, OnDestroy {
     if (this.isEditMode && this.editingId) {
       const editingMeeting = this.meetings.find(m => m._id === this.editingId);
       const statusChanged = editingMeeting && v.status !== editingMeeting.status;
-      // Save details first, then update status through proper endpoint if changed
       const detailsDto = { ...dto };
       delete (detailsDto as any).status;
       this.meetingsService.update(this.editingId, detailsDto).subscribe({
@@ -278,9 +380,62 @@ export class MeetingsComponent implements OnInit, OnDestroy {
       next: () => {
         this.loadMeetings();
         this.messageService.add({ severity: 'success', summary: 'Updated', detail: 'Status updated.' });
+        if (status === MeetingStatus.COMPLETED && meeting.customerId) {
+          this.openNextStepDialog(meeting);
+        }
       },
       error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to update.' })
     });
+  }
+
+  private openNextStepDialog(meeting: Meeting): void {
+    this.completingMeeting = meeting;
+    this.nextStepDealOptions = [];
+    this.nextStepForm.reset({ type: 'call', date: null, note: '', dealId: null });
+    if (meeting.dealId) {
+      this.nextStepForm.patchValue({ dealId: meeting.dealId });
+      this.nextStepDealOptions = this.meetingDealOptions.length
+        ? this.meetingDealOptions
+        : [{ label: 'Current deal', value: meeting.dealId }];
+      this.showNextStepDialog = true;
+    } else if (meeting.customerId) {
+      this.dealsService.getAll({ customerId: meeting.customerId, isDeleted: false }).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (deals) => {
+          const open = deals.filter(d => d.stageKey !== 'won' && d.stageKey !== 'lost');
+          this.nextStepDealOptions = open.map(d => ({ label: d.title, value: d._id }));
+          if (open.length === 1) this.nextStepForm.patchValue({ dealId: open[0]._id });
+          if (open.length > 0) this.showNextStepDialog = true;
+        },
+      });
+    }
+  }
+
+  saveNextStep(): void {
+    if (this.nextStepForm.invalid) { this.nextStepForm.markAllAsTouched(); return; }
+    const v = this.nextStepForm.value;
+    const payload: UpdateDealPayload = {
+      nextStepDate: v.date instanceof Date ? v.date.toISOString() : v.date,
+      nextStepType: v.type,
+      nextStepNote: v.note || undefined,
+    };
+    this.isSavingNextStep = true;
+    this.dealsService.update(v.dealId, payload).subscribe({
+      next: () => {
+        this.isSavingNextStep = false;
+        this.showNextStepDialog = false;
+        this.completingMeeting = null;
+        this.messageService.add({ severity: 'success', summary: 'Saved', detail: 'Next step saved on deal.' });
+      },
+      error: () => {
+        this.isSavingNextStep = false;
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save next step.' });
+      },
+    });
+  }
+
+  skipNextStep(): void {
+    this.showNextStepDialog = false;
+    this.completingMeeting = null;
   }
 
   deleteMeeting(meeting: Meeting): void {
@@ -314,11 +469,6 @@ export class MeetingsComponent implements OnInit, OnDestroy {
 
   getStatusLabel(status: MeetingStatus): string {
     return this.statusOptions.find(s => s.value === status)?.label || status;
-  }
-
-  formatDate(d: string): string {
-    if (!d) return '—';
-    return new Date(d).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
   }
 
   isUpcoming(m: Meeting): boolean {

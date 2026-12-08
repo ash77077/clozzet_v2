@@ -1,11 +1,17 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 100%;
+  height: 100%;
+  min-height: 0;
 }
 
 .pipeline-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
   background-color: #f8fafc;
-  min-height: calc(100vh - 64px);
 }
 
 :host-context(.dark) .pipeline-page {
@@ -87,21 +93,24 @@
 
 // ─── Board layout ────────────────────────────────────────────────────────
 .board-wrapper {
-  width: 100%;
+  flex: 1;
+  min-height: 0;
   overflow-x: auto;
+  overflow-y: hidden;
   padding-bottom: 12px;
 }
 
 .board-columns {
   display: flex;
   gap: 12px;
-  min-height: 60vh;
+  height: 100%;
   width: max-content;
 }
 
 .stage-column {
   width: 280px;
   min-width: 280px;
+  height: 100%;
   background-color: #f1f5f9;
   border-radius: 10px;
   display: flex;
@@ -172,12 +181,13 @@
 
 .stage-body {
   flex: 1;
+  min-height: 0;
   padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-height: 60px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 // ─── Deal card ───────────────────────────────────────────────────────────
@@ -314,37 +324,31 @@
   color: #94a3b8;
 }
 
-// ─── + New deal button ──────────────────────────────────────────────────
-.new-deal-btn {
-  display: flex;
+// ─── Column header + button ─────────────────────────────────────────────
+.col-add-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  width: 100%;
-  padding: 8px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 4px;
   background-color: transparent;
   color: #64748b;
-  border: 1px dashed #cbd5e1;
-  border-radius: 8px;
   cursor: pointer;
-  font-size: 0.8125rem;
-  transition: all 0.15s ease;
-  margin-top: auto;
+  transition: background-color 0.15s, color 0.15s;
+  font-size: 0.75rem;
 
   &:hover {
-    background-color: rgba(37, 99, 235, 0.08);
-    border-color: #2563eb;
+    background-color: rgba(37, 99, 235, 0.12);
     color: #2563eb;
   }
 }
-
-:host-context(.dark) .new-deal-btn {
+:host-context(.dark) .col-add-btn {
   color: #94a3b8;
-  border-color: #475569;
   &:hover {
-    background-color: rgba(37, 99, 235, 0.15);
+    background-color: rgba(37, 99, 235, 0.2);
     color: #93c5fd;
-    border-color: #2563eb;
   }
 }
 
@@ -450,5 +454,62 @@
   display: flex;
   gap: 8px;
   align-items: flex-end;
+}
+
+// ─── Closed-period note + show-all link ────────────────────────────────────
+.closed-period-note {
+  font-size: 0.6875rem;
+  color: #94a3b8;
+  font-style: italic;
+}
+:host-context(.dark) .closed-period-note { color: #64748b; }
+
+.show-all-link {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #2563eb;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  &:hover { color: #1d4ed8; }
+}
+:host-context(.dark) .show-all-link {
+  color: #60a5fa;
+  &:hover { color: #93c5fd; }
+}
+
+// ─── Deal card: muted value ─────────────────────────────────────────────────
+.deal-value--empty {
+  color: #94a3b8;
+  font-weight: 400;
+  font-size: 0.75rem;
+  font-style: italic;
+}
+:host-context(.dark) .deal-value--empty { color: #64748b; }
+
+// ─── Column empty placeholder ───────────────────────────────────────────────
+.column-empty {
+  padding: 16px;
+  text-align: center;
+  color: #cbd5e1;
+  font-size: 0.75rem;
+}
+
+// ─── Table empty state ──────────────────────────────────────────────────────
+.table-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 16px;
+  color: #94a3b8;
+  font-size: 0.875rem;
+
+  i { font-size: 2rem; color: #cbd5e1; }
+  p { margin: 0; }
 }
 

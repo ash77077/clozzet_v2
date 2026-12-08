@@ -121,11 +121,6 @@ export const routes: Routes = [
     canActivate: [AdminGuard]
   },
   {
-    path: 'companies',
-    loadComponent: () => import('./pages/companies-management/companies-management.component').then(m => m.CompaniesManagementComponent),
-    canActivate: [AdminGuard]
-  },
-  {
     path: 'product-order',
     loadComponent: () => import('./pages/product-order/product-order.component').then(m => m.ProductOrderComponent),
     canActivate: [AuthGuard]
@@ -137,8 +132,8 @@ export const routes: Routes = [
   },
   {
     path: 'user-management',
-    loadComponent: () => import('./dashboard/pages/user-management/user-management.component').then(m => m.UserManagementComponent),
-    canActivate: [AdminGuard]
+    redirectTo: '/users',
+    pathMatch: 'full'
   },
   {
     path: 'retail-sales',
@@ -202,6 +197,56 @@ export const routes: Routes = [
     path: 'employees',
     loadComponent: () => import('./pages/employees/employees.component').then(m => m.EmployeesComponent),
     canActivate: [AdminGuard]
+  },
+
+  // ── HR Module ────────────────────────────────────────────────────────────
+  {
+    path: 'hr',
+    loadComponent: () => import('./pages/hr/hr-layout/hr-layout.component').then(m => m.HrLayoutComponent),
+    canActivate: [AdminGuard],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./pages/hr/hr-dashboard/hr-dashboard.component').then(m => m.HrDashboardComponent),
+      },
+      {
+        path: 'employees',
+        loadComponent: () => import('./pages/hr/hr-employees/hr-employees.component').then(m => m.HrEmployeesComponent),
+      },
+      {
+        path: 'employees/new',
+        loadComponent: () => import('./pages/hr/hr-employee-form/hr-employee-form.component').then(m => m.HrEmployeeFormComponent),
+      },
+      {
+        path: 'employees/:id',
+        loadComponent: () => import('./pages/hr/hr-employee-profile/hr-employee-profile.component').then(m => m.HrEmployeeProfileComponent),
+      },
+      {
+        path: 'employees/:id/edit',
+        loadComponent: () => import('./pages/hr/hr-employee-form/hr-employee-form.component').then(m => m.HrEmployeeFormComponent),
+      },
+      {
+        path: 'attendance',
+        loadComponent: () => import('./pages/hr/hr-attendance/hr-attendance.component').then(m => m.HrAttendanceComponent),
+      },
+      {
+        path: 'payroll',
+        loadComponent: () => import('./pages/hr/hr-payroll/hr-payroll.component').then(m => m.HrPayrollComponent),
+      },
+      {
+        path: 'taxes',
+        loadComponent: () => import('./pages/hr/hr-taxes/hr-taxes.component').then(m => m.HrTaxesComponent),
+      },
+      {
+        path: 'reports',
+        loadComponent: () => import('./pages/hr/hr-reports/hr-reports.component').then(m => m.HrReportsComponent),
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./pages/hr/hr-settings/hr-settings.component').then(m => m.HrSettingsComponent),
+      },
+    ]
   },
   {
     path: 'manager-kpi',

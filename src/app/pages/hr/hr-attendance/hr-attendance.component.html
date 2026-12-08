@@ -1,0 +1,156 @@
+<p-toast></p-toast>
+<div class="hr-page">
+  <div class="hr-page-header">
+    <div>
+      <h1 class="hr-page-title">{{ 'hr.attendance.title' | translate }}</h1>
+      <p class="hr-page-subtitle">{{ monthLabel() }} · {{ 'hr.attendance.hint' | translate }}</p>
+    </div>
+    <div class="flex gap-2 items-center">
+      <button pButton icon="pi pi-chevron-left" class="p-button-outlined p-button-sm" (click)="prevMonth()"></button>
+      <span class="font-medium text-sm px-2">{{ monthLabel() }}</span>
+      <button pButton icon="pi pi-chevron-right" class="p-button-outlined p-button-sm" (click)="nextMonth()"></button>
+      <button pButton [label]="'hr.attendance.markToday' | translate" (click)="selectDate(today)"></button>
+    </div>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="hr-stat-grid mb-4">
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.attendance.presentToday' | translate }}</span>
+      <span class="hr-stat-value">{{ stats().presentToday }} / {{ employees().length }}</span>
+      @if (stats().presentToday < employees().length) {
+        <span class="hr-stat-sub text-red-400">{{ employees().length - stats().presentToday }} absent</span>
+      }
+    </div>
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.attendance.absencesMonth' | translate }}</span>
+      <span class="hr-stat-value">{{ stats().absencesMonth }}</span>
+      <span class="hr-stat-sub">{{ 'hr.dashboard.people' | translate:{ n: stats().absentPeople } }}</span>
+    </div>
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.attendance.halfDaysMonth' | translate }}</span>
+      <span class="hr-stat-value">{{ stats().halfDaysMonth }}</span>
+    </div>
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.attendance.mostAbsences' | translate }}</span>
+      <span class="hr-stat-value">{{ stats().mostAbsentName }} · {{ stats().mostAbsentCount }}</span>
+    </div>
+  </div>
+
+  <!-- Month grid -->
+  <div class="hr-card mb-4 overflow-x-auto">
+    <div class="att-grid-header">
+      <h3>{{ 'hr.attendance.monthView' | translate }}</h3>
+      <div class="att-legend">
+        <span class="att-legend-item"><span class="att-dot cell-present"></span> Present</span>
+        <span class="att-legend-item"><span class="att-dot cell-half"></span> Half day</span>
+        <span class="att-legend-item"><span class="att-dot cell-absent"></span> Absent</span>
+        <span class="att-legend-item"><span class="att-dot cell-weekend"></span> Day off</span>
+        <span class="att-legend-item"><span class="att-dot cell-future"></span> Not marked yet</span>
+      </div>
+    </div>
+    @if (!loading()) {
+      <table class="att-table">
+        <thead>
+          <tr>
+            <th class="att-name-col">{{ 'hr.attendance.employee' | translate }}</th>
+            @for (d of daysInMonth(); track d) {
+              <th class="att-day-col" [class.att-weekend]="isWeekend(d)" [class.att-today-col]="isToday(d)">
+                {{ dayNum(d) }}
+              </th>
+            }
+            <th class="att-total-col">Absent</th>
+            <th class="att-total-col">Half</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (emp of employees(); track emp._id) {
+            <tr>
+              <td class="att-name-cell">
+                <div class="flex items-center gap-2">
+                  <div class="hr-avatar-sm">{{ (emp.firstName[0] + emp.lastName[0]).toUpperCase() }}</div>
+                  <span>{{ emp.firstName }} {{ emp.lastName }}</span>
+                </div>
+              </td>
+              @for (d of daysInMonth(); track d) {
+                @let status = getCellStatus(emp._id, d);
+                <td class="att-cell" [ngClass]="getCellClass(status)"
+                    [class.att-selected-col]="d === selectedDate()"
+                    [class.att-locked]="isDateLocked(d)"
+                    (click)="selectDate(d)"
+                    [title]="d">
+                  @if (status === 'half_day') { ½ }
+                  @if (status === 'absent') { A }
+                </td>
+              }
+              <td class="att-total-cell" [class.text-red-500]="absenceCount(emp._id) > 0">
+                {{ absenceCount(emp._id) }}
+              </td>
+              <td class="att-total-cell">{{ halfCount(emp._id) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="hr-loading"><i class="pi pi-spinner pi-spin"></i></div>
+    }
+  </div>
+
+  <!-- Mark a day panel -->
+  <div class="hr-card">
+    <div class="hr-card-header">
+      <h3>{{ 'hr.attendance.markDay' | translate }} · {{ selectedDate() | date:'EEE, d MMM' }}</h3>
+      <button pButton [label]="'hr.attendance.markAllPresent' | translate" class="p-button-outlined p-button-sm" (click)="markAllPresent()"></button>
+    </div>
+
+    @if (isDateLocked(selectedDate())) {
+      <div class="att-locked-banner">
+        <i class="pi pi-lock"></i>
+        {{ 'hr.attendance.periodLocked' | translate }}
+      </div>
+    }
+
+    <table class="mark-table">
+      <thead>
+        <tr>
+          <th>{{ 'hr.attendance.employee' | translate }}</th>
+          <th>{{ 'hr.attendance.status' | translate }}</th>
+          <th>{{ 'hr.attendance.note' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of dayRows; track row.employee._id) {
+          <tr>
+            <td>
+              <div class="flex items-center gap-2">
+                <div class="hr-avatar-sm">{{ (row.employee.firstName[0] + row.employee.lastName[0]).toUpperCase() }}</div>
+                <div>
+                  <div class="text-sm font-medium">{{ row.employee.firstName }} {{ row.employee.lastName }}</div>
+                  <div class="text-xs text-surface-400">{{ row.employee.position }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="status-btns">
+                <button class="status-btn" [class.active-present]="row.status === 'present'"
+                  (click)="updateStatus(row.employee._id, 'present', row.note)">Present</button>
+                <button class="status-btn" [class.active-half]="row.status === 'half_day'"
+                  (click)="updateStatus(row.employee._id, 'half_day', row.note)">Half day</button>
+                <button class="status-btn" [class.active-absent]="row.status === 'absent'"
+                  (click)="updateStatus(row.employee._id, 'absent', row.note)">Absent</button>
+              </div>
+            </td>
+            <td>
+              <input class="note-input" [(ngModel)]="row.note" [placeholder]="'hr.attendance.addNote' | translate"
+                (blur)="updateStatus(row.employee._id, row.status, row.note)" />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <p class="text-xs text-surface-400 mt-4 pt-3 border-t border-surface-100">
+      {{ 'hr.attendance.footer' | translate }}
+    </p>
+  </div>
+</div>

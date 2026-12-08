@@ -23,6 +23,8 @@ export interface UpdatePipelineStagePayload {
   nameHy?: string;
   nameEn?: string;
   probability?: number;
+  order?: number;
+  isActive?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -1,4 +1,4 @@
-<div class="settings-root">
+﻿<div class="settings-root">
 	<p-toast/>
 	<p-confirmDialog></p-confirmDialog>
 
@@ -54,6 +54,15 @@
 					(click)="view = 'sales'">
 				<i class="pi pi-tag"></i>
 				<span>Վաճ.</span>
+			</button>
+			<button
+					type="button"
+					role="tab"
+					[class.active]="view === 'pipeline'"
+					[attr.aria-selected]="view === 'pipeline'"
+					(click)="onPipelineTabClick()">
+				<i class="pi pi-chart-bar"></i>
+				<span>Pipeline</span>
 			</button>
 		</nav>
 	</header>
@@ -974,6 +983,20 @@
 							(click)="saveSettings()"></button>
 				</div>
 			</section>
+
+			@if (isAdmin) {
+				<section class="section-block global-settings-card">
+					<h3 class="section-sub-title">Ադմինի գործիքներ</h3>
+					<button
+							type="button"
+							pButton
+							icon="pi pi-send"
+							label="Ստուգել Telegram ծանուցումը"
+							severity="secondary"
+							[loading]="isTelegramTesting"
+							(click)="testTelegramReminder()"></button>
+				</section>
+			}
 		</div>
 	}
 
@@ -1203,4 +1226,123 @@
 					(click)="saveSupplier()"></button>
 		</ng-template>
 	</p-dialog>
+
+	<!-- ═══════════════ VIEW: PIPELINE ═══════════════ -->
+	@if (!isLoading && view === 'pipeline') {
+		<div class="pipeline-settings">
+
+			@if (isLoadingPipeline) {
+				<div class="loading-wrap">
+					<i class="pi pi-spin pi-spinner"></i>
+					<span>Բեռնում...</span>
+				</div>
+			}
+
+			@if (!isLoadingPipeline) {
+
+				<!-- ── Pipeline Stages ─────────────────────────────────── -->
+				<section class="ps-section">
+					<h2 class="ps-section-title">
+						<i class="pi pi-flag"></i> Pipeline փուլեր
+					</h2>
+					<p-table [value]="stages" styleClass="p-datatable-sm p-datatable-gridlines">
+						<ng-template pTemplate="header">
+							<tr>
+								<th style="width:60px">Կարգ</th>
+								<th>Բանալի</th>
+								<th>Հայ. անուն</th>
+								<th>Անգ. անուն</th>
+								<th style="width:90px">Հավ. %</th>
+								<th style="width:80px">Ակտիվ</th>
+								<th style="width:80px"></th>
+							</tr>
+						</ng-template>
+						<ng-template pTemplate="body" let-stage>
+							<tr [class.ps-inactive]="!stageEdits[stage._id]?.isActive">
+								<td>
+									<input pInputText type="number" class="ps-num-input"
+										[(ngModel)]="stageEdits[stage._id].order" min="0"/>
+								</td>
+								<td><span class="ps-key-badge">{{ stage.key }}</span></td>
+								<td>
+									<input pInputText class="ps-text-input"
+										[(ngModel)]="stageEdits[stage._id].nameHy"/>
+								</td>
+								<td>
+									<input pInputText class="ps-text-input"
+										[(ngModel)]="stageEdits[stage._id].nameEn"/>
+								</td>
+								<td>
+									<input pInputText type="number" class="ps-num-input"
+										[(ngModel)]="stageEdits[stage._id].probability"
+										min="0" max="100"/>
+								</td>
+								<td class="ps-toggle-cell">
+									<p-toggleswitch [(ngModel)]="stageEdits[stage._id].isActive"/>
+								</td>
+								<td>
+									<button type="button" pButton icon="pi pi-save" size="small"
+										[loading]="stageSaving[stage._id]"
+										pTooltip="Պահել"
+										(click)="saveStage(stage)"></button>
+								</td>
+							</tr>
+						</ng-template>
+					</p-table>
+				</section>
+
+				<!-- ── Lost Reasons ───────────────────────────────────── -->
+				<section class="ps-section">
+					<h2 class="ps-section-title">
+						<i class="pi pi-times-circle"></i> Կորցրած պատճառներ
+					</h2>
+					<p-table [value]="lostReasons" styleClass="p-datatable-sm p-datatable-gridlines">
+						<ng-template pTemplate="header">
+							<tr>
+								<th style="width:60px">Կարգ</th>
+								<th>Բանալի</th>
+								<th>Հայ. անուն</th>
+								<th>Անգ. անուն</th>
+								<th style="width:120px">Պահ. մեկն.</th>
+								<th style="width:80px">Ակտիվ</th>
+								<th style="width:80px"></th>
+							</tr>
+						</ng-template>
+						<ng-template pTemplate="body" let-reason>
+							<tr [class.ps-inactive]="!lostReasonEdits[reason._id]?.isActive">
+								<td>
+									<input pInputText type="number" class="ps-num-input"
+										[(ngModel)]="lostReasonEdits[reason._id].order" min="0"/>
+								</td>
+								<td><span class="ps-key-badge">{{ reason.key }}</span></td>
+								<td>
+									<input pInputText class="ps-text-input"
+										[(ngModel)]="lostReasonEdits[reason._id].nameHy"/>
+								</td>
+								<td>
+									<input pInputText class="ps-text-input"
+										[(ngModel)]="lostReasonEdits[reason._id].nameEn"/>
+								</td>
+								<td class="ps-toggle-cell">
+									<p-toggleswitch [(ngModel)]="lostReasonEdits[reason._id].requiresComment"/>
+								</td>
+								<td class="ps-toggle-cell">
+									<p-toggleswitch [(ngModel)]="lostReasonEdits[reason._id].isActive"/>
+								</td>
+								<td>
+									<button type="button" pButton icon="pi pi-save" size="small"
+										[loading]="lostReasonSaving[reason._id]"
+										pTooltip="Պահել"
+										(click)="saveLostReason(reason)"></button>
+
+								</td>
+							</tr>
+						</ng-template>
+					</p-table>
+				</section>
+
+			}
+		</div>
+	}
+
 </div>

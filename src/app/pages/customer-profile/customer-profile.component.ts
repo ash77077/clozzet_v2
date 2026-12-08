@@ -36,6 +36,8 @@ import { CustomerAiPayload, CustomerAiResult } from '../../models/ai.models';
 import { ExternalLinkPipe } from '../../pipes/external-link.pipe';
 import { TranslateModule } from '@ngx-translate/core';
 import { Tooltip } from 'primeng/tooltip';
+import { AmdPipe } from '../../shared/pipes/amd.pipe';
+import { AppDatePipe } from '../../shared/pipes/app-date.pipe';
 
 @Component({
   selector: 'app-customer-profile',
@@ -62,6 +64,8 @@ import { Tooltip } from 'primeng/tooltip';
     ExternalLinkPipe,
     TranslateModule,
     Tooltip,
+    AmdPipe,
+    AppDatePipe,
   ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './customer-profile.component.html',
@@ -98,11 +102,6 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
   isEditingProfile = false;
   isSavingProfile = false;
   profileEditForm!: FormGroup;
-  customerStatusOptions = [
-    { label: 'Lead',     value: CustomerStatus.LEAD },
-    { label: 'Active',   value: CustomerStatus.ACTIVE },
-    { label: 'Inactive', value: CustomerStatus.INACTIVE },
-  ];
 
   // Contact-person inline edit
   editingContactIndex: number | null = null;
@@ -129,6 +128,22 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
   showEditMeetingDialog = false;
   editMeetingForm!: FormGroup;
   isSavingEditMeeting = false;
+  profileMeetingDealOptions: { label: string; value: string }[] = [];
+  isLoadingProfileMeetingDeals = false;
+  // Next step after completing a meeting
+  showMeetingNextStepDialog = false;
+  meetingNextStepForm!: FormGroup;
+  isSavingMeetingNextStep = false;
+  meetingNextStepDealOptions: { label: string; value: string }[] = [];
+  meetingNextStepTypeOptions = [
+    { label: 'Call', value: 'call' },
+    { label: 'Email', value: 'email' },
+    { label: 'WhatsApp', value: 'whatsapp' },
+    { label: 'Meeting', value: 'meeting' },
+    { label: 'Send Sample', value: 'send_sample' },
+    { label: 'Send Quote', value: 'send_quote' },
+    { label: 'Other', value: 'other' },
+  ];
 
   // Deals (pipeline) — inline section
   customerDeals: Deal[] = [];
@@ -138,6 +153,14 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
   profileDealForm!: FormGroup;
   isSavingDeal = false;
   openStageOptions: { label: string; value: string }[] = [];
+  closedDealsExpanded = false;
+
+  get openCustomerDeals(): Deal[] {
+    return this.customerDeals.filter(d => d.stageKey !== 'won' && d.stageKey !== 'lost');
+  }
+  get closedCustomerDeals(): Deal[] {
+    return this.customerDeals.filter(d => d.stageKey === 'won' || d.stageKey === 'lost');
+  }
 
   private destroy$ = new Subject<void>();
 
@@ -223,11 +246,7 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (data) => {
           this.pipelineStages = data.stages.filter(s => s.isActive);
-          this.customerDeals = data.deals.filter(d => {
-            const stage = this.pipelineStages.find(s => s.key === d.stageKey);
-            // Hide lost deals from "open deals" list; show open+won
-            return stage?.type !== 'lost';
-          });
+          this.customerDeals = data.deals;
           const openStages = this.pipelineStages
             .filter(s => s.type === 'open')
             .sort((a, b) => a.order - b.order);
@@ -312,18 +331,10 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
     return new Date(deal.nextStepDate).getTime() < Date.now();
   }
 
-  formatAmount(value: number | undefined | null): string {
-    if (value == null) return '';
-    return new Intl.NumberFormat('hy-AM', { maximumFractionDigits: 0 }).format(value);
-  }
 
-  formatDealDate(value: string | Date | undefined | null): string {
-    if (!value) return '';
-    return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  }
 
-  goToPipeline(_dealId: string): void {
-    this.router.navigate(['/pipeline']);
+  goToPipeline(dealId: string): void {
+    this.router.navigate(['/pipeline'], { queryParams: { deal: dealId } });
   }
 
   ngOnDestroy(): void {
@@ -403,7 +414,6 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
     this.profileEditForm = this.fb.group({
       companyName:      ['', [Validators.required, Validators.minLength(2)]],
       contactPerson:    ['', [Validators.required, Validators.minLength(2)]],
-      status:           [CustomerStatus.LEAD, Validators.required],
       phone:            [''],
       email:            ['', [Validators.email]],
       website:          [''],
@@ -421,7 +431,6 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
     this.profileEditForm.reset({
       companyName:      this.customer.companyName || '',
       contactPerson:    this.customer.contactPerson || '',
-      status:           this.customer.status || CustomerStatus.LEAD,
       phone:            this.customer.phone || '',
       email:            this.customer.email || '',
       website:          this.customer.website || '',
@@ -456,7 +465,6 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
     const dto: any = {
       companyName:     v.companyName?.trim(),
       contactPerson:   v.contactPerson?.trim(),
-      status:          v.status,
       phone:           v.phone || undefined,
       email:           v.email || undefined,
       website:         v.website || undefined,
@@ -761,26 +769,6 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
     }
   }
 
-  formatDate(date: Date | undefined): string {
-    if (!date) return 'Never';
-    return new Date(date).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  }
-
-  formatDateTime(date: Date | undefined): string {
-    if (!date) return 'Never';
-    return new Date(date).toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  }
-
   formatDuration(minutes: number | undefined): string {
     if (!minutes) return 'N/A';
     const hours = Math.floor(minutes / 60);
@@ -936,28 +924,26 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
   }
 
   loadAssignableUsers(): void {
-    this.usersService.getAllUsers().pipe(takeUntil(this.destroy$)).subscribe({
+    this.usersService.getManagers().pipe(takeUntil(this.destroy$)).subscribe({
       next: (users) => {
-        this.assignableUsers = users.filter(u =>
-          u.isActive && (u.role === 'admin' || u.role === 'manager')
-        );
+        this.assignableUsers = users;
         this.syncSelectedAssignee();
       },
     });
   }
 
-  // Keep selectedAssigneeId in sync with the customer's effective owner
+  // Keep selectedAssigneeId in sync with the customer's assignedTo only (no createdBy fallback)
   private syncSelectedAssignee(): void {
     if (!this.customer) return;
-    const owner = this.customer.assignedTo ?? this.customer.createdBy ?? null;
+    const owner = this.customer.assignedTo ?? null;
     if (!owner) { this.selectedAssigneeId = null; return; }
     this.selectedAssigneeId = typeof owner === 'string' ? owner : (owner as any)?._id ?? null;
   }
 
   getAssigneeName(id: string | null): string {
-    if (!id) return 'Unassigned';
+    if (!id) return 'Չնշանակված';
     const user = this.assignableUsers.find(u => u._id === id);
-    return user ? `${user.firstName} ${user.lastName}` : 'Unassigned';
+    return user ? `${user.firstName} ${user.lastName}` : 'Չնշանակված';
   }
 
   getContactInitials(name: string | undefined): string {
@@ -977,24 +963,60 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
   }
 
   getOwnerInitials(customer: Customer): string {
-    const owner = customer.assignedTo ?? customer.createdBy ?? null;
-    if (!owner || typeof owner === 'string') return '?';
+    const owner = customer.assignedTo ?? null;
+    if (!owner || typeof owner === 'string') return '—';
     const first = (owner as any).firstName?.[0] ?? '';
     const last = (owner as any).lastName?.[0] ?? '';
-    return (first + last).toUpperCase() || '?';
+    return (first + last).toUpperCase() || '—';
   }
 
   reassignCustomer(): void {
     if (!this.customer?._id) return;
+    const newOwnerId = this.selectedAssigneeId;
+    const hasOpenDeals = this.customerDeals.some(d => d.stageKey !== 'won' && d.stageKey !== 'lost');
+
+    if (hasOpenDeals && newOwnerId) {
+      this.confirmationService.confirm({
+        message: 'Փոխանցե՞լ բոլոր բաց գործարքները նոր պատասխանատուին',
+        header: 'Բաց գործարքներ',
+        icon: 'pi pi-info-circle',
+        acceptLabel: 'Այո, փոխանցել',
+        rejectLabel: 'Ոչ, միայն հաճախորդը',
+        accept: () => this.doReassign(newOwnerId, true),
+        reject:  () => this.doReassign(newOwnerId, false),
+      });
+    } else {
+      this.doReassign(newOwnerId, false);
+    }
+  }
+
+  private doReassign(newOwnerId: string | null, moveDeals: boolean): void {
+    if (!this.customer?._id) return;
     this.isReassigning = true;
-    this.customersService.reassign(this.customer._id, this.selectedAssigneeId)
+    this.customersService.reassign(this.customer._id, newOwnerId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (updated) => {
           this.customer = updated;
-          this.isReassigning = false;
           this.syncSelectedAssignee();
-          this.messageService.add({ severity: 'success', summary: 'Reassigned', detail: 'Customer assignment updated' });
+          if (moveDeals && newOwnerId && this.customer?._id) {
+            this.dealsService.reassignOpenDealsForCustomer(this.customer._id, newOwnerId)
+              .pipe(takeUntil(this.destroy$))
+              .subscribe({
+                next: (res) => {
+                  this.isReassigning = false;
+                  this.messageService.add({ severity: 'success', summary: 'Reassigned', detail: `Customer and ${res.updated} deals reassigned` });
+                  this.loadDealsAndStages();
+                },
+                error: () => {
+                  this.isReassigning = false;
+                  this.messageService.add({ severity: 'warn', summary: 'Partial', detail: 'Customer reassigned but deals could not be moved' });
+                },
+              });
+          } else {
+            this.isReassigning = false;
+            this.messageService.add({ severity: 'success', summary: 'Reassigned', detail: 'Customer assignment updated' });
+          }
         },
         error: () => {
           this.isReassigning = false;
@@ -1035,12 +1057,19 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
     this.meetingForm = this.fb.group({
       title: ['', Validators.required],
       customerName: ['', Validators.required],
+      dealId: [null],
       contactPerson: [''],
       phone: [''],
       meetingDate: [null, Validators.required],
       duration: [30],
       address: [''],
       notes: [''],
+    });
+    this.meetingNextStepForm = this.fb.group({
+      dealId: [null, Validators.required],
+      type: ['call', Validators.required],
+      date: [null, Validators.required],
+      note: [''],
     });
   }
 
@@ -1062,11 +1091,31 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
     this.meetingForm.patchValue({
       title: `Meeting with ${this.customer.companyName}`,
       customerName: this.customer.companyName || '',
+      dealId: null,
       contactPerson: firstContact?.contactPerson || this.customer.contactPerson || '',
       phone: firstContact?.phone || this.customer.phone || '',
-      address: this.customer.address || '',
+      address: (this.customer as any).address || '',
       duration: 30,
     });
+    // Load open deals for deal dropdown
+    this.profileMeetingDealOptions = [];
+    if (this.customerId) {
+      this.isLoadingProfileMeetingDeals = true;
+      this.dealsService.getAll({ customerId: this.customerId, isDeleted: false })
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (deals) => {
+            this.isLoadingProfileMeetingDeals = false;
+            this.profileMeetingDealOptions = deals
+              .filter(d => d.stageKey !== 'won' && d.stageKey !== 'lost')
+              .map(d => ({ label: d.title, value: d._id }));
+            if (this.profileMeetingDealOptions.length === 1) {
+              this.meetingForm.patchValue({ dealId: this.profileMeetingDealOptions[0].value });
+            }
+          },
+          error: () => { this.isLoadingProfileMeetingDeals = false; },
+        });
+    }
     this.showPendingMeetingWarning = false;
     this.showMeetingDialog = true;
   }
@@ -1074,7 +1123,8 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
   completePendingMeeting(): void {
     if (!this.pendingMeeting?._id) return;
     this.isCompletingMeeting = true;
-    this.meetingsService.updateStatus(this.pendingMeeting._id, MeetingStatus.COMPLETED)
+    const meeting = this.pendingMeeting;
+    this.meetingsService.updateStatus(meeting._id!, MeetingStatus.COMPLETED)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
@@ -1082,12 +1132,58 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
           this.showPendingMeetingWarning = false;
           this.messageService.add({ severity: 'success', summary: 'Done', detail: 'Meeting marked as completed.' });
           this.loadCustomerData();
+          this.openMeetingNextStepDialog(meeting);
         },
         error: () => {
           this.isCompletingMeeting = false;
           this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to complete meeting.' });
         },
       });
+  }
+
+  private openMeetingNextStepDialog(meeting: Meeting): void {
+    this.meetingNextStepDealOptions = [];
+    this.meetingNextStepForm.reset({ type: 'call', date: null, note: '', dealId: null });
+    if (meeting.dealId) {
+      this.meetingNextStepForm.patchValue({ dealId: meeting.dealId });
+      this.meetingNextStepDealOptions = this.profileMeetingDealOptions.length
+        ? this.profileMeetingDealOptions
+        : [{ label: 'Current deal', value: meeting.dealId }];
+      this.showMeetingNextStepDialog = true;
+    } else {
+      const open = this.customerDeals.filter(d => d.stageKey !== 'won' && d.stageKey !== 'lost');
+      this.meetingNextStepDealOptions = open.map(d => ({ label: d.title, value: d._id }));
+      if (open.length === 1) this.meetingNextStepForm.patchValue({ dealId: open[0]._id });
+      if (open.length > 0) this.showMeetingNextStepDialog = true;
+    }
+  }
+
+  saveMeetingNextStep(): void {
+    if (!this.meetingNextStepForm || this.meetingNextStepForm.invalid) {
+      this.meetingNextStepForm?.markAllAsTouched();
+      return;
+    }
+    const v = this.meetingNextStepForm.value;
+    this.isSavingMeetingNextStep = true;
+    this.dealsService.update(v.dealId, {
+      nextStepDate: v.date instanceof Date ? v.date.toISOString() : v.date,
+      nextStepType: v.type,
+      nextStepNote: v.note || undefined,
+    }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.isSavingMeetingNextStep = false;
+        this.showMeetingNextStepDialog = false;
+        this.messageService.add({ severity: 'success', summary: 'Saved', detail: 'Next step saved on deal.' });
+      },
+      error: () => {
+        this.isSavingMeetingNextStep = false;
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save next step.' });
+      },
+    });
+  }
+
+  skipMeetingNextStep(): void {
+    this.showMeetingNextStepDialog = false;
   }
 
   openEditPendingMeeting(): void {
@@ -1163,6 +1259,7 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
       notes: v.notes || undefined,
       status: MeetingStatus.SCHEDULED,
       customerId: this.customerId,
+      dealId: v.dealId || undefined,
     };
     this.meetingsService.create(dto).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {

@@ -12,6 +12,8 @@ import { TooltipModule } from 'primeng/tooltip';
 import { DialogModule } from 'primeng/dialog';
 import { MessageService } from 'primeng/api';
 import { ManagerKpiService, ManagerUser, ManagerGoal, MonthlyKpi, KpiTier, ManagerSaleOrder } from '../../services/manager-kpi.service';
+import { AmdPipe } from '../../shared/pipes/amd.pipe';
+import { AppDatePipe } from '../../shared/pipes/app-date.pipe';
 
 @Component({
   selector: 'app-manager-kpi',
@@ -20,6 +22,7 @@ import { ManagerKpiService, ManagerUser, ManagerGoal, MonthlyKpi, KpiTier, Manag
     CommonModule, FormsModule,
     SelectModule, InputNumberModule, ButtonModule,
     ToastModule, TableModule, TagModule, TooltipModule, DialogModule,
+    AmdPipe, AppDatePipe,
   ],
   providers: [MessageService],
   templateUrl: './manager-kpi.component.html',
@@ -251,10 +254,6 @@ export class ManagerKpiComponent implements OnInit, OnDestroy {
     return (color ?? '#6b7280') + '22';
   }
 
-  formatCurrency(n: number): string {
-    return new Intl.NumberFormat('de-DE').format(n) + ' ֏';
-  }
-
   openSalesHistory(manager: ManagerUser): void {
     this.salesHistoryManager = manager;
     this.salesHistoryOrders  = [];
@@ -268,10 +267,6 @@ export class ManagerKpiComponent implements OnInit, OnDestroy {
 
   get salesHistoryTotal(): number {
     return this.salesHistoryOrders.reduce((s, o) => s + (o.expectedRevenue || 0), 0);
-  }
-
-  formatDate(d: string): string {
-    return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   }
 
   toggleGeneralPanel(): void {

@@ -26,9 +26,9 @@
           @if (customerName) {
             <span class="header-customer">{{ customerName }}</span>
           }
-          @if (dealTitle) {
+          @if (dealTitleDisplay) {
             <span class="header-sep">·</span>
-            <span class="header-deal">{{ dealTitle }}</span>
+            <span class="header-deal">{{ dealTitleDisplay }}</span>
           }
         } @else {
           <span class="quote-num">{{ 'quotes.editor.newTitle' | translate }}</span>
@@ -60,7 +60,24 @@
           (click)="showMarkSentDialog = true"
         ></button>
       }
-      @if (quote() && quote()!.status === 'sent') {
+      @if (canAcceptReject()) {
+        <button pButton type="button"
+          [label]="'quotes.editor.accept' | translate"
+          icon="pi pi-check"
+          severity="success"
+          [loading]="accepting()"
+          (click)="markAccepted()"
+        ></button>
+        <button pButton type="button"
+          [label]="'quotes.editor.reject' | translate"
+          icon="pi pi-times"
+          severity="danger"
+          [outlined]="true"
+          [loading]="rejecting()"
+          (click)="openRejectDialog()"
+        ></button>
+      }
+      @if (quote() && canNewVersion()) {
         <button pButton type="button"
           [label]="'quotes.editor.newVersion' | translate"
           icon="pi pi-copy"
@@ -113,6 +130,24 @@
         <a [routerLink]="['/quotes', quote()!.latestVersionId]">
           {{ 'quotes.editor.viewLatest' | translate }}
         </a>
+      }
+    </div>
+  }
+
+  <!-- Locked banner (sent / accepted / rejected / expired — not superseded which has its own) -->
+  @if (quote() && !editable() && quote()!.status !== 'superseded') {
+    <div class="locked-banner">
+      <i class="pi pi-lock"></i>
+      {{ 'quotes.editor.lockedBanner' | translate }}
+      @if (canNewVersion()) {
+        <button pButton type="button"
+          [label]="'quotes.editor.newVersion' | translate"
+          icon="pi pi-copy"
+          severity="secondary"
+          size="small"
+          [outlined]="true"
+          (click)="newVersion()">
+        </button>
       }
     </div>
   }
@@ -327,7 +362,7 @@
 
                   <div class="pricing-total-block">
                     <span class="pricing-total-label">{{ 'quotes.editor.item.lineTotal' | translate }}</span>
-                    <span class="line-total-value">{{ formatAmt(calcItemTotalByIndex(i)) }}</span>
+                    <span class="line-total-value">{{ calcItemTotalByIndex(i) | amd }}</span>
                     @if (isAdmin() && getItemEstimatedCost(i)) {
                       <span class="estimated-cost-hint">
                         cost: {{ getItemEstimatedCost(i) }}
@@ -382,7 +417,7 @@
           <div class="totals-block">
             <div class="totals-row">
               <span>{{ 'quotes.editor.summary.subtotal' | translate }}</span>
-              <span class="amt">{{ formatAmt(subtotal()) }}</span>
+              <span class="amt">{{ subtotal() | amd }}</span>
             </div>
 
             <!-- Inline discount controls -->
@@ -406,20 +441,20 @@
                     [min]="0" [showButtons]="false"
                     styleClass="disc-value-input"></p-inputnumber>
                   @if (discountAmt() > 0) {
-                    <span class="discount-computed">− {{ formatAmt(discountAmt()) }}</span>
+                    <span class="discount-computed">− {{ discountAmt() | amd }}</span>
                   }
                 </div>
               </div>
             } @else if (discountAmt() > 0) {
               <div class="totals-row discount-row">
                 <span>{{ 'quotes.editor.summary.discount' | translate }}</span>
-                <span class="amt">− {{ formatAmt(discountAmt()) }}</span>
+                <span class="amt">− {{ discountAmt() | amd }}</span>
               </div>
             }
 
             <div class="totals-row grand-total">
               <span>{{ 'quotes.editor.summary.total' | translate }}</span>
-              <span class="amt">{{ formatAmt(total()) }}</span>
+              <span class="amt">{{ total() | amd }}</span>
             </div>
           </div>
         </div>
@@ -431,7 +466,7 @@
           @if (isNew() && settingsHaveNoSalesDefaults) {
             <p class="settings-hint">
               <i class="pi pi-info-circle"></i>
-              Set defaults in <a routerLink="/settings" [queryParams]="{tab:'sales'}">Settings &rarr; Sales</a>
+              {{ 'quotes.editor.setDefaultsHint' | translate }}
             </p>
           }
 
@@ -491,11 +526,11 @@
             <div class="cost-margin-grid">
               <div class="cm-row">
                 <span>{{ 'quotes.editor.costMargin.totalCost' | translate }}</span>
-                <span class="cm-val">{{ formatAmt(estimatedTotalCost) }}</span>
+                <span class="cm-val">{{ estimatedTotalCost | amd }}</span>
               </div>
               <div class="cm-row">
                 <span>{{ 'quotes.editor.costMargin.margin' | translate }}</span>
-                <span class="cm-val" [class.cm-neg]="estimatedMargin < 0">{{ formatAmt(estimatedMargin) }}</span>
+                <span class="cm-val" [class.cm-neg]="estimatedMargin < 0">{{ estimatedMargin | amd }}</span>
               </div>
               <div class="cm-row cm-pct">
                 <span>{{ 'quotes.editor.costMargin.marginPct' | translate }}</span>
@@ -530,7 +565,7 @@
                 [showIcon]="true"
                 styleClass="date-picker-field"></p-datepicker>
             } @else {
-              <span class="field-static">{{ form.get('issueDate')?.value | date:'dd.MM.yyyy' }}</span>
+              <span class="field-static">{{ form.get('issueDate')?.value | appDate }}</span>
             }
           </div>
 
@@ -542,7 +577,7 @@
                 [showIcon]="true"
                 styleClass="date-picker-field"></p-datepicker>
             } @else {
-              <span class="field-static">{{ form.get('validUntil')?.value | date:'dd.MM.yyyy' }}</span>
+              <span class="field-static">{{ form.get('validUntil')?.value | appDate }}</span>
             }
           </div>
         </div>
@@ -614,6 +649,34 @@
       <button pButton type="button" [label]="'quotes.editor.send' | translate"
         icon="pi pi-check-circle" severity="success"
         (click)="markAsSent()"></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Reject dialog -->
+  <p-dialog
+    [(visible)]="showRejectDialog"
+    [header]="'quotes.editor.reject' | translate"
+    [modal]="true"
+    [style]="{ width: '440px' }"
+    [closable]="true"
+  >
+    <div class="flex flex-col gap-3 py-2">
+      <label class="field-lbl">{{ 'quotes.editor.rejectReasonLabel' | translate }} *</label>
+      <textarea pTextarea
+        [(ngModel)]="rejectReason"
+        rows="3"
+        style="width:100%"
+        [placeholder]="'quotes.editor.rejectReasonPlaceholder' | translate"></textarea>
+    </div>
+    <ng-template pTemplate="footer">
+      <button pButton type="button" [label]="'common.cancel' | translate"
+        severity="secondary" [outlined]="true"
+        (click)="showRejectDialog = false"></button>
+      <button pButton type="button" [label]="'quotes.editor.reject' | translate"
+        icon="pi pi-times" severity="danger"
+        [loading]="rejecting()"
+        [disabled]="!rejectReason.trim()"
+        (click)="confirmReject()"></button>
     </ng-template>
   </p-dialog>
 

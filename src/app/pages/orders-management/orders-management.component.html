@@ -17,10 +17,6 @@
       <p class="page-description">Track and manage all orders across every stage</p>
     </div>
     <div class="header-right">
-      <button class="test-reminder-btn" (click)="testDeadlineReminder()" *ngIf="isAdmin()" pTooltip="Send Telegram deadline reminder now">
-        <i class="pi pi-send"></i>
-        Test Reminder
-      </button>
       <button class="add-order-btn" (click)="openAddOrderDialog()" *ngIf="isAdminOrManager()">
         <i class="pi pi-plus"></i>
         Add Order
@@ -253,7 +249,7 @@
               </span>
               <span class="meta-pill" [class.pill-urgent]="isDeadlineUrgent(order.deadline)">
                 <i class="pi pi-calendar"></i>
-                {{ formatDate(order.deadline) }}
+                {{ order.deadline | appDate }}
               </span>
               <span class="meta-pill" *ngIf="order.clothType">
                 <i class="pi pi-tag"></i>
@@ -314,7 +310,7 @@
             <p-tag [value]="getStatusLabel(order.status)" [severity]="getStatusSeverity(order.status)"></p-tag>
           </td>
           <td>
-            <span [class.deadline-urgent]="isDeadlineUrgent(order.deadline)">{{ formatDate(order.deadline) }}</span>
+            <span [class.deadline-urgent]="isDeadlineUrgent(order.deadline)">{{ order.deadline | appDate }}</span>
           </td>
           <td>
             <div class="action-group">
@@ -433,19 +429,19 @@
                 <div class="creator-info">
                   <span class="creator-role">Created by</span>
                   <span class="creator-name">{{ selectedOrder.salesPerson }}</span>
-                  <span class="creator-date">{{ formatDate(selectedOrder.createdAt) }}</span>
+                  <span class="creator-date">{{ selectedOrder.createdAt | appDate }}</span>
                 </div>
               </div>
               <div class="dates-strip">
                 <div class="date-chip">
                   <i class="pi pi-play-circle"></i>
                   <span class="dc-label">Start</span>
-                  <span class="dc-value">{{ selectedOrder.startDate ? formatDate(selectedOrder.startDate) : '—' }}</span>
+                  <span class="dc-value">{{ selectedOrder.startDate ? (selectedOrder.startDate | appDate) : '—' }}</span>
                 </div>
                 <div class="date-chip" [class.urgent-chip]="isDeadlineUrgent(selectedOrder.deadline)">
                   <i class="pi pi-flag"></i>
                   <span class="dc-label">Deadline</span>
-                  <span class="dc-value">{{ formatDate(selectedOrder.deadline) }}</span>
+                  <span class="dc-value">{{ selectedOrder.deadline | appDate }}</span>
                 </div>
                 <div class="date-chip">
                   <i class="pi pi-box"></i>
@@ -470,6 +466,24 @@
                 <div class="detail-row">
                   <span class="dk">Sales Person</span>
                   <span class="dv">{{ selectedOrder.salesPerson }}</span>
+                </div>
+                <div class="detail-row" *ngIf="selectedOrder.customerId">
+                  <span class="dk">{{ 'orders.detail.customer' | translate }}</span>
+                  <a class="dv link-chip" [routerLink]="['/customer-profile', selectedOrder.customerId]">
+                    <i class="pi pi-building mr-1"></i>{{ selectedOrder.companyName || selectedOrder.customerId }}
+                  </a>
+                </div>
+                <div class="detail-row" *ngIf="selectedOrder.dealId">
+                  <span class="dk">{{ 'orders.detail.deal' | translate }}</span>
+                  <a class="dv link-chip" [routerLink]="['/pipeline']" [queryParams]="{ deal: selectedOrder.dealId }">
+                    <i class="pi pi-briefcase mr-1"></i>{{ selectedOrder.dealId }}
+                  </a>
+                </div>
+                <div class="detail-row" *ngIf="selectedOrder.quoteId">
+                  <span class="dk">{{ 'orders.detail.quote' | translate }}</span>
+                  <a class="dv link-chip" [routerLink]="['/quotes', selectedOrder.quoteId]">
+                    <i class="pi pi-file mr-1"></i>{{ selectedOrder.quoteNumber || selectedOrder.quoteId }}
+                  </a>
                 </div>
                 <div class="detail-row" *ngIf="selectedOrder.specialInstructions">
                   <span class="dk">Instructions</span>
@@ -887,7 +901,7 @@
                       item.type === 'print'          ? 'printed order'    : ''
                     }}</span>
                   </div>
-                  <span class="act-date" [pTooltip]="formatFullDate(item.date)" tooltipPosition="top">{{ formatActivityDate(item.date) }}</span>
+                  <span class="act-date" [pTooltip]="item.date | appDate:'time'" tooltipPosition="top">{{ formatActivityDate(item.date) }}</span>
                 </div>
 
                 <div class="act-body">
@@ -1654,7 +1668,7 @@
             <p-datepicker
               formControlName="startDate"
               [showIcon]="true"
-              dateFormat="yy-mm-dd"
+              dateFormat="dd.mm.yy"
               placeholder="Select start date"
               appendTo="body"
               styleClass="full-width">
@@ -1666,7 +1680,7 @@
             <p-datepicker
               formControlName="deadline"
               [showIcon]="true"
-              dateFormat="yy-mm-dd"
+              dateFormat="dd.mm.yy"
               placeholder="Select deadline"
               appendTo="body"
               styleClass="full-width"

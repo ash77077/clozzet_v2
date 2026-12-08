@@ -842,3 +842,60 @@
 
   .section-block { padding: 0.9rem; }
 }
+
+// ── Pipeline Settings Tab ────────────────────────────────────────────────────
+
+.pipeline-settings {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.ps-section {
+  background: var(--surface-card, var(--bg-card));
+  border-radius: 10px;
+  border: 1px solid var(--surface-border, var(--border-color));
+  overflow: hidden;
+
+  &-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-color-secondary, var(--text-secondary));
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--surface-border, var(--border-color));
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+  }
+}
+
+.ps-text-input {
+  width: 100%;
+  min-width: 120px;
+}
+
+.ps-num-input {
+  width: 70px;
+}
+
+.ps-toggle-cell {
+  text-align: center;
+}
+
+.ps-key-badge {
+  font-family: monospace;
+  font-size: 0.8rem;
+  background: var(--surface-ground, var(--bg-app));
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  color: var(--text-color-secondary, var(--text-secondary));
+  white-space: nowrap;
+}
+
+tr.ps-inactive {
+  opacity: 0.55;
+}

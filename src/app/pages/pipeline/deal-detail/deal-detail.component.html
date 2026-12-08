@@ -17,10 +17,12 @@
       <div class="header-title-row">
         @if (!isEditingTitle) {
           <div class="flex items-center gap-2 flex-1 min-w-0">
-            <h2 class="deal-title-text" (click)="startEditTitle()" [pTooltip]="'common.edit' | translate">
+            <h2 class="deal-title-text" [class.cursor-default]="isTerminal" (click)="startEditTitle()" [pTooltip]="isTerminal ? '' : ('common.edit' | translate)">
               {{ deal.title }}
             </h2>
-            <i class="pi pi-pencil edit-icon" (click)="startEditTitle()"></i>
+            @if (!isTerminal) {
+              <i class="pi pi-pencil edit-icon" (click)="startEditTitle()"></i>
+            }
           </div>
         } @else {
           <div class="flex items-center gap-2 w-full">
@@ -32,7 +34,7 @@
         }
         @if (savedIndicator()) {
           <span class="saved-indicator">
-            <i class="pi pi-check"></i> Saved
+            <i class="pi pi-check"></i> {{ 'pipeline.saved' | translate }}
           </span>
         }
       </div>
@@ -45,39 +47,79 @@
         </a>
       </div>
 
-      <!-- Stage stepper — open stages only, no won/lost here -->
-      <div class="stage-stepper">
-        @for (stage of orderedOpenStages; track trackStage($index, stage)) {
-          <button
-            type="button"
-            class="stage-pill"
-            [class.active]="deal.stageKey === stage.key"
-            [class.open]="stage.type === 'open'"
-            (click)="clickStage(stage)">
-            {{ stageLabel(stage) }}
-          </button>
-        }
-      </div>
+      <!-- Stage stepper (open deals only) OR terminal badge (won/lost) -->
+      @if (!isTerminal) {
+        <div class="stage-stepper">
+          @for (stage of orderedOpenStages; track trackStage($index, stage); let i = $index) {
+            @if (i > 0) {
+              <span class="stage-connector" [class.done]="stage.order <= currentStageOrder()"></span>
+            }
+            <button
+              type="button"
+              class="stage-pill"
+              [class.active]="deal.stageKey === stage.key"
+              [class.done]="stage.order < currentStageOrder()"
+              (click)="clickStage(stage)">
+              {{ stageLabel(stage) }}
+            </button>
+          }
+        </div>
 
-      <!-- Won / Lost buttons only -->
-      <div class="win-lose-buttons">
-        <button
-          pButton
-          type="button"
-          [label]="'pipeline.deal.wonButton' | translate"
-          icon="pi pi-check"
-          severity="success"
-          class="p-button-sm"
-          (click)="clickWon()"></button>
-        <button
-          pButton
-          type="button"
-          [label]="'pipeline.deal.lostButton' | translate"
-          icon="pi pi-times"
-          severity="danger"
-          class="p-button-sm p-button-outlined"
-          (click)="clickLost()"></button>
-      </div>
+        <!-- Won / Lost buttons (open deals only) -->
+        <div class="win-lose-buttons">
+          <button
+            pButton
+            type="button"
+            [label]="'pipeline.deal.wonButton' | translate"
+            icon="pi pi-check"
+            severity="success"
+            class="p-button-sm"
+            (click)="clickWon()"></button>
+          <button
+            pButton
+            type="button"
+            [label]="'pipeline.deal.lostButton' | translate"
+            icon="pi pi-times"
+            severity="danger"
+            class="p-button-sm p-button-outlined"
+            (click)="clickLost()"></button>
+        </div>
+      } @else {
+        <!-- Terminal status badge -->
+        <div class="terminal-status-row">
+          @if (isWon) {
+            <div class="terminal-badge terminal-badge--won">
+              <i class="pi pi-check-circle"></i>
+              <span>{{ 'pipeline.terminal.won' | translate }}</span>
+              @if (deal.wonAt) {
+                <span class="terminal-date">{{ deal.wonAt | appDate }}</span>
+              }
+            </div>
+          }
+          @if (isLost) {
+            <div class="terminal-badge terminal-badge--lost">
+              <i class="pi pi-times-circle"></i>
+              <span>{{ 'pipeline.terminal.lost' | translate }}</span>
+              @if (lostReasonLabel() !== '—') {
+                <span class="terminal-reason">· {{ lostReasonLabel() }}</span>
+              }
+              @if (deal.lostAt) {
+                <span class="terminal-date">{{ deal.lostAt | appDate }}</span>
+              }
+            </div>
+          }
+          @if (isAdmin) {
+            <button
+              pButton
+              type="button"
+              [label]="'pipeline.reopen.button' | translate"
+              icon="pi pi-refresh"
+              severity="secondary"
+              class="p-button-sm p-button-outlined reopen-btn"
+              (click)="openReopenDialog()"></button>
+          }
+        </div>
+      }
     </div>
   </ng-template>
 
@@ -87,134 +129,168 @@
     <section class="section-card">
       <h3 class="section-title">{{ 'pipeline.deal.overview' | translate }}</h3>
 
-      <form [formGroup]="overviewForm" class="overview-form">
+      @if (!isTerminal) {
+        <form [formGroup]="overviewForm" class="overview-form">
 
-        <div class="field-row">
-          <span class="field-key">{{ 'pipeline.deal.contact' | translate }}</span>
-          @if (contactPersonOptions.length > 0) {
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.deal.contact' | translate }}</span>
+            @if (contactPersonOptions.length > 0) {
+              <p-select
+                [options]="contactPersonOptions"
+                formControlName="contactPersonId"
+                optionLabel="label"
+                optionValue="value"
+                [filter]="true"
+                [showClear]="true"
+                [placeholder]="'pipeline.deal.selectContact' | translate"
+                appendTo="body"
+                [style]="{ width: '100%' }"
+                styleClass="w-full"></p-select>
+            } @else {
+              <span class="field-val text-gray-400 text-sm">—</span>
+            }
+          </div>
+
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.deal.owner' | translate }}</span>
+            @if (isAdmin) {
+              <p-select
+                [options]="userOptions()"
+                formControlName="ownerId"
+                optionLabel="label"
+                optionValue="value"
+                appendTo="body"
+                [style]="{ width: '100%' }"
+                styleClass="w-full"></p-select>
+            } @else {
+              <span class="field-val">{{ ownerDisplayName() }}</span>
+            }
+          </div>
+
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.expectedClose' | translate }}</span>
+            <p-datepicker
+              formControlName="expectedCloseDate"
+              dateFormat="dd.mm.yy"
+              appendTo="body"
+              [style]="{ width: '100%' }"
+              styleClass="w-full"></p-datepicker>
+          </div>
+
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.deal.value' | translate }}</span>
+            <p-inputnumber
+              formControlName="estimatedValue"
+              suffix=" ֏"
+              [maxFractionDigits]="0"
+              mode="decimal"
+              [style]="{ width: '100%' }"
+              styleClass="w-full"></p-inputnumber>
+          </div>
+
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.deal.probability' | translate }}</span>
+            <p-inputnumber
+              formControlName="probability"
+              [min]="0" [max]="100"
+              suffix=" %"
+              [style]="{ width: '100%' }"
+              styleClass="w-full"></p-inputnumber>
+          </div>
+
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.deal.source' | translate }}</span>
             <p-select
-              [options]="contactPersonOptions"
-              formControlName="contactPersonId"
-              optionLabel="label"
+              [options]="sourceOptions"
+              formControlName="source"
               optionValue="value"
-              [filter]="true"
               [showClear]="true"
-              [placeholder]="'pipeline.deal.selectContact' | translate"
               appendTo="body"
               [style]="{ width: '100%' }"
-              styleClass="w-full"></p-select>
-          } @else {
-            <span class="field-val text-gray-400 text-sm">—</span>
-          }
-        </div>
+              styleClass="w-full">
+              <ng-template let-opt pTemplate="item"><span>{{ opt.label | translate }}</span></ng-template>
+              <ng-template let-opt pTemplate="selectedItem">
+                @if (opt) { <span>{{ opt.label | translate }}</span> } @else { <span class="text-gray-400">—</span> }
+              </ng-template>
+            </p-select>
+          </div>
 
-        <div class="field-row">
-          <span class="field-key">{{ 'pipeline.deal.owner' | translate }}</span>
-          @if (isAdmin) {
-            <p-select
-              [options]="userOptions()"
-              formControlName="ownerId"
-              optionLabel="label"
-              optionValue="value"
-              appendTo="body"
-              [style]="{ width: '100%' }"
-              styleClass="w-full"></p-select>
-          } @else {
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.terminal.created' | translate }}</span>
+            <span class="field-val">{{ deal.createdAt | appDate }}</span>
+          </div>
+
+        </form>
+      } @else {
+        <!-- Read-only overview for terminal deals -->
+        <div class="overview-readonly">
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.deal.contact' | translate }}</span>
+            <span class="field-val">{{ contactPersonLabel() }}</span>
+          </div>
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.deal.owner' | translate }}</span>
             <span class="field-val">{{ ownerDisplayName() }}</span>
+          </div>
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.expectedClose' | translate }}</span>
+            <span class="field-val">{{ deal.expectedCloseDate | appDate }}</span>
+          </div>
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.deal.value' | translate }}</span>
+            <span class="field-val">{{ deal.estimatedValue != null ? (deal.estimatedValue | number:'1.0-0') + ' ֏' : '—' }}</span>
+          </div>
+          @if (isLost && deal.lostComment) {
+            <div class="field-row">
+              <span class="field-key">{{ 'pipeline.lost.comment' | translate }}</span>
+              <span class="field-val">{{ deal.lostComment }}</span>
+            </div>
           }
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.terminal.created' | translate }}</span>
+            <span class="field-val">{{ deal.createdAt | appDate }}</span>
+          </div>
         </div>
-
-        <div class="field-row">
-          <span class="field-key">{{ 'pipeline.expectedClose' | translate }}</span>
-          <p-datepicker
-            formControlName="expectedCloseDate"
-            dateFormat="dd.mm.yy"
-            appendTo="body"
-            [style]="{ width: '100%' }"
-            styleClass="w-full"></p-datepicker>
-        </div>
-
-        <div class="field-row">
-          <span class="field-key">{{ 'pipeline.deal.value' | translate }}</span>
-          <p-inputnumber
-            formControlName="estimatedValue"
-            suffix=" ֏"
-            [maxFractionDigits]="0"
-            mode="decimal"
-            [style]="{ width: '100%' }"
-            styleClass="w-full"></p-inputnumber>
-        </div>
-
-        <div class="field-row">
-          <span class="field-key">{{ 'pipeline.deal.probability' | translate }}</span>
-          <p-inputnumber
-            formControlName="probability"
-            [min]="0" [max]="100"
-            suffix=" %"
-            [style]="{ width: '100%' }"
-            styleClass="w-full"></p-inputnumber>
-        </div>
-
-        <div class="field-row">
-          <span class="field-key">{{ 'pipeline.deal.source' | translate }}</span>
-          <p-select
-            [options]="sourceOptions"
-            formControlName="source"
-            optionValue="value"
-            [showClear]="true"
-            appendTo="body"
-            [style]="{ width: '100%' }"
-            styleClass="w-full">
-            <ng-template let-opt pTemplate="item"><span>{{ opt.label | translate }}</span></ng-template>
-            <ng-template let-opt pTemplate="selectedItem">
-              @if (opt) { <span>{{ opt.label | translate }}</span> } @else { <span class="text-gray-400">—</span> }
-            </ng-template>
-          </p-select>
-        </div>
-
-        <div class="field-row">
-          <span class="field-key">Created</span>
-          <span class="field-val">{{ formatDate(deal.createdAt) }}</span>
-        </div>
-
-      </form>
+      }
     </section>
 
-    <!-- ── B. Next step card ──────────────────────────────────────── -->
-    <section class="section-card next-step-card" [class.overdue]="nextStepStatus() === 'overdue'">
-      <h3 class="section-title">{{ 'pipeline.nextStep' | translate }}</h3>
-      <form [formGroup]="nextStepForm" class="flex flex-col gap-2">
-        <div class="field-row">
-          <span class="field-key">{{ 'pipeline.deal.nextStepType' | translate }}</span>
-          <p-select
-            [options]="nextStepTypeOptions"
-            formControlName="nextStepType"
-            optionValue="value"
-            [showClear]="true"
-            appendTo="body"
-            [style]="{ width: '100%' }"
-            styleClass="w-full">
-            <ng-template let-opt pTemplate="item"><span>{{ opt.label | translate }}</span></ng-template>
-            <ng-template let-opt pTemplate="selectedItem">
-              @if (opt) { <span>{{ opt.label | translate }}</span> } @else { <span class="text-gray-400">—</span> }
-            </ng-template>
-          </p-select>
-        </div>
-        <div class="field-row">
-          <span class="field-key">{{ 'pipeline.deal.nextStepDate' | translate }}</span>
-          <p-datepicker
-            formControlName="nextStepDate"
-            dateFormat="dd.mm.yy"
-            appendTo="body"
-            [style]="{ width: '100%' }"
-            styleClass="w-full"></p-datepicker>
-        </div>
-        <div class="field-row">
-          <span class="field-key">{{ 'pipeline.deal.nextStepNote' | translate }}</span>
-          <textarea pTextarea formControlName="nextStepNote" rows="2" class="w-full"></textarea>
-        </div>
-      </form>
-    </section>
+    <!-- ── B. Next step card (hidden for terminal deals) ─────────────── -->
+    @if (!isTerminal) {
+      <section class="section-card next-step-card" [class.overdue]="nextStepStatus() === 'overdue'">
+        <h3 class="section-title">{{ 'pipeline.nextStep' | translate }}</h3>
+        <form [formGroup]="nextStepForm" class="flex flex-col gap-2">
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.deal.nextStepType' | translate }}</span>
+            <p-select
+              [options]="nextStepTypeOptions"
+              formControlName="nextStepType"
+              optionValue="value"
+              [showClear]="true"
+              appendTo="body"
+              [style]="{ width: '100%' }"
+              styleClass="w-full">
+              <ng-template let-opt pTemplate="item"><span>{{ opt.label | translate }}</span></ng-template>
+              <ng-template let-opt pTemplate="selectedItem">
+                @if (opt) { <span>{{ opt.label | translate }}</span> } @else { <span class="text-gray-400">—</span> }
+              </ng-template>
+            </p-select>
+          </div>
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.deal.nextStepDate' | translate }}</span>
+            <p-datepicker
+              formControlName="nextStepDate"
+              dateFormat="dd.mm.yy"
+              appendTo="body"
+              [style]="{ width: '100%' }"
+              styleClass="w-full"></p-datepicker>
+          </div>
+          <div class="field-row">
+            <span class="field-key">{{ 'pipeline.deal.nextStepNote' | translate }}</span>
+            <textarea pTextarea formControlName="nextStepNote" rows="2" class="w-full"></textarea>
+          </div>
+        </form>
+      </section>
+    }
 
     <!-- ── C. Tabs ────────────────────────────────────────────────── -->
     <section class="section-card">
@@ -243,8 +319,8 @@
               </div>
             } @else if (activityEntries.length === 0) {
               <div class="empty-state">
-                <i class="pi pi-inbox text-4xl text-gray-300"></i>
-                <p>—</p>
+                <i class="pi pi-history text-3xl text-gray-300"></i>
+                <p>{{ 'pipeline.empty.activityEmpty' | translate }}</p>
               </div>
             } @else {
               <div class="activity-list">
@@ -259,7 +335,7 @@
                         <div class="activity-subtitle">{{ entry.subtitle }}</div>
                       }
                       <div class="activity-meta">
-                        {{ formatDateTime(entry.date) }}
+                        {{ entry.date | appDate:"time" }}
                         @if (entry.actor) { · {{ entry.actor }} }
                       </div>
                     </div>
@@ -290,7 +366,8 @@
             } @else if (dealQuotes.length === 0) {
               <div class="empty-state">
                 <i class="pi pi-file-edit text-3xl text-gray-300"></i>
-                <p>{{ 'quotes.noQuotes' | translate }}</p>
+                <p>{{ 'pipeline.empty.quotesEmpty' | translate }}</p>
+                <button pButton type="button" [label]="'pipeline.empty.quotesAction' | translate" severity="primary" [outlined]="true" size="small" (click)="createNewQuote()"></button>
               </div>
             } @else {
               <div class="quote-list">
@@ -308,21 +385,21 @@
                       />
                     </div>
                     <div class="quote-list-right">
-                      <span class="q-total">{{ formatAmt(q.total) }}</span>
+                      <span class="q-total">{{ q.total | amd }}</span>
                       <div class="pdf-actions" (click)="$event.stopPropagation()">
                         <button pButton type="button"
                           icon="pi pi-download"
                           [text]="true"
                           size="small"
                           severity="secondary"
-                          pTooltip="PDF (hy)"
+                          [pTooltip]="'pipeline.pdfHy' | translate"
                           (click)="downloadQuotePdf(q._id, 'hy', $event)"></button>
                         <button pButton type="button"
                           icon="pi pi-download"
                           [text]="true"
                           size="small"
                           severity="secondary"
-                          pTooltip="PDF (en)"
+                          [pTooltip]="'pipeline.pdfEn' | translate"
                           (click)="downloadQuotePdf(q._id, 'en', $event)"></button>
                       </div>
                       <i class="pi pi-angle-right text-gray-400"></i>
@@ -335,19 +412,29 @@
 
           <!-- Orders -->
           <p-tabpanel [value]="2">
-            @if (deal.orderIds.length) {
+            @if (isLoadingOrders) {
+              <div class="flex justify-center py-6"><i class="pi pi-spinner pi-spin text-2xl text-gray-400"></i></div>
+            } @else if (dealOrders.length) {
               <div class="order-list">
-                @for (orderId of deal.orderIds; track trackOrder($index, orderId)) {
+                @for (order of dealOrders; track order._id) {
                   <div class="order-item">
                     <i class="pi pi-shopping-bag"></i>
-                    <span>Order #{{ orderId }}</span>
+                    <a [routerLink]="['/orders']" [queryParams]="{ order: order._id }" class="order-link">
+                      {{ 'pipeline.deal.orderPrefix' | translate }}{{ order.orderNumber }}
+                    </a>
+                    @if (order.status) {
+                      <span class="order-status-badge order-status-{{ order.status }}">{{ order.status }}</span>
+                    }
                   </div>
                 }
               </div>
             } @else {
               <div class="empty-state">
-                <i class="pi pi-inbox text-4xl text-gray-300"></i>
-                <p>—</p>
+                <i class="pi pi-shopping-bag text-3xl text-gray-300"></i>
+                <p>{{ 'pipeline.empty.ordersEmpty' | translate }}</p>
+                <a [routerLink]="['/orders']" class="p-button p-button-outlined p-button-sm p-button-secondary" style="text-decoration:none">
+                  {{ 'pipeline.empty.ordersAction' | translate }}
+                </a>
               </div>
             }
           </p-tabpanel>
@@ -361,7 +448,7 @@
                 rows="6"
                 class="w-full"
                 (blur)="saveNotes()"></textarea>
-              <span class="text-xs text-gray-400">Auto-saved on blur</span>
+              <span class="text-xs text-gray-400">{{ 'pipeline.deal.notesHint' | translate }}</span>
             </div>
           </p-tabpanel>
 
@@ -372,28 +459,47 @@
   </div>
 </p-drawer>
 
-<!-- Won-without-quote dialog -->
-<p-dialog
-  [(visible)]="showWonDialog"
-  [modal]="true"
-  [style]="{ width: '400px' }"
-  header="Mark as Won"
-  [closable]="true">
-  <div class="flex flex-col gap-3 py-2">
-    <p class="text-sm text-gray-600">This deal has no sent quotes. What would you like to do?</p>
-    <div class="flex flex-col gap-2">
-      <button pButton type="button"
-        label="Create a quote first"
-        icon="pi pi-file-edit"
-        class="w-full"
-        (click)="wonDialogCreateQuote()"></button>
-      <button pButton type="button"
-        label="Mark Won anyway (admin override)"
-        icon="pi pi-check"
-        severity="success"
-        class="w-full p-button-outlined"
-        (click)="wonDialogProceed()"></button>
+<!-- Reopen dialog (admin only) -->
+@if (isAdmin) {
+  <p-dialog
+    [(visible)]="showReopenDialog"
+    [modal]="true"
+    [style]="{ width: '440px' }"
+    [header]="'pipeline.reopen.dialogTitle' | translate"
+    [closable]="true"
+    (onHide)="cancelReopen()">
+
+    <div class="flex flex-col gap-3 py-2">
+      <div class="flex flex-col gap-1">
+        <label class="text-sm font-medium text-gray-600">{{ 'pipeline.reopen.targetStage' | translate }}</label>
+        <p-select
+          [(ngModel)]="reopenStageId"
+          [options]="orderedOpenStages"
+          optionLabel="nameEn"
+          optionValue="_id"
+          appendTo="body"
+          [style]="{ width: '100%' }"
+          styleClass="w-full"></p-select>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="text-sm font-medium text-gray-600">
+          {{ 'pipeline.reopen.note' | translate }}
+          <span class="text-red-500">*</span>
+        </label>
+        <textarea
+          pTextarea
+          [(ngModel)]="reopenNote"
+          rows="3"
+          class="w-full"
+          [placeholder]="'pipeline.reopen.notePlaceholder' | translate"></textarea>
+      </div>
     </div>
-  </div>
-</p-dialog>
+
+    <ng-template pTemplate="footer">
+      <button pButton type="button" [label]="'common.cancel' | translate" severity="secondary" class="p-button-outlined" (click)="cancelReopen()"></button>
+      <button pButton type="button" [label]="'pipeline.reopen.confirm' | translate" icon="pi pi-refresh" [loading]="isReopening" [disabled]="!reopenNote.trim() || !reopenStageId" (click)="submitReopen()"></button>
+    </ng-template>
+  </p-dialog>
+}
+
 }

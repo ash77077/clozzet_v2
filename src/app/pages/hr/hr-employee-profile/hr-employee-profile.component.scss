@@ -1,0 +1,124 @@
+@use '../hr-shared';
+
+.profile-cols {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 16px;
+}
+
+.hr-avatar-lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.hr-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 14px;
+  color: var(--text-color);
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--surface-border, #f1f5f9);
+  font-size: 13px;
+
+  &:last-child { border-bottom: none; }
+}
+
+.detail-label {
+  color: var(--text-color-secondary, #9ca3af);
+}
+
+.doc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--surface-border, #f1f5f9);
+
+  &:last-child { border-bottom: none; }
+}
+
+// Calendar
+.cal-legend {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.cal-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-color-secondary);
+}
+
+.cal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.cal-header {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-color-secondary, #9ca3af);
+  padding: 4px 0;
+  font-weight: 500;
+}
+
+.cal-cell {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: default;
+}
+
+.cal-empty { background: transparent; }
+.cal-present { background: #dcfce7; color: #16a34a; }
+.cal-half    { background: #fef3c7; color: #d97706; }
+.cal-absent  { background: #fee2e2; color: #dc2626; }
+.cal-sunday  { background: var(--surface-ground, #f8f9fa); color: var(--text-color-secondary); }
+.cal-future  { background: transparent; color: var(--text-color-secondary); }
+.cal-today   { outline: 2px solid var(--primary-color, #6366f1); outline-offset: -2px; }
+
+@media (max-width: 1024px) {
+  .profile-cols { grid-template-columns: 1fr; }
+}
+
+// Documents card
+.doc-info { min-width: 0; }
+.doc-file {
+  font-size: 12px;
+  color: var(--text-color-secondary, #64748b);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+.doc-missing { font-size: 12px; color: #b45309; }
+.doc-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.doc-hint { margin-top: 10px; font-size: 12px; color: var(--text-color-secondary, #64748b); }

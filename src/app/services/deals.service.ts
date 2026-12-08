@@ -59,6 +59,7 @@ export interface Deal {
   nextStepDate?: string;
   nextStepType?: DealNextStepType;
   nextStepNote?: string;
+  notes?: string;
   lostReasonId?: string | null;
   lostComment?: string;
   wonAt?: string;
@@ -123,6 +124,7 @@ export interface UpdateDealPayload {
   nextStepDate?: string;
   nextStepType?: DealNextStepType;
   nextStepNote?: string;
+  notes?: string;
   orderIds?: string[];
   quoteIds?: string[];
 }
@@ -185,8 +187,19 @@ export class DealsService {
     return this.http.patch<Deal>(`${this.base}/${id}/lost`, dto);
   }
 
+  reopen(id: string, stageId: string, note: string): Observable<Deal> {
+    return this.http.patch<Deal>(`${this.base}/${id}/reopen`, { stageId, note });
+  }
+
   delete(id: string): Observable<Deal> {
     return this.http.delete<Deal>(`${this.base}/${id}`);
+  }
+
+  reassignOpenDealsForCustomer(customerId: string, newOwnerId: string): Observable<{ updated: number }> {
+    return this.http.patch<{ updated: number }>(
+      `${this.base}/customer/${customerId}/reassign-open`,
+      { newOwnerId },
+    );
   }
 
   getStageHistory(dealId: string): Observable<DealStageHistory[]> {

@@ -82,9 +82,9 @@
                 </span>
               </td>
               <td>{{ q.customerName || '—' }}</td>
-              <td>{{ formatDate(q.issueDate) }}</td>
-              <td>{{ formatDate(q.validUntil) }}</td>
-              <td class="right amount">{{ formatAmt(q.total) }}</td>
+              <td>{{ q.issueDate | appDate }}</td>
+              <td>{{ q.validUntil | appDate }}</td>
+              <td class="right amount">{{ q.total | amd }}</td>
               <td>{{ q.ownerName }}</td>
               <td class="actions-cell">
                 <button

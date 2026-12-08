@@ -25,8 +25,12 @@ import { ConsumptionTemplatesService, ConsumptionTemplate } from '../../services
 import { SuppliersService, Supplier } from '../../services/suppliers.service';
 import { GlobalSettingsService, GlobalSettings } from '../../services/global-settings.service';
 import { ProductionNormsService, ProductionNorm, PRODUCTION_NORM_UNITS } from '../../services/production-norms.service';
+import { AuthService } from '../../services/auth.service';
+import { ProductDetailsService } from '../../services/product-details.service';
+import { PipelineStagesService, PipelineStage } from '../../services/pipeline-stages.service';
+import { LostReasonsService, LostReason } from '../../services/lost-reasons.service';
 
-type ViewMode = 'cloth' | 'fabrics' | 'suppliers' | 'global' | 'sales';
+type ViewMode = 'cloth' | 'fabrics' | 'suppliers' | 'global' | 'sales' | 'pipeline';
 
 const UNIT_OPTIONS = [
   { label: 'մ (Մետր)', value: 'm' },
@@ -150,6 +154,22 @@ export class SettingsComponent implements OnInit, OnDestroy {
   // ─── Global settings form ──────────────────────────────────────────────────
   settingsForm!: FormGroup;
   isSettingsSaving = false;
+  isTelegramTesting = false;
+
+  // ─── Pipeline tab state ───────────────────────────────────────────────────
+  stages: PipelineStage[] = [];
+  lostReasons: LostReason[] = [];
+  isLoadingPipeline = false;
+  stageSaving: Record<string, boolean> = {};
+  lostReasonSaving: Record<string, boolean> = {};
+
+  // Inline edit copies (keyed by _id)
+  stageEdits: Record<string, { nameHy: string; nameEn: string; probability: number; order: number; isActive: boolean }> = {};
+  lostReasonEdits: Record<string, { nameHy: string; nameEn: string; requiresComment: boolean; isActive: boolean; order: number }> = {};
+
+  get isAdmin(): boolean {
+    return this.authService.getCurrentUser()?.role === 'admin';
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -162,6 +182,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     private productionNormsService: ProductionNormsService,
     private messageService: MessageService,
     private confirmationService: ConfirmationService,
+    private authService: AuthService,
+    private productDetailsService: ProductDetailsService,
+    private pipelineStagesService: PipelineStagesService,
+    private lostReasonsService: LostReasonsService,
   ) {}
 
   ngOnInit(): void {
@@ -1014,6 +1038,118 @@ export class SettingsComponent implements OnInit, OnDestroy {
         },
         error: () => { this.toast('error', 'Սխալ', 'Չհաջողվեց պահել'); this.isSettingsSaving = false; },
       });
+  }
+
+  testTelegramReminder(): void {
+    this.isTelegramTesting = true;
+    this.productDetailsService.triggerDeadlineReminder().subscribe({
+      next: () => {
+        this.toast('success', 'Telegram', 'Ծանուցումը ուղարկված է — ստուգեք Telegram-ը');
+        this.isTelegramTesting = false;
+      },
+      error: () => {
+        this.toast('error', 'Սխալ', 'Telegram ծանուցումը չհաջողվեց ուղարկել');
+        this.isTelegramTesting = false;
+      },
+    });
+  }
+
+  // ─── Pipeline tab ─────────────────────────────────────────────────────────
+
+  loadPipelineData(): void {
+    if (this.stages.length && this.lostReasons.length) return;
+    this.isLoadingPipeline = true;
+    forkJoin({
+      stages: this.pipelineStagesService.getAdmin(),
+      reasons: this.lostReasonsService.getAll(),
+    }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: ({ stages, reasons }) => {
+        this.stages = stages;
+        this.lostReasons = reasons;
+        this.initStageEdits();
+        this.initLostReasonEdits();
+        this.isLoadingPipeline = false;
+      },
+      error: () => {
+        this.toast('error', 'Սխալ', 'Pipeline տվյալները բեռնելու սխալ');
+        this.isLoadingPipeline = false;
+      },
+    });
+  }
+
+  private initStageEdits(): void {
+    this.stageEdits = {};
+    for (const s of this.stages) {
+      this.stageEdits[s._id] = {
+        nameHy: s.nameHy, nameEn: s.nameEn,
+        probability: s.probability, order: s.order, isActive: s.isActive,
+      };
+    }
+  }
+
+  private initLostReasonEdits(): void {
+    this.lostReasonEdits = {};
+    for (const r of this.lostReasons) {
+      this.lostReasonEdits[r._id] = {
+        nameHy: r.nameHy, nameEn: r.nameEn,
+        requiresComment: r.requiresComment, isActive: r.isActive, order: r.order,
+      };
+    }
+  }
+
+  saveStage(stage: PipelineStage): void {
+    const e = this.stageEdits[stage._id];
+    if (!e) return;
+    this.stageSaving[stage._id] = true;
+    this.pipelineStagesService.update(stage._id, {
+      nameHy: e.nameHy, nameEn: e.nameEn,
+      probability: e.probability, order: e.order, isActive: e.isActive,
+    }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (updated) => {
+        const idx = this.stages.findIndex(s => s._id === stage._id);
+        if (idx !== -1) this.stages[idx] = updated;
+        this.stageEdits[stage._id] = {
+          nameHy: updated.nameHy, nameEn: updated.nameEn,
+          probability: updated.probability, order: updated.order, isActive: updated.isActive,
+        };
+        this.stageSaving[stage._id] = false;
+        this.toast('success', 'Պահված', `"${updated.nameHy}" փուլը թարմացված է`);
+      },
+      error: () => {
+        this.stageSaving[stage._id] = false;
+        this.toast('error', 'Սխալ', 'Չհաջողվեց պահել փուլը');
+      },
+    });
+  }
+
+  saveLostReason(reason: LostReason): void {
+    const e = this.lostReasonEdits[reason._id];
+    if (!e) return;
+    this.lostReasonSaving[reason._id] = true;
+    this.lostReasonsService.update(reason._id, {
+      nameHy: e.nameHy, nameEn: e.nameEn,
+      requiresComment: e.requiresComment, isActive: e.isActive, order: e.order,
+    }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (updated) => {
+        const idx = this.lostReasons.findIndex(r => r._id === reason._id);
+        if (idx !== -1) this.lostReasons[idx] = updated;
+        this.lostReasonEdits[reason._id] = {
+          nameHy: updated.nameHy, nameEn: updated.nameEn,
+          requiresComment: updated.requiresComment, isActive: updated.isActive, order: updated.order,
+        };
+        this.lostReasonSaving[reason._id] = false;
+        this.toast('success', 'Պահված', `"${updated.nameHy}" պատճառը թարմացված է`);
+      },
+      error: () => {
+        this.lostReasonSaving[reason._id] = false;
+        this.toast('error', 'Սխալ', 'Չհաջողվեց պահել պատճառը');
+      },
+    });
+  }
+
+  onPipelineTabClick(): void {
+    this.view = 'pipeline';
+    this.loadPipelineData();
   }
 
   // ─── Misc ──────────────────────────────────────────────────────────────────

@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { environment } from '../../../environments/environment';
+import { AppDatePipe } from '../../shared/pipes/app-date.pipe';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, AbstractControl } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
@@ -35,6 +36,7 @@ import { ClothTypesService, ClothType } from '../../services/cloth-types.service
 import { FabricTypesService, FabricType } from '../../services/fabric-types.service';
 import { FabricColorsService, FabricColor } from '../../services/fabric-colors.service';
 import { ConsumptionTemplatesService, ConsumptionTemplate } from '../../services/consumption-templates.service';
+import { TranslateModule } from '@ngx-translate/core';
 
 // ─── Interfaces ────────────────────────────────────────────────────────────────
 
@@ -92,6 +94,8 @@ const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
     OrderPrintTemplateComponent,
     AutoCompleteModule,
     Tooltip,
+    TranslateModule,
+    AppDatePipe,
   ],
   providers: [ConfirmationService, MessageService],
   templateUrl: './orders-management.component.html',
@@ -319,6 +323,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
   createCustomerContacts!: FormArray;
   selectedCrmCustomer: Customer | null = null;
   crmContactOptions: { label: string; value: string }[] = [];
+  // ID passed via query params (Customer profile → Create Order)
+  private pendingCustomerId: string | null = null;
 
   // ─── Image preview modal ───────────────────────────────────────────────────
   showImagePreview = false;
@@ -490,14 +496,45 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
       const createOrder = params['createOrder'];
       const companyName = params['companyName'];
       const clientName = params['clientName'];
+      const customerId = params['customerId'];
 
       if (createOrder === 'true') {
         // Wait a bit for form to be initialized
         setTimeout(() => {
           this.openAddOrderDialog();
 
-          // Pre-fill customer data
-          if (companyName || clientName) {
+          // Auto-select the CRM customer by ID when available
+          if (customerId) {
+            const match = this.crmCustomers.find(c => c._id === customerId);
+            if (match) {
+              this.selectedCrmCustomer = match;
+              this.pendingCustomerId = null;
+              const contacts = match.contacts?.filter(c => c.contactPerson?.trim()) ?? [];
+              if (contacts.length > 0) {
+                this.crmContactOptions = contacts.map(c => ({
+                  label: c.position ? `${c.contactPerson} (${c.position})` : c.contactPerson,
+                  value: c.contactPerson,
+                }));
+              } else if (match.contactPerson?.trim()) {
+                this.crmContactOptions = [{ label: match.contactPerson, value: match.contactPerson }];
+              } else {
+                this.crmContactOptions = [];
+              }
+              this.addOrderForm.patchValue({
+                companyName: match.companyName,
+                clientName: this.crmContactOptions[0]?.value ?? (clientName || ''),
+              });
+            } else {
+              // CRM list may not be loaded yet — keep ID for submit
+              this.pendingCustomerId = customerId;
+              if (companyName || clientName) {
+                this.addOrderForm.patchValue({
+                  companyName: companyName || '',
+                  clientName: clientName || '',
+                });
+              }
+            }
+          } else if (companyName || clientName) {
             this.addOrderForm.patchValue({
               companyName: companyName || '',
               clientName: clientName || '',
@@ -581,12 +618,9 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
   // ─── Users for @mention ────────────────────────────────────────────────────
 
   loadUsers(): void {
-    this.usersService.getAllUsers().pipe(takeUntil(this.destroy$)).subscribe({
+    this.usersService.getManagers().pipe(takeUntil(this.destroy$)).subscribe({
       next: (users) => {
-        // Filter for admin and manager roles only
-        this.allUsers = users.filter(u =>
-          (u.role === 'manager' || u.role === 'admin') && u.isActive
-        );
+        this.allUsers = users;
       },
       error: () => {} // fail silently
     });
@@ -1073,6 +1107,9 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     this.fabricTypesForProduct = [[...this.fabricTypes]];
     this.fabricColorsForProduct = [[]];
     this.sizeCategory = ['adult'];
+    this.selectedCrmCustomer = null;
+    this.crmContactOptions = [];
+    this.pendingCustomerId = null;
   }
 
   // ─── CRM customer search ──────────────────────────────────────────────────
@@ -1410,6 +1447,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
 
   private createOrderWithFiles(fileUrls: string[]): void {
     const v = this.addOrderForm.value;
+    const resolvedCustomerId = this.selectedCrmCustomer?._id ?? this.pendingCustomerId ?? undefined;
+    const resolvedSalesPersonId = this.currentUser?.id ?? undefined;
     const payload: any = {
       orderNumber: v.orderNumber,
       companyName: v.companyName || undefined,
@@ -1431,6 +1470,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
       })),
       quantity: this.calculateGrandTotal(),
       referenceImages: fileUrls.length > 0 ? fileUrls : undefined,
+      customerId: resolvedCustomerId,
+      salesPersonId: resolvedSalesPersonId,
     };
 
     this.productDetailsService.submitProductDetails(payload).subscribe({
@@ -1567,16 +1608,19 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
   applyFilters(): void {
     let filtered = [...this.allOrders];
 
-    // Sprint month filter (applied first)
-    filtered = filtered.filter(o => this.isInSprintMonth(o));
+    // Sprint month filter — skipped when user is actively searching so past-month orders are findable
+    if (!this.searchTerm) {
+      filtered = filtered.filter(o => this.isInSprintMonth(o));
+    }
 
     // Search filter
     if (this.searchTerm) {
       const term = this.searchTerm.toLowerCase();
       filtered = filtered.filter(o =>
-        o.orderNumber.toLowerCase().includes(term) ||
-        o.clientName.toLowerCase().includes(term) ||
-        o.salesPerson.toLowerCase().includes(term)
+        (o.orderNumber ?? '').toLowerCase().includes(term) ||
+        (o.clientName ?? '').toLowerCase().includes(term) ||
+        (o.salesPerson ?? '').toLowerCase().includes(term) ||
+        ((o as any).companyName ?? '').toLowerCase().includes(term)
       );
     }
 
@@ -1605,11 +1649,11 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
 
   // ─── Stats ─────────────────────────────────────────────────────────────────
 
-  get totalOrders(): number { return this.allOrders.length; }
-  get pendingCount(): number { return this.allOrders.filter(o => o.status === OrderStatus.PENDING).length; }
-  get inProgressCount(): number { return this.allOrders.filter(o => o.status === OrderStatus.IN_PROGRESS || o.status === OrderStatus.CONFIRMED).length; }
-  get deliveredCount(): number { return this.allOrders.filter(o => o.status === OrderStatus.DELIVERED).length; }
-  get urgentCount(): number { return this.allOrders.filter(o => (o as any).priority === 'urgent').length; }
+  get totalOrders(): number { return this.filteredOrders.length; }
+  get pendingCount(): number { return this.filteredOrders.filter(o => o.status === OrderStatus.PENDING).length; }
+  get inProgressCount(): number { return this.filteredOrders.filter(o => o.status === OrderStatus.IN_PROGRESS || o.status === OrderStatus.CONFIRMED).length; }
+  get deliveredCount(): number { return this.filteredOrders.filter(o => o.status === OrderStatus.DELIVERED).length; }
+  get urgentCount(): number { return this.filteredOrders.filter(o => (o as any).priority === 'urgent').length; }
 
   isDeliveredUnpaid(order: ProductDetails): boolean {
     return order.status === OrderStatus.DELIVERED &&
@@ -1772,9 +1816,9 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
         if (oldStatus !== newStatus)
           lines.push(`Payment status: <strong>${oldStatus}</strong> → <strong>${newStatus}</strong>`);
         if (oldPaid !== newPaid)
-          lines.push(`Paid amount: <strong>${oldPaid.toLocaleString()} ֏</strong> → <strong>${newPaid.toLocaleString()} ֏</strong>`);
+          lines.push(`Paid amount: <strong>${this.fmtAmt(oldPaid)}</strong> → <strong>${this.fmtAmt(newPaid)}</strong>`);
         if (oldExp !== newExp)
-          lines.push(`Expected revenue: <strong>${(oldExp ?? 0).toLocaleString()} ֏</strong> → <strong>${(newExp ?? 0).toLocaleString()} ֏</strong>`);
+          lines.push(`Expected revenue: <strong>${this.fmtAmt(oldExp ?? 0)}</strong> → <strong>${this.fmtAmt(newExp ?? 0)}</strong>`);
 
         if (lines.length > 0) {
           const noteContent = `PAYMENT: ${lines.join(' | ')}`;
@@ -1900,7 +1944,7 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
           const productName = parts[0] || '';
           const qty = parts[1] || '0';
           const price = parts[2] || '0';
-          const priceText = Number(price) > 0 ? ` — price <strong>${Number(price).toLocaleString()} ֏</strong>` : '';
+          const priceText = Number(price) > 0 ? ` — price <strong>${this.fmtAmt(Number(price))}</strong>` : '';
           return `<div class="change-line change-removed"><span>Removed <span class="change-product">${productName}</span> — qty <strong>${qty}</strong>${priceText}</span></div>`;
         }
         const formatted = line
@@ -2591,25 +2635,6 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     return this.currentUser?.role === UserRole.ADMIN;
   }
 
-  testDeadlineReminder(): void {
-    this.productDetailsService.triggerDeadlineReminder().subscribe({
-      next: () => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Telegram Sent',
-          detail: 'Deadline reminder check triggered — check your Telegram.',
-        });
-      },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to trigger deadline reminder.',
-        });
-      },
-    });
-  }
-
   getStatusLabel(status: OrderStatus | string): string {
     return this.availableStatuses.find(s => s.value === status)?.label || status;
   }
@@ -2624,22 +2649,13 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     }
   }
 
-  formatDate(date: Date | string | undefined): string {
-    if (!date) return 'N/A';
-    return new Date(date as string).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  private fmtAmt(n: number): string {
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ֏';
   }
 
   formatDateForInput(date: Date | string): string {
     if (!date) return '';
     try { return new Date(date as string).toISOString().split('T')[0]; } catch { return ''; }
-  }
-
-  formatFullDate(date: Date | string): string {
-    if (!date) return '';
-    return new Date(date as string).toLocaleString('en-US', {
-      month: 'short', day: 'numeric', year: 'numeric',
-      hour: '2-digit', minute: '2-digit'
-    });
   }
 
   formatActivityDate(date: Date | string): string {
@@ -2653,7 +2669,8 @@ export class OrdersManagementComponent implements OnInit, OnDestroy {
     if (mins < 60) return `${mins}m ago`;
     if (hrs < 24) return `${hrs}h ago`;
     if (days < 7) return `${days}d ago`;
-    return d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
   isDeadlineUrgent(deadline: string): boolean {

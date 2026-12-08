@@ -1,0 +1,142 @@
+<p-toast></p-toast>
+
+<div class="hr-page">
+  <div class="hr-page-header">
+    <div>
+      <h1 class="hr-page-title">{{ 'hr.taxes.title' | translate }}</h1>
+      <p class="hr-page-subtitle">{{ monthLabel() }} · {{ 'hr.taxes.hint' | translate }}</p>
+    </div>
+    <div class="flex gap-2 items-center">
+      <p-select [ngModel]="month()" [options]="monthOptions" optionLabel="label" optionValue="value"
+        (ngModelChange)="month.set($event); load()" class="w-36"></p-select>
+      <p-select [ngModel]="year()" [options]="yearOptions" optionLabel="label" optionValue="value"
+        (ngModelChange)="year.set($event); load()" class="w-28"></p-select>
+      <button pButton icon="pi pi-cog" [label]="'hr.taxes.editRates' | translate"
+        class="p-button-outlined p-button-sm" (click)="openRates()"></button>
+    </div>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="hr-stat-grid mb-4" style="grid-template-columns: repeat(5, 1fr)">
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.taxes.totalGross' | translate }}</span>
+      <span class="hr-stat-value text-sm">{{ totals.gross | number }} AMD</span>
+    </div>
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.taxes.incomeTax' | translate }}</span>
+      <span class="hr-stat-value text-sm text-orange-500">{{ totals.incomeTax | number }}</span>
+    </div>
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.taxes.pension' | translate }}</span>
+      <span class="hr-stat-value text-sm text-blue-500">{{ totals.pension | number }}</span>
+    </div>
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.taxes.stampDuty' | translate }}</span>
+      <span class="hr-stat-value text-sm">{{ totals.stampDuty | number }}</span>
+    </div>
+    <div class="hr-stat-card">
+      <span class="hr-stat-label">{{ 'hr.taxes.totalTax' | translate }}</span>
+      <span class="hr-stat-value text-sm text-red-500">{{ totals.totalTax | number }}</span>
+    </div>
+  </div>
+
+  <!-- Tax table -->
+  <div class="hr-card p-0">
+    <div class="hr-card-header px-4 pt-4 pb-0">
+      <h3>{{ 'hr.taxes.breakdown' | translate }}</h3>
+      @if (hasEstimates()) {
+        <span class="text-xs text-orange-400">
+          <i class="pi pi-exclamation-triangle mr-1"></i>
+          {{ 'hr.taxes.estimateHint' | translate }}
+        </span>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="hr-loading mt-4"><i class="pi pi-spinner pi-spin"></i></div>
+    } @else {
+      <table class="tax-table">
+        <thead>
+          <tr>
+            <th>{{ 'hr.taxes.employee' | translate }}</th>
+            <th>{{ 'hr.taxes.psn' | translate }}</th>
+            <th class="text-right">{{ 'hr.taxes.bankNet' | translate }}</th>
+            <th class="text-right">{{ 'hr.taxes.grossCalc' | translate }}</th>
+            <th class="text-right">{{ 'hr.taxes.incomeTax' | translate }}</th>
+            <th class="text-right">{{ 'hr.taxes.pension' | translate }}</th>
+            <th class="text-right">{{ 'hr.taxes.stampDuty' | translate }}</th>
+            <th class="text-right">{{ 'hr.taxes.healthIns' | translate }}</th>
+            <th class="text-right font-bold">{{ 'hr.taxes.totalTax' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.employee._id) {
+            <tr [class.estimate-row]="row.isEstimate">
+              <td>
+                <div class="font-medium text-sm">{{ row.employee.firstName }} {{ row.employee.lastName }}</div>
+                @if (row.isEstimate) {
+                  <div class="text-xs text-orange-400">{{ 'hr.taxes.estimateLabel' | translate }}</div>
+                }
+              </td>
+              <td class="text-xs text-surface-400">{{ row.employee.psn ?? '—' }}</td>
+              <td class="text-right">{{ row.bankNet | number }}</td>
+              <td class="text-right font-medium">{{ row.gross | number }}</td>
+              <td class="text-right text-orange-500">{{ row.incomeTax | number }}</td>
+              <td class="text-right text-blue-500">{{ row.pension | number }}</td>
+              <td class="text-right">{{ row.stampDuty | number }}</td>
+              <td class="text-right">{{ row.healthInsurance | number }}</td>
+              <td class="text-right font-bold text-red-500">{{ row.totalTax | number }}</td>
+            </tr>
+          }
+          @empty {
+            <tr><td colspan="9" class="text-center text-surface-400 py-8">{{ 'hr.taxes.noData' | translate }}</td></tr>
+          }
+          <!-- Totals -->
+          @if (rows().length > 0) {
+            <tr class="totals-row">
+              <td colspan="2" class="font-semibold">{{ 'hr.payroll.total' | translate }}</td>
+              <td class="text-right font-semibold">{{ totals.bankNet | number }}</td>
+              <td class="text-right font-semibold">{{ totals.gross | number }}</td>
+              <td class="text-right font-semibold text-orange-500">{{ totals.incomeTax | number }}</td>
+              <td class="text-right font-semibold text-blue-500">{{ totals.pension | number }}</td>
+              <td class="text-right font-semibold">{{ totals.stampDuty | number }}</td>
+              <td class="text-right font-semibold">{{ totals.healthInsurance | number }}</td>
+              <td class="text-right font-bold text-red-500">{{ totals.totalTax | number }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+<!-- Edit Rates Dialog -->
+<p-dialog [(visible)]="showRatesDialog" [header]="'hr.taxes.editRates' | translate" [modal]="true" [style]="{width:'480px'}">
+  <div class="flex flex-col gap-4 pt-2">
+    <div class="field">
+      <label class="text-sm font-medium">{{ 'hr.taxes.incomeTaxRate' | translate }} (%)</label>
+      <p-inputNumber [(ngModel)]="ratesForm.incomeTaxRate" [min]="0" [max]="100" [minFractionDigits]="1" class="w-full"></p-inputNumber>
+    </div>
+    <div class="rates-section-label">{{ 'hr.taxes.pensionRates' | translate }}</div>
+    <div class="field">
+      <label class="text-sm">{{ 'hr.taxes.pensionRate1' | translate }} (%)</label>
+      <p-inputNumber [(ngModel)]="ratesForm.pensionRate1" [min]="0" [max]="100" [minFractionDigits]="1" class="w-full"></p-inputNumber>
+    </div>
+    <div class="field">
+      <label class="text-sm">{{ 'hr.taxes.pensionThreshold1' | translate }} (AMD)</label>
+      <p-inputNumber [(ngModel)]="ratesForm.pensionThreshold1" [min]="0" class="w-full"></p-inputNumber>
+    </div>
+    <div class="field">
+      <label class="text-sm">{{ 'hr.taxes.pensionRate2' | translate }} (%)</label>
+      <p-inputNumber [(ngModel)]="ratesForm.pensionRate2" [min]="0" [max]="100" [minFractionDigits]="1" class="w-full"></p-inputNumber>
+    </div>
+    <div class="field">
+      <label class="text-sm">{{ 'hr.taxes.pensionMax' | translate }} (AMD)</label>
+      <p-inputNumber [(ngModel)]="ratesForm.pensionMax" [min]="0" class="w-full"></p-inputNumber>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton [label]="'common.cancel' | translate" class="p-button-outlined" (click)="showRatesDialog = false"></button>
+    <button pButton [label]="'common.save' | translate" (click)="saveRates()" [loading]="saving()"></button>
+  </ng-template>
+</p-dialog>
