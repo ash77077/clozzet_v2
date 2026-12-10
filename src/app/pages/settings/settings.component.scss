@@ -129,6 +129,7 @@
   display: grid;
   grid-template-columns: 280px 1fr;
   min-height: 0;
+  align-items: start;
 }
 
 // ─── Sidebar ───────────────────────────────────────────────────────────────────
@@ -137,10 +138,10 @@
   flex-direction: column;
   background: var(--s-surface);
   border-right: 1px solid var(--s-border);
-  min-height: 0;
-  max-height: calc(100vh - 60px);
   position: sticky;
-  top: 60px;
+  top: 52px;
+  max-height: calc(100vh - 52px);
+  overflow: hidden;
 }
 
 .sidebar-header {
@@ -316,7 +317,6 @@
 // ─── Detail pane ──────────────────────────────────────────────────────────────
 .cloth-detail {
   padding: 1.5rem;
-  overflow-y: auto;
   min-height: 0;
 }
 

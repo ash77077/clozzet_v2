@@ -121,11 +121,6 @@ export const routes: Routes = [
     canActivate: [AdminGuard]
   },
   {
-    path: 'product-order',
-    loadComponent: () => import('./pages/product-order/product-order.component').then(m => m.ProductOrderComponent),
-    canActivate: [AuthGuard]
-  },
-  {
     path: 'product-management',
     loadComponent: () => import('./dashboard/pages/product-management/product-management.component').then(m => m.ProductManagementComponent),
     canActivate: [AdminGuard]
@@ -256,7 +251,7 @@ export const routes: Routes = [
   {
     path: 'settings',
     loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent),
-    canActivate: [AdminGuard],
+    canActivate: [ManagerGuard],
     data: { seo: { noIndex: true } }
   },
 
