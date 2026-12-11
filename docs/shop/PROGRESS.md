@@ -7,7 +7,7 @@ Statuses: TODO · IN PROGRESS · DONE · BLOCKED: <reason>
 | 00 | SSR hardening + hybrid rendering (separate prompt, feat/ssr) | DONE | 2026-12-11 10:27 | 2026-12-11 07:15 |
 | 01 | Foundations: shop layout, design tokens, fonts, i18n (ru), routing | DONE | 2026-12-11 07:16 | 2026-12-11 08:35 |
 | 02 | Backend: catalog data model + public & admin API | BLOCKED: seed script awaiting approval to write data | 2026-12-11 08:40 | 2026-12-11 09:45 |
-| 03 | Admin: categories + products list + product editor | TODO | | |
+| 03 | Admin: categories + products list + product editor | DONE | 2026-12-11 09:50 | 2026-12-11 07:53 |
 | 04 | Storefront: home + catalog | TODO | | |
 | 05 | Storefront: product page + SEO for products | TODO | | |
 | 06 | Cart, checkout, orders backend, promo codes | TODO | | |
@@ -102,3 +102,51 @@ Manual test steps:
 
 Blockers / questions:
 - Seed write path is intentionally not implemented. Approval needed before this script can insert the 5 base categories and the `shop_settings` singleton into production/staging MongoDB.
+
+### 03 — Admin: categories, products list, product editor
+DONE. `npx ng build` succeeds (no new errors; only pre-existing socket.io CommonJS warnings). New lazy route `shop-admin` wired into the CRM with `AdminGuard`, rendered client-side (`RenderMode.Client`). Three PrimeNG-based pages are reachable via the new "Shop" group in the admin left-drawer.
+
+Summary:
+- `ShopAdminService` wraps every `/api/shop-admin/*` endpoint (categories CRUD + reorder, products CRUD + bulk status/stock + duplicate, media upload with progress + delete, settings) via `HttpClient` and `API_BASE_URL`.
+- `SHOP_ADMIN_ROUTES` adds three lazy standalone pages: categories, products list, product editor (new + edit share the editor route).
+- `unsavedChangesGuard` is a `CanDeactivateFn` that calls the editor's `isDirty()` signal and triggers a `window.confirm` on navigate-away.
+- Categories page: PrimeNG `p-table` with drag-handle reorder (`pReorderableRow` + `onRowReorder` → `reorderCategories(ids)`), inline active toggle, create/edit dialog with 3 language tabs (HY required, EN/RU optional, auto slug), SEO meta fields per language, p-confirmDialog delete that surfaces the backend 409 "has products" error.
+- Products list: `p-table` with thumbnail, name, category, AMD-formatted price, status p-tag, computed total stock. Filters bar (category / status / availability / debounced search 300ms). Bulk-select rows → `applyBulkStatus` using `PATCH bulk-status`. Duplicate + delete actions with confirm. `p-paginator` driven server-side.
+- Product editor: sticky header (name display, status select, View-on-site, Save), eight editor cards — main info (HY/EN/RU tabs with "not translated" badge), details (category/price/compare-at/mtodays/isNew + inline tag-chip input), colors (CDK drag-drop + p-colorPicker + 3-lang names), sizes (toggleable XS…XXL chips, custom size add, drag reorder), variants matrix (computed from colors × sizes; inline SKU/stock/whenOutOfStock/active, low-stock amber row at `settings.lowStockThreshold`, multi-select bulk ops), images per color (file input → `uploadImage` with HttpEventType progress, drag-reorder, alt text, delete via Cloudinary publicId), related products (debounced `getProducts({search})` autocomplete with chip previews), SEO (HY/EN/RU slug + meta title/description with 60/160 char counters and URL preview). Dirty-state tracked via effect + form `valueChanges`; save POST or PATCH based on route param.
+- Sidebar: Shop group (Products, Categories) added to Admin drawer; Russian i18n file extended with `secondaryNav` + full `shopAdmin.*` tree.
+
+Changed files (new):
+- `src/app/shop-admin/services/shop-admin.service.ts`
+- `src/app/shop-admin/shop-admin.routes.ts`
+- `src/app/shop-admin/guards/unsaved-changes.guard.ts`
+- `src/app/shop-admin/styles/_shop-admin-shared.scss`
+- `src/app/shop-admin/pages/shop-admin-categories/shop-admin-categories.component.{ts,html,scss}`
+- `src/app/shop-admin/pages/shop-admin-products/shop-admin-products.component.{ts,html,scss}`
+- `src/app/shop-admin/pages/shop-admin-product-editor/shop-admin-product-editor.component.{ts,html,scss}`
+
+Changed files (edited):
+- `src/app/app.routes.ts` — lazy `shop-admin` route under `AdminGuard`
+- `src/app/app.routes.server.ts` — `shop-admin` + `shop-admin/**` → `RenderMode.Client`
+- `src/app/shared/components/secondary-navbar/secondary-navbar.component.html` — Shop group in Admin drawer
+- `src/assets/i18n/en.json`, `src/assets/i18n/am.json`, `src/assets/i18n/ru.json` — `secondaryNav.shop*` + full `shopAdmin.*` keys
+
+Manual test steps:
+1. `npx ng build` — completes with no errors; three new lazy chunks visible (`shop-admin-product-editor-component`, `shop-admin-products-component`, `shop-admin-categories-component`).
+2. Start the backend (`cd clozzet-backend && npm run start`) and the Angular dev server (`npx ng serve`). Log in as an admin user.
+3. Open the hamburger menu — a "Shop" group appears above Settings with "Products" and "Categories" items.
+4. Go to `/shop-admin/categories`:
+   - Click **New Category**, fill HY name (e.g. "Շապիկներ"), confirm the slug auto-fills, add EN name "Shirts", toggle Active, save → toast "Category saved".
+   - Toggle the `Active` switch in a row and confirm it persists after reload.
+   - Drag a row by its handle — order persists after reload.
+   - Open edit, change meta title under EN tab, save — reopen and check it's present.
+   - Try to delete a category that has products (requires prompt 02 seed + a product) — toast shows the backend conflict message.
+5. Go to `/shop-admin/products`:
+   - Click **New Product** — navigates to the editor with "New Product" title and status set to Draft.
+   - Create a product with a category, price 18900, two colors (add hex via color picker, name HY/EN), toggle sizes S/M/L, save → variants appear in the matrix; toast "Saved"; URL rewrites to `/shop-admin/products/:id`.
+   - Set a variant stock to 2 and confirm the row turns amber when the backend settings lowStockThreshold ≥ 2.
+   - With the product saved, upload a JPG for one color — progress bar advances; thumbnail appears.
+   - Change status to Active, save; "View on site" button appears and opens `/hy/shop/<catSlug>/<slugHy>` in a new tab.
+   - Back on `/shop-admin/products`: search, change status filter, select two rows, pick a bulk status, Apply → toast; rows reload.
+   - Click **Duplicate** on a row → confirm → list reloads with a copy.
+   - Delete a product with confirm → list reloads.
+6. In the editor, change any field, then click the sidebar "Categories" link — the browser confirm dialog appears ("You have unsaved changes…"). Cancel to stay; Save then navigate to confirm no dialog appears.

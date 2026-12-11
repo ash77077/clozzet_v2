@@ -236,6 +236,15 @@ export const routes: Routes = [
     data: { seo: { noIndex: true } }
   },
 
+  // ── Shop Admin (CRM) — /shop-admin/** ────────────────────────────────────
+  {
+    path: 'shop-admin',
+    loadChildren: () =>
+      import('./shop-admin/shop-admin.routes').then(m => m.SHOP_ADMIN_ROUTES),
+    canActivate: [AdminGuard],
+    data: { seo: { noIndex: true } },
+  },
+
   // ── Shop (storefront) — /:lang/shop/** ───────────────────────────────────
   {
     path: ':lang/shop',

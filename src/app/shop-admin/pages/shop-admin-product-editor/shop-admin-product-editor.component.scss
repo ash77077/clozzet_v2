@@ -1,0 +1,66 @@
+@use '../../styles/shop-admin-shared' as *;
+
+:host {
+  display: block;
+  padding: 1.5rem;
+  background: var(--p-surface-50, #f9fafb);
+  min-height: 100%;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.25rem;
+  min-height: 42px;
+  border: 1px solid var(--p-surface-300, #d1d5db);
+  border-radius: 6px;
+  background: var(--p-surface-0, #ffffff);
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  background: var(--p-surface-100, #f3f4f6);
+  font-size: 0.8125rem;
+  color: var(--p-text-color, #111827);
+  border: 1px solid var(--p-surface-200, #e5e7eb);
+}
+
+.tag-input {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  flex: 1;
+  min-width: 80px;
+  padding: 0 0.25rem !important;
+  height: 28px;
+}
+
+.chip-x {
+  background: none;
+  border: none;
+  padding: 0 0.1rem;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--p-text-muted-color, #6b7280);
+  &:hover { color: var(--p-red-500, #ef4444); }
+}
+
+.upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px dashed var(--p-surface-300, #d1d5db);
+  border-radius: 6px;
+  cursor: pointer;
+  background: var(--p-surface-0, #ffffff);
+  font-size: 0.875rem;
+  &:hover { border-color: var(--p-primary-color, #6366f1); color: var(--p-primary-color, #6366f1); }
+}

@@ -1,0 +1,500 @@
+<div class="shop-admin-page editor-shell" [formGroup]="form">
+  <p-toast position="top-right"></p-toast>
+  <p-confirmdialog></p-confirmdialog>
+
+  <!-- Sticky header -->
+  <header class="editor-header">
+    <p-button
+      icon="pi pi-arrow-left"
+      [rounded]="true"
+      severity="secondary"
+      (onClick)="back()"
+      size="small"
+    ></p-button>
+    <h2 class="editor-title">
+      {{ productId() ? (product()?.name?.hy || ('shopAdmin.products.newProduct' | translate)) : ('shopAdmin.products.newProduct' | translate) }}
+    </h2>
+
+    <p-select
+      [options]="statusOptions()"
+      optionLabel="label"
+      optionValue="value"
+      formControlName="status"
+      styleClass="w-10rem"
+    ></p-select>
+
+    @if (viewOnSiteUrl()) {
+      <p-button
+        icon="pi pi-external-link"
+        [label]="'shopAdmin.products.viewOnSite' | translate"
+        severity="secondary"
+        size="small"
+        (onClick)="openViewOnSite()"
+      ></p-button>
+    }
+
+    <p-button
+      icon="pi pi-check"
+      [label]="'shopAdmin.products.save' | translate"
+      [disabled]="!canSave()"
+      [loading]="saving()"
+      (onClick)="save()"
+    ></p-button>
+  </header>
+
+  @if (loading()) {
+    <div class="editor-card">
+      <i class="pi pi-spinner pi-spin"></i> {{ 'common.loading' | translate }}
+    </div>
+  } @else {
+
+  <!-- Section: Main info -->
+  <section class="editor-card">
+    <h3 class="editor-card-title">{{ 'shopAdmin.products.mainInfo' | translate }}</h3>
+    <p-tabs [(value)]="mainInfoTab">
+      <p-tablist>
+        @for (lang of LANG_TABS; track lang) {
+          <p-tab [value]="lang">
+            {{ lang.toUpperCase() }}
+            @if (nameMissing(lang)) {
+              <span class="not-translated-badge">{{ 'shopAdmin.products.notTranslated' | translate }}</span>
+            }
+          </p-tab>
+        }
+      </p-tablist>
+      <p-tabpanels>
+        @for (lang of LANG_TABS; track lang) {
+          <p-tabpanel [value]="lang">
+            <div [formGroupName]="lang" class="lang-pane">
+              <div class="field">
+                <label>{{ 'shopAdmin.products.name' | translate }}
+                  <span class="req" *ngIf="lang === 'hy'">*</span>
+                </label>
+                <input pInputText type="text" formControlName="name" (input)="onLangNameInput(lang)" />
+              </div>
+              <div class="field">
+                <label>{{ 'shopAdmin.products.description' | translate }}</label>
+                <textarea pInputTextarea formControlName="description" rows="4"></textarea>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>{{ 'shopAdmin.products.composition' | translate }}</label>
+                  <textarea pInputTextarea formControlName="composition" rows="3"></textarea>
+                </div>
+                <div class="field">
+                  <label>{{ 'shopAdmin.products.care' | translate }}</label>
+                  <textarea pInputTextarea formControlName="care" rows="3"></textarea>
+                </div>
+              </div>
+            </div>
+          </p-tabpanel>
+        }
+      </p-tabpanels>
+    </p-tabs>
+  </section>
+
+  <!-- Section: Details -->
+  <section class="editor-card">
+    <h3 class="editor-card-title">{{ 'shopAdmin.products.details' | translate }}</h3>
+    <div class="grid-2">
+      <div class="field">
+        <label>{{ 'shopAdmin.products.category' | translate }} <span class="req">*</span></label>
+        <p-select
+          [options]="categoryOptions()"
+          optionLabel="label"
+          optionValue="value"
+          formControlName="categoryId"
+          [placeholder]="'shopAdmin.products.category' | translate"
+        ></p-select>
+      </div>
+      <div class="field">
+        <label>{{ 'shopAdmin.products.price' | translate }} (AMD) <span class="req">*</span></label>
+        <p-inputNumber formControlName="price" [min]="0" [useGrouping]="true"></p-inputNumber>
+      </div>
+      <div class="field">
+        <label>{{ 'shopAdmin.products.compareAtPrice' | translate }}</label>
+        <p-inputNumber formControlName="compareAtPrice" [min]="0" [useGrouping]="true"></p-inputNumber>
+      </div>
+      <div class="field">
+        <label>{{ 'shopAdmin.products.mtodays' | translate }}</label>
+        <p-inputNumber formControlName="madeToOrderDays" [min]="0"></p-inputNumber>
+      </div>
+      <div class="field inline-field">
+        <label>{{ 'shopAdmin.products.isNew' | translate }}</label>
+        <p-toggleswitch formControlName="isNew"></p-toggleswitch>
+      </div>
+      <div class="field">
+        <label>{{ 'shopAdmin.products.tags' | translate }}</label>
+        <div class="tag-list">
+          @for (tag of form.value.tags; track tag) {
+            <span class="tag-chip">
+              {{ tag }}
+              <button type="button" class="chip-x" (click)="removeTag(tag)" aria-label="remove">×</button>
+            </span>
+          }
+          <input
+            #tagInput
+            pInputText
+            type="text"
+            class="tag-input"
+            (keydown.enter)="$event.preventDefault(); addTag(tagInput)"
+            (blur)="addTag(tagInput)"
+            placeholder="+"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section: Colors -->
+  <section class="editor-card">
+    <h3 class="editor-card-title">{{ 'shopAdmin.products.colors' | translate }}</h3>
+    <div cdkDropList (cdkDropListDropped)="onColorDrop($event)">
+      @for (c of colors(); track c.key; let i = $index) {
+        <div class="color-row" cdkDrag>
+          <span class="drag-handle" cdkDragHandle><i class="pi pi-bars"></i></span>
+          <span class="color-swatch" [style.background]="c.hex"></span>
+          <p-colorPicker
+            [ngModel]="c.hex"
+            (ngModelChange)="updateColorField(i, { hex: $event })"
+            [ngModelOptions]="{ standalone: true }"
+          ></p-colorPicker>
+          <div class="color-fields">
+            <input
+              pInputText
+              type="text"
+              placeholder="HY"
+              [ngModel]="c.name.hy"
+              (ngModelChange)="updateColorName(i, 'hy', $event)"
+              [ngModelOptions]="{ standalone: true }"
+            />
+            <input
+              pInputText
+              type="text"
+              placeholder="EN"
+              [ngModel]="c.name.en"
+              (ngModelChange)="updateColorName(i, 'en', $event)"
+              [ngModelOptions]="{ standalone: true }"
+            />
+            <input
+              pInputText
+              type="text"
+              placeholder="RU"
+              [ngModel]="c.name.ru"
+              (ngModelChange)="updateColorName(i, 'ru', $event)"
+              [ngModelOptions]="{ standalone: true }"
+            />
+          </div>
+          <p-button
+            icon="pi pi-times"
+            [rounded]="true"
+            severity="danger"
+            size="small"
+            [pTooltip]="'shopAdmin.products.removeColor' | translate"
+            (onClick)="removeColor(c.key)"
+          ></p-button>
+        </div>
+      } @empty {
+        <div class="muted" style="padding: 0.5rem 0;">{{ 'shopAdmin.products.noColors' | translate }}</div>
+      }
+    </div>
+    <p-button
+      icon="pi pi-plus"
+      [label]="'shopAdmin.products.addColor' | translate"
+      severity="secondary"
+      size="small"
+      (onClick)="addColor()"
+    ></p-button>
+  </section>
+
+  <!-- Section: Sizes -->
+  <section class="editor-card">
+    <h3 class="editor-card-title">{{ 'shopAdmin.products.sizes' | translate }}</h3>
+    <div class="size-chips-row">
+      @for (s of defaultSizes; track s) {
+        <button
+          type="button"
+          class="size-chip"
+          [class.active]="hasSize(s)"
+          (click)="toggleSize(s)"
+        >{{ s }}</button>
+      }
+    </div>
+
+    <div style="margin-top: 0.75rem;" cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="onSizeDrop($event)" class="size-chips-row">
+      @for (s of sizes(); track s) {
+        <span class="size-chip active" cdkDrag>
+          {{ s }}
+          <button type="button" class="chip-x" (click)="removeSize(s)" aria-label="remove">×</button>
+        </span>
+      }
+    </div>
+
+    <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; align-items: center;">
+      <input
+        pInputText
+        type="text"
+        [placeholder]="'shopAdmin.products.customSizePlaceholder' | translate"
+        [(ngModel)]="customSizeDraft"
+        [ngModelOptions]="{ standalone: true }"
+        (keydown.enter)="$event.preventDefault(); addCustomSize()"
+      />
+      <p-button
+        icon="pi pi-plus"
+        [label]="'shopAdmin.products.add' | translate"
+        size="small"
+        severity="secondary"
+        (onClick)="addCustomSize()"
+      ></p-button>
+    </div>
+  </section>
+
+  <!-- Section: Variants matrix -->
+  <section class="editor-card">
+    <h3 class="editor-card-title">{{ 'shopAdmin.products.variants' | translate }}</h3>
+
+    @if (selectedVariants().length > 0) {
+      <div class="bulk-bar" style="margin-bottom: 0.75rem;">
+        <span>{{ 'shopAdmin.products.selected' | translate: { count: selectedVariants().length } }}</span>
+        <p-inputNumber
+          [(ngModel)]="bulkStockValue"
+          [min]="0"
+          [placeholder]="'shopAdmin.products.setStock' | translate"
+          [ngModelOptions]="{ standalone: true }"
+          styleClass="w-8rem"
+        ></p-inputNumber>
+        <p-button size="small" [label]="'shopAdmin.products.apply' | translate" (onClick)="applyBulkStock()"></p-button>
+
+        <p-select
+          [options]="whenOutOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="bulkOosValue"
+          [ngModelOptions]="{ standalone: true }"
+          [placeholder]="'shopAdmin.products.whenOutOfStock' | translate"
+          styleClass="w-10rem"
+        ></p-select>
+        <p-button size="small" [label]="'shopAdmin.products.apply' | translate" (onClick)="applyBulkOos()"></p-button>
+      </div>
+    }
+
+    @if (variants().length === 0) {
+      <div class="muted">
+        {{ colors().length === 0 ? ('shopAdmin.products.noColors' | translate) : ('shopAdmin.products.noSizes' | translate) }}
+      </div>
+    } @else {
+      <p-table
+        [value]="variants()"
+        [(selection)]="selectedVariants"
+        dataKey="sku"
+        styleClass="p-datatable-sm"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 2.5rem">
+              <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+            </th>
+            <th>{{ 'shopAdmin.products.color' | translate }}</th>
+            <th style="width: 5rem">{{ 'shopAdmin.products.size' | translate }}</th>
+            <th>{{ 'shopAdmin.products.sku' | translate }}</th>
+            <th style="width: 8rem">{{ 'shopAdmin.products.stock' | translate }}</th>
+            <th style="width: 10rem">{{ 'shopAdmin.products.whenOutOfStock' | translate }}</th>
+            <th style="width: 6rem">{{ 'shopAdmin.products.active' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-v>
+          <tr [class.variant-low]="isVariantLow(v)">
+            <td><p-tableCheckbox [value]="v"></p-tableCheckbox></td>
+            <td>
+              <span class="color-swatch" [style.background]="colorHexFor(v.colorKey)" style="display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:middle;"></span>
+              {{ colorNameFor(v.colorKey) }}
+            </td>
+            <td>{{ v.size }}</td>
+            <td>
+              <input
+                pInputText
+                type="text"
+                [ngModel]="v.sku"
+                (ngModelChange)="updateVariant(v, { sku: $event })"
+                [ngModelOptions]="{ standalone: true }"
+                style="width: 100%"
+              />
+            </td>
+            <td>
+              <p-inputNumber
+                [ngModel]="v.stock"
+                (ngModelChange)="updateVariant(v, { stock: $event })"
+                [ngModelOptions]="{ standalone: true }"
+                [min]="0"
+              ></p-inputNumber>
+            </td>
+            <td>
+              <p-select
+                [options]="whenOutOptions()"
+                optionLabel="label"
+                optionValue="value"
+                [ngModel]="v.whenOutOfStock"
+                (ngModelChange)="updateVariant(v, { whenOutOfStock: $event })"
+                [ngModelOptions]="{ standalone: true }"
+              ></p-select>
+            </td>
+            <td>
+              <p-toggleswitch
+                [ngModel]="v.isActive"
+                (ngModelChange)="updateVariant(v, { isActive: $event })"
+                [ngModelOptions]="{ standalone: true }"
+              ></p-toggleswitch>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </section>
+
+  <!-- Section: Images per color -->
+  <section class="editor-card">
+    <h3 class="editor-card-title">{{ 'shopAdmin.products.images' | translate }}</h3>
+    <p class="muted" style="margin: 0 0 0.75rem;">{{ 'shopAdmin.products.uploadHint' | translate }}</p>
+
+    @if (colors().length === 0) {
+      <div class="muted">{{ 'shopAdmin.products.noColors' | translate }}</div>
+    } @else {
+      <p-tabs [(value)]="colorsImagesActiveKey">
+        <p-tablist>
+          @for (c of colors(); track c.key) {
+            <p-tab [value]="c.key">
+              <span class="color-swatch" [style.background]="c.hex" style="width:12px;height:12px;display:inline-block;border-radius:50%;margin-right:6px;"></span>
+              {{ c.name.hy || c.key }}
+            </p-tab>
+          }
+        </p-tablist>
+        <p-tabpanels>
+          @for (c of colors(); track c.key) {
+            <p-tabpanel [value]="c.key">
+              <div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem;">
+                <label class="upload-btn">
+                  <i class="pi pi-upload"></i>
+                  <span>{{ (uploadProgressFor(c.key) != null ? 'shopAdmin.products.uploading' : 'shopAdmin.products.uploadButton') | translate }}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    (change)="onFileSelected($event, c.key)"
+                    hidden
+                  />
+                </label>
+                @if (uploadProgressFor(c.key) != null) {
+                  <p-progressBar [value]="uploadProgressFor(c.key)!" [showValue]="true" style="flex:1"></p-progressBar>
+                }
+              </div>
+
+              <div
+                class="image-grid"
+                cdkDropList
+                [cdkDropListData]="c.images"
+                (cdkDropListDropped)="onImageDrop(c.key, $event)"
+              >
+                @for (img of c.images; track img.publicId; let ii = $index) {
+                  <div class="image-tile" cdkDrag>
+                    <img [src]="img.url" [alt]="img.alt || ''" />
+                    <div class="image-controls">
+                      <input
+                        pInputText
+                        type="text"
+                        class="image-alt"
+                        [placeholder]="'shopAdmin.products.altText' | translate"
+                        [ngModel]="img.alt"
+                        (ngModelChange)="updateImageAlt(c.key, ii, $event)"
+                        [ngModelOptions]="{ standalone: true }"
+                      />
+                      <p-button
+                        icon="pi pi-times"
+                        [rounded]="true"
+                        severity="danger"
+                        size="small"
+                        (onClick)="removeImage(c.key, ii)"
+                      ></p-button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </p-tabpanel>
+          }
+        </p-tabpanels>
+      </p-tabs>
+    }
+  </section>
+
+  <!-- Section: Related products -->
+  <section class="editor-card">
+    <h3 class="editor-card-title">{{ 'shopAdmin.products.related' | translate }}</h3>
+    <p-autocomplete
+      [suggestions]="relatedSuggestions()"
+      (completeMethod)="searchRelated($event)"
+      (onSelect)="onRelatedSelected($event)"
+      field="name.hy"
+      [placeholder]="'shopAdmin.products.relatedPlaceholder' | translate"
+      [forceSelection]="true"
+      [delay]="300"
+    >
+      <ng-template let-item pTemplate="item">
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          @if (relatedThumb(item); as url) {
+            <img [src]="url" alt="" class="thumb" style="width:32px;height:40px;" />
+          } @else {
+            <span class="thumb" style="width:32px;height:40px;"></span>
+          }
+          <span>{{ item.name?.hy }}</span>
+        </div>
+      </ng-template>
+    </p-autocomplete>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem;">
+      @for (r of relatedSelected(); track r._id) {
+        <span class="tag-chip">
+          @if (relatedThumb(r); as url) {
+            <img [src]="url" alt="" style="width:22px;height:28px;object-fit:cover;border-radius:4px;" />
+          }
+          {{ r.name.hy }}
+          <button type="button" class="chip-x" (click)="removeRelated(r._id)">×</button>
+        </span>
+      }
+    </div>
+  </section>
+
+  <!-- Section: SEO -->
+  <section class="editor-card">
+    <h3 class="editor-card-title">{{ 'shopAdmin.products.seo' | translate }}</h3>
+    <p-tabs [(value)]="seoTab">
+      <p-tablist>
+        @for (lang of LANG_TABS; track lang) {
+          <p-tab [value]="lang">{{ lang.toUpperCase() }}</p-tab>
+        }
+      </p-tablist>
+      <p-tabpanels>
+        @for (lang of LANG_TABS; track lang) {
+          <p-tabpanel [value]="lang">
+            <div [formGroupName]="lang" class="lang-pane">
+              <div class="field">
+                <label>{{ 'shopAdmin.products.slugPreview' | translate }}</label>
+                <input pInputText type="text" formControlName="slug" />
+                <div class="slug-preview">{{ slugFullPreview(lang) }}</div>
+              </div>
+              <div class="field">
+                <label>{{ 'shopAdmin.products.seo' | translate }} — Meta title</label>
+                <input pInputText type="text" formControlName="metaTitle" maxlength="60" />
+                <small class="char-counter">{{ 'shopAdmin.products.charCount' | translate: { count: charCount(lang, 'metaTitle'), max: 60 } }}</small>
+              </div>
+              <div class="field">
+                <label>{{ 'shopAdmin.products.seo' | translate }} — Meta description</label>
+                <textarea pInputTextarea formControlName="metaDescription" rows="3" maxlength="160"></textarea>
+                <small class="char-counter">{{ 'shopAdmin.products.charCount' | translate: { count: charCount(lang, 'metaDescription'), max: 160 } }}</small>
+              </div>
+            </div>
+          </p-tabpanel>
+        }
+      </p-tabpanels>
+    </p-tabs>
+  </section>
+  }
+</div>

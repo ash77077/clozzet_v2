@@ -1,0 +1,160 @@
+<div class="shop-admin-page">
+  <p-toast position="top-right"></p-toast>
+  <p-confirmdialog></p-confirmdialog>
+
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'shopAdmin.categories.title' | translate }}</h1>
+    </div>
+    <p-button
+      icon="pi pi-plus"
+      [label]="'shopAdmin.categories.new' | translate"
+      (onClick)="openCreate()"
+    ></p-button>
+  </header>
+
+  <p-table
+    [value]="categories()"
+    [loading]="loading()"
+    (onRowReorder)="onRowReorder($event)"
+    dataKey="_id"
+    styleClass="p-datatable-sm shop-admin-table"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 3rem"></th>
+        <th>{{ 'shopAdmin.categories.name' | translate }}</th>
+        <th>{{ 'shopAdmin.categories.slug' | translate }}</th>
+        <th style="width: 10rem">{{ 'shopAdmin.categories.active' | translate }}</th>
+        <th style="width: 10rem"></th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-cat let-index="rowIndex">
+      <tr [pReorderableRow]="index">
+        <td>
+          <span class="drag-handle" pReorderableRowHandle>
+            <i class="pi pi-bars"></i>
+          </span>
+        </td>
+        <td class="name-cell">
+          <button type="button" class="name-link" (click)="openEdit(cat)">
+            {{ cat.name?.hy || '—' }}
+          </button>
+          <div class="muted" *ngIf="cat.name?.en">{{ cat.name.en }}</div>
+        </td>
+        <td class="muted">{{ cat.slug?.hy || '—' }}</td>
+        <td>
+          <p-toggleswitch
+            [ngModel]="cat.isActive"
+            (onChange)="toggleActive(cat, $event)"
+          ></p-toggleswitch>
+        </td>
+        <td class="actions-cell">
+          <p-button
+            icon="pi pi-pencil"
+            [rounded]="true"
+            severity="secondary"
+            size="small"
+            styleClass="mr-2"
+            (onClick)="openEdit(cat)"
+          ></p-button>
+          <p-button
+            icon="pi pi-trash"
+            [rounded]="true"
+            severity="danger"
+            size="small"
+            [disabled]="hasProducts(cat)"
+            [pTooltip]="hasProducts(cat) ? ('shopAdmin.categories.deleteDisabled' | translate) : ''"
+            (onClick)="askDelete(cat, $event)"
+          ></p-button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5" class="empty-cell">
+          {{ 'shopAdmin.categories.empty' | translate }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <!-- Create / Edit Dialog -->
+  <p-dialog
+    [(visible)]="dialogOpen"
+    [modal]="true"
+    [style]="{ width: '640px', maxWidth: '95vw' }"
+    [draggable]="false"
+    [resizable]="false"
+    [header]="dialogTitle()"
+    (onHide)="closeDialog()"
+  >
+    <form [formGroup]="form" class="cat-form">
+      <p-tabs [(value)]="activeTab" styleClass="cat-tabs">
+        <p-tablist>
+          @for (lang of LANG_TABS; track lang) {
+            <p-tab [value]="lang">{{ lang.toUpperCase() }}</p-tab>
+          }
+        </p-tablist>
+        <p-tabpanels>
+          @for (lang of LANG_TABS; track lang) {
+            <p-tabpanel [value]="lang">
+              <div [formGroupName]="lang" class="lang-pane">
+                <div class="field">
+                  <label>{{ 'shopAdmin.categories.name' | translate }}
+                    <span *ngIf="lang === 'hy'" class="req">*</span>
+                  </label>
+                  <input
+                    pInputText
+                    type="text"
+                    formControlName="name"
+                    (input)="onNameInput(lang)"
+                  />
+                </div>
+                <div class="field">
+                  <label>{{ 'shopAdmin.categories.slug' | translate }}</label>
+                  <input pInputText type="text" formControlName="slug" />
+                  <small class="muted">{{ 'shopAdmin.categories.slugHint' | translate }}</small>
+                </div>
+                <div class="field">
+                  <label>{{ 'shopAdmin.categories.description' | translate }}</label>
+                  <textarea pInputTextarea formControlName="description" rows="3"></textarea>
+                </div>
+                <h4 class="section-head">{{ 'shopAdmin.categories.seo' | translate }}</h4>
+                <div class="field">
+                  <label>{{ 'shopAdmin.categories.metaTitle' | translate }}</label>
+                  <input pInputText type="text" formControlName="metaTitle" maxlength="60" />
+                </div>
+                <div class="field">
+                  <label>{{ 'shopAdmin.categories.metaDesc' | translate }}</label>
+                  <textarea pInputTextarea formControlName="metaDescription" rows="2" maxlength="160"></textarea>
+                </div>
+              </div>
+            </p-tabpanel>
+          }
+        </p-tabpanels>
+      </p-tabs>
+
+      <div class="field inline-field">
+        <label>{{ 'shopAdmin.categories.active' | translate }}</label>
+        <p-toggleswitch formControlName="isActive"></p-toggleswitch>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <p-button
+        [label]="'common.cancel' | translate"
+        severity="secondary"
+        (onClick)="closeDialog()"
+      ></p-button>
+      <p-button
+        [label]="'common.save' | translate"
+        icon="pi pi-check"
+        [loading]="saving()"
+        (onClick)="save()"
+      ></p-button>
+    </ng-template>
+  </p-dialog>
+</div>

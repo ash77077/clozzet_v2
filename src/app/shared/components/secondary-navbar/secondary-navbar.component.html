@@ -69,6 +69,14 @@
       <i class="pi pi-chart-bar"></i><span>{{ 'secondaryNav.managerKpi' | translate }}</span>
     </a>
     <div class="drawer-divider"></div>
+    <span class="drawer-group-label">{{ 'secondaryNav.shop' | translate }}</span>
+    <a routerLink="/shop-admin/products" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
+      <i class="pi pi-tag"></i><span>{{ 'secondaryNav.shopProducts' | translate }}</span>
+    </a>
+    <a routerLink="/shop-admin/categories" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
+      <i class="pi pi-list"></i><span>{{ 'secondaryNav.shopCategories' | translate }}</span>
+    </a>
+    <div class="drawer-divider"></div>
     <a routerLink="/settings" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-cog"></i><span>Կարգավորումներ</span>
     </a>
