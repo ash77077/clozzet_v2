@@ -15,6 +15,7 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 // Google Analytics 4 Integration
 import { NgxGoogleAnalyticsModule, NgxGoogleAnalyticsRouterModule } from 'ngx-google-analytics';
 import { environment } from '../environments/environment';
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 
 function preloadTranslations(translate: TranslateService, platformId: object): () => Promise<void> {
   return async () => {
@@ -51,6 +52,7 @@ export const appConfig: ApplicationConfig = {
       deps: [TranslateService, PLATFORM_ID],
       multi: true
     },
+    provideClientHydration(withEventReplay()),
     // Only register GA when a real measurement ID is configured
     ...(environment.googleAnalyticsId && !environment.googleAnalyticsId.includes('X')
       ? [importProvidersFrom([
