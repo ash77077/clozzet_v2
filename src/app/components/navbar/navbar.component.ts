@@ -1,5 +1,5 @@
-import { Component, HostListener, OnInit, DestroyRef, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, HostListener, OnInit, DestroyRef, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser, CommonModule, DOCUMENT } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { AuthService, User } from '../../services/auth.service';
 import { ProductsService, Product } from '../../services/products.service';
@@ -33,6 +33,8 @@ export class NavbarComponent implements OnInit {
   showLanguageMenu = false;
   currentLanguage: string = 'en';
   private destroyRef = inject(DestroyRef);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly doc = inject(DOCUMENT);
 
   languages = [
     { code: 'en', name: 'English', flag: 'EN' },
@@ -98,7 +100,9 @@ export class NavbarComponent implements OnInit {
 
   @HostListener('window:scroll', [])
   onWindowScroll() {
-    this.isScrolled = window.pageYOffset > 100;
+    if (this.isBrowser) {
+      this.isScrolled = (this.doc.defaultView?.pageYOffset ?? 0) > 100;
+    }
   }
 
   @HostListener('document:click', ['$event'])
@@ -133,10 +137,10 @@ export class NavbarComponent implements OnInit {
 
   toggleMobileMenu() {
     this.isMobileMenuOpen = !this.isMobileMenuOpen;
-    if (this.isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+    if (this.isBrowser) {
+      this.doc.body.style.overflow = this.isMobileMenuOpen ? 'hidden' : '';
+    }
+    if (!this.isMobileMenuOpen) {
       this.activeDropdown = null;
     }
   }
@@ -149,14 +153,18 @@ export class NavbarComponent implements OnInit {
 
   closeMobileMenu() {
     this.isMobileMenuOpen = false;
-    document.body.style.overflow = '';
+    if (this.isBrowser) {
+      this.doc.body.style.overflow = '';
+    }
     this.activeDropdown = null;
   }
 
   scrollToQuote() {
-    const element = document.getElementById('quote-section');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    if (this.isBrowser) {
+      const element = this.doc.getElementById('quote-section');
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
     }
     this.closeMobileMenu();
   }

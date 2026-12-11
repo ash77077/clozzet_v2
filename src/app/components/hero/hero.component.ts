@@ -1,5 +1,5 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, OnDestroy, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser, CommonModule, DOCUMENT } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { NgxGoogleAnalyticsModule } from 'ngx-google-analytics';
@@ -16,6 +16,8 @@ import { Subscription } from 'rxjs';
 export class HeroComponent implements OnInit, OnDestroy {
   isDesktop = true;
   private bpSub?: Subscription;
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly doc = inject(DOCUMENT);
 
   constructor(private bp: BreakpointObserver, private router: Router) {}
 
@@ -30,12 +32,14 @@ export class HeroComponent implements OnInit, OnDestroy {
   }
 
   scrollToQuote(): void {
-    const element = document.getElementById('quote-section');
+    if (!this.isBrowser) return;
+    const element = this.doc.getElementById('quote-section');
     if (element) element.scrollIntoView({ behavior: 'smooth' });
   }
 
   scrollToProducts(): void {
-    const el = document.getElementById('products-section');
+    if (!this.isBrowser) return;
+    const el = this.doc.getElementById('products-section');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     } else {

@@ -48,7 +48,7 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     this.themeService.initTheme();
-    this.checkRoute(window.location.pathname);
+    this.checkRoute(this.router.url);
     this.seoService.init();
 
     // Keep html[lang] in sync whenever language is switched outside of route navigation

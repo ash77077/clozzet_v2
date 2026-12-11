@@ -1,8 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, ReplaySubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { BrowserStorage, LOCAL_STORAGE, SESSION_STORAGE } from './browser-storage.service';
 
 export interface User {
   id: string;
@@ -69,6 +71,10 @@ export class AuthService {
   private authReadySubject = new ReplaySubject<boolean>(1);
   public authReady$ = this.authReadySubject.asObservable();
 
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly localStore = inject(LOCAL_STORAGE);
+  private readonly sessionStore = inject(SESSION_STORAGE);
+
   constructor(private http: HttpClient) {
     this.loadStoredUser();
   }
@@ -84,13 +90,13 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem(KEYS.accessToken);
-    localStorage.removeItem(KEYS.refreshToken);
-    localStorage.removeItem(KEYS.currentUser);
-    localStorage.removeItem(KEYS.rememberMe);
-    sessionStorage.removeItem(KEYS.accessToken);
-    sessionStorage.removeItem(KEYS.refreshToken);
-    sessionStorage.removeItem(KEYS.currentUser);
+    this.localStore.removeItem(KEYS.accessToken);
+    this.localStore.removeItem(KEYS.refreshToken);
+    this.localStore.removeItem(KEYS.currentUser);
+    this.localStore.removeItem(KEYS.rememberMe);
+    this.sessionStore.removeItem(KEYS.accessToken);
+    this.sessionStore.removeItem(KEYS.refreshToken);
+    this.sessionStore.removeItem(KEYS.currentUser);
     this.currentUserSubject.next(null);
   }
 
@@ -132,20 +138,21 @@ export class AuthService {
     return this.currentUserSubject.value;
   }
 
-  // Returns the storage being used for the current session
-  get storage(): Storage {
-    return localStorage.getItem(KEYS.rememberMe) === '1' ? localStorage : sessionStorage;
+  // Returns the storage being used for the current session.
+  // On the server, both return the no-op storage, so reads return null and writes are discarded.
+  get storage(): BrowserStorage {
+    return this.localStore.getItem(KEYS.rememberMe) === '1' ? this.localStore : this.sessionStore;
   }
 
   private handleAuthSuccess(response: AuthResponse, rememberMe: boolean): void {
     // Always write rememberMe flag to localStorage so we can find it on next load
     if (rememberMe) {
-      localStorage.setItem(KEYS.rememberMe, '1');
+      this.localStore.setItem(KEYS.rememberMe, '1');
     } else {
-      localStorage.removeItem(KEYS.rememberMe);
+      this.localStore.removeItem(KEYS.rememberMe);
     }
 
-    const store = rememberMe ? localStorage : sessionStorage;
+    const store = rememberMe ? this.localStore : this.sessionStore;
     store.setItem(KEYS.accessToken, response.accessToken);
     store.setItem(KEYS.refreshToken, response.refreshToken);
     store.setItem(KEYS.currentUser, JSON.stringify(response.user));
@@ -153,6 +160,12 @@ export class AuthService {
   }
 
   private loadStoredUser(): void {
+    // On the server there is no storage — emit authReady immediately with no user.
+    if (!isPlatformBrowser(this.platformId)) {
+      this.authReadySubject.next(true);
+      return;
+    }
+
     // Determine which storage to use based on rememberMe flag
     const store = this.storage;
     const storedUser = store.getItem(KEYS.currentUser);

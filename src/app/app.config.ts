@@ -1,6 +1,7 @@
-import { ApplicationConfig, provideZoneChangeDetection, importProvidersFrom, APP_INITIALIZER } from '@angular/core';
+import { ApplicationConfig, provideZoneChangeDetection, importProvidersFrom, APP_INITIALIZER, PLATFORM_ID, inject } from '@angular/core';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/http';
+import { isPlatformBrowser } from '@angular/common';
 import { AuthInterceptor } from './interceptors/auth.interceptor';
 import Aura from '@primeuix/themes/aura';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
@@ -15,11 +16,16 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { NgxGoogleAnalyticsModule, NgxGoogleAnalyticsRouterModule } from 'ngx-google-analytics';
 import { environment } from '../environments/environment';
 
-function preloadTranslations(translate: TranslateService): () => Promise<void> {
+function preloadTranslations(translate: TranslateService, platformId: object): () => Promise<void> {
   return async () => {
     translate.setDefaultLang('en');
-    const saved = localStorage.getItem('language');
-    const lang = (saved === 'en' || saved === 'am') ? saved : 'en';
+    let lang: string = 'en';
+    if (isPlatformBrowser(platformId)) {
+      const saved = localStorage.getItem('language');
+      if (saved === 'en' || saved === 'am') {
+        lang = saved;
+      }
+    }
     await firstValueFrom(translate.use(lang));
   };
 }
@@ -29,7 +35,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
     provideAnimations(),
-    provideHttpClient(withInterceptors([AuthInterceptor])),
+    provideHttpClient(withInterceptors([AuthInterceptor]), withFetch()),
     providePrimeNG({
       theme: {
         preset: Aura,
@@ -42,7 +48,7 @@ export const appConfig: ApplicationConfig = {
     {
       provide: APP_INITIALIZER,
       useFactory: preloadTranslations,
-      deps: [TranslateService],
+      deps: [TranslateService, PLATFORM_ID],
       multi: true
     },
     // Only register GA when a real measurement ID is configured
