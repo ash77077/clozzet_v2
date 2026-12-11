@@ -521,11 +521,16 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
     this.addContactForm.reset();
   }
 
+  private stripContactId(c: any): any {
+    const { _id, ...rest } = c;
+    return rest;
+  }
+
   saveContact(): void {
     if (this.addContactForm.invalid || !this.customer) return;
     this.isSavingContact = true;
     const newContact = this.addContactForm.value;
-    const existingContacts = this.customer.contacts || [];
+    const existingContacts = (this.customer.contacts || []).map(c => this.stripContactId(c));
     const updatedContacts = [...existingContacts, newContact];
 
     this.customersService.update(this.customerId, { contacts: updatedContacts } as any)
@@ -573,7 +578,7 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
 
     const idx = this.editingContactIndex;
     const updated = { ...this.editingContactForm.value };
-    const contacts = [...(this.customer.contacts || [])];
+    const contacts = (this.customer.contacts || []).map(c => this.stripContactId(c));
     contacts[idx] = updated;
 
     this.isSavingContactEdit = true;
@@ -605,7 +610,7 @@ export class CustomerProfileComponent implements OnInit, OnDestroy {
       acceptLabel: 'Delete',
       rejectLabel: 'Cancel',
       accept: () => {
-        const contacts = [...(this.customer!.contacts || [])];
+        const contacts = (this.customer!.contacts || []).map(c => this.stripContactId(c));
         contacts.splice(index, 1);
         this.deletingContactIndex = index;
         this.customersService.update(this.customerId, { contacts } as any)
