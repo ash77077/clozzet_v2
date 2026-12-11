@@ -6,7 +6,7 @@ Statuses: TODO · IN PROGRESS · DONE · BLOCKED: <reason>
 |---|---|---|---|---|
 | 00 | SSR hardening + hybrid rendering (separate prompt, feat/ssr) | DONE | 2026-12-11 10:27 | 2026-12-11 07:15 |
 | 01 | Foundations: shop layout, design tokens, fonts, i18n (ru), routing | DONE | 2026-12-11 07:16 | 2026-12-11 08:35 |
-| 02 | Backend: catalog data model + public & admin API | TODO | | |
+| 02 | Backend: catalog data model + public & admin API | BLOCKED: seed script awaiting approval to write data | 2026-12-11 08:40 | 2026-12-11 09:45 |
 | 03 | Admin: categories + products list + product editor | TODO | | |
 | 04 | Storefront: home + catalog | TODO | | |
 | 05 | Storefront: product page + SEO for products | TODO | | |
@@ -63,4 +63,42 @@ Manual test steps:
 7. Open `/hy/shop` in browser at 390px: hamburger visible, drawer opens/closes.
 8. Open in browser at 1440px: full header with pill switch and lang switcher visible.
 
-(Claude Code writes summaries, changed files, test steps, questions and blockers here.)
+### 02 — Backend catalog
+
+BLOCKED. Backend module `clozzet-backend/src/shop/` fully implemented and `npx nest build` succeeds with no errors. Dry-run seed script prints 5 categories + default settings and writes nothing. Awaiting explicit approval before implementing the write path.
+
+Summary:
+- All new MongoDB collections: `shop_categories`, `shop_products`, `shop_banners`, `shop_pages`, `shop_settings`. No existing schemas touched.
+- Public endpoints under `/api/shop/*` with `Cache-Control: public, max-age=60` on every GET.
+- Admin endpoints under `/api/shop-admin/*` protected with existing `JwtAuthGuard + RolesGuard + @Roles(Role.ADMIN)` (project convention; there is no separate `AdminGuard`).
+- Business rules implemented in backend: only `status=active` + `isActive=true` are visible publicly; per-variant `availability` and per-product `minPrice` / `hasStock` are computed in service layer; localized fields fall back to `hy`.
+- Slug and SKU generation: Armenian + Russian transliteration via lookup map, SKU format `<CAT3>-<PROD4>-<COLOR3>-<SIZE>`. 12 unit tests pass.
+- Media upload reuses the existing Cloudinary SDK configuration from `src/product-details/config/cloudinary.config.ts` (env: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`). Uploads go to folder `shop/products/<productId>/<colorKey>`.
+- Seed script lives at `clozzet-backend/scripts/seed-shop.ts` and refuses to run without `--dry-run`.
+
+Changed files:
+- `clozzet-backend/src/app.module.ts` — register `ShopModule`
+- `clozzet-backend/src/shop/shop.module.ts` — aggregator
+- `clozzet-backend/src/shop/common/types.ts` — `Localized<T>`, `ShopImage`
+- `clozzet-backend/src/shop/categories/` — schema, DTOs (create/update/reorder), service, public + admin controller, module
+- `clozzet-backend/src/shop/products/` — schema (ProductVariant + ProductColor sub-schemas), DTOs (create/update/bulk), service (findPublic / findBySlugPublic / admin CRUD / duplicate / bulk-status / bulk-stock), public + admin controller, module, helpers + unit tests (12 tests pass)
+- `clozzet-backend/src/shop/banners/` — schema, DTOs, service, public + admin controller, module
+- `clozzet-backend/src/shop/pages/` — schema, DTOs, service, public + admin controller, module
+- `clozzet-backend/src/shop/settings/` — single-doc schema with `key: 'global'`, DTO, service, public + admin controller, module
+- `clozzet-backend/src/shop/media/` — Cloudinary-backed upload/delete controller + service (memory multer + stream to Cloudinary)
+- `clozzet-backend/scripts/seed-shop.ts` — DRY-RUN-ONLY seed printer
+
+Manual test steps:
+1. `cd clozzet-backend && npm run build` — completes with no TS errors; `dist/src/shop/` is populated.
+2. `cd clozzet-backend && npx jest shop-products.helpers --no-coverage` — 12/12 tests pass (slug transliteration, SKU format, availability, localized fallback).
+3. `cd clozzet-backend && npx ts-node scripts/seed-shop.ts --dry-run` — prints 5 categories and the default settings block; Armenian characters render correctly; no DB write.
+4. `cd clozzet-backend && npx ts-node scripts/seed-shop.ts` (without flag) — exits with error "Writing is BLOCKED pending approval".
+5. `cd clozzet-backend && npm run start` then:
+   - `curl -i http://localhost:3000/api/shop/categories?lang=hy` — 200, empty array, header `Cache-Control: public, max-age=60`.
+   - `curl -i http://localhost:3000/api/shop/products?lang=en` — 200, `{ items:[], total:0, page:1, limit:24, totalPages:0 }`.
+   - `curl -i http://localhost:3000/api/shop/settings/public` — 200, returns `pickupAddress` and `deliveryPrices` from a freshly upserted singleton.
+   - `curl -i http://localhost:3000/api/shop-admin/categories` — 401 (no JWT).
+6. Open `http://localhost:3000/api/docs` — swagger lists the new `shop` and `shop-admin` tag groups with all endpoints; admin endpoints show the bearer-auth lock icon.
+
+Blockers / questions:
+- Seed write path is intentionally not implemented. Approval needed before this script can insert the 5 base categories and the `shop_settings` singleton into production/staging MongoDB.
