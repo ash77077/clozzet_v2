@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { API_BASE_URL } from '../tokens/api-base-url.token';
 
 export interface Notification {
   _id?: string;
@@ -23,7 +24,7 @@ export interface Notification {
   providedIn: 'root'
 })
 export class NotificationService implements OnDestroy {
-  private apiUrl = environment.apiUrl;
+  private apiUrl = inject(API_BASE_URL);
   private socketUrl = environment.socketUrl;
   private socket: any | null = null; // typed as `any` to avoid importing socket.io-client at module load on the server
   private connectedUserId: string | null = null;

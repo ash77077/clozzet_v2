@@ -3,8 +3,8 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, ReplaySubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { BrowserStorage, LOCAL_STORAGE, SESSION_STORAGE } from './browser-storage.service';
+import { API_BASE_URL } from '../tokens/api-base-url.token';
 
 export interface User {
   id: string;
@@ -65,7 +65,7 @@ const KEYS = {
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly API_URL = environment.apiUrl || 'http://localhost:3000';
+  private readonly API_URL = inject(API_BASE_URL);
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
   private authReadySubject = new ReplaySubject<boolean>(1);
