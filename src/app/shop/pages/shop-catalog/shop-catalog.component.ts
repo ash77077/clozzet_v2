@@ -1,29 +1,278 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
+import { Title, Meta } from '@angular/platform-browser';
+import {
+  ShopApiService,
+  ShopCategory,
+  ShopProductCard,
+} from '../../services/shop-api.service';
+import { ShopProductCardComponent } from '../../components/shop-product-card/shop-product-card.component';
+import { loc } from '../../utils/localize';
+
+type SortKey = 'newest' | 'price_asc' | 'price_desc';
+
+interface AvailableColor {
+  key: string;
+  hex: string;
+  name: string;
+}
+
+interface ActiveFilterChip {
+  label: string;
+  remove: () => void;
+}
 
 @Component({
   selector: 'app-shop-catalog',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [RouterLink, TranslateModule, ShopProductCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="shop-placeholder">
-      <h2>{{ 'shop.catalog.title' | translate }}</h2>
-    </div>
-  `,
-  styles: [
-    `
-      .shop-placeholder {
-        padding: 80px 24px;
-        max-width: 1440px;
-        margin: 0 auto;
-      }
-      h2 {
-        font-family: 'Noto Serif Display', 'Noto Serif', serif;
-        font-size: 40px;
-        font-weight: 400;
-      }
-    `,
-  ],
+  templateUrl: './shop-catalog.component.html',
+  styleUrls: ['./shop-catalog.component.scss'],
 })
-export class ShopCatalogComponent {}
+export class ShopCatalogComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private api = inject(ShopApiService);
+  private destroyRef = inject(DestroyRef);
+  private titleSvc = inject(Title);
+  private metaSvc = inject(Meta);
+
+  readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
+  readonly categorySlug = this.route.snapshot.paramMap.get('categorySlug') ?? '';
+
+  // Filter state (signals)
+  readonly selectedSizes = signal<string[]>([]);
+  readonly selectedColor = signal<string>('');
+  readonly selectedAvailability = signal<string>('');
+  readonly selectedSort = signal<SortKey>('newest');
+  readonly currentPage = signal(1);
+  readonly mobileFiltersOpen = signal(false);
+
+  readonly categories = toSignal(this.api.getCategories(this.lang), {
+    initialValue: [] as ShopCategory[],
+  });
+
+  readonly category = computed(
+    () =>
+      this.categories().find(
+        c => loc(c.slug, this.lang) === this.categorySlug || c.slug.hy === this.categorySlug,
+      ) ?? null,
+  );
+
+  readonly products = signal<ShopProductCard[]>([]);
+  readonly total = signal(0);
+  readonly totalPages = signal(1);
+  readonly loading = signal(false);
+
+  readonly availableSizes = computed(() => {
+    const all = new Set<string>();
+    this.products().forEach(p => p.sizes.forEach(s => all.add(s)));
+    return Array.from(all);
+  });
+
+  readonly availableColors = computed<AvailableColor[]>(() => {
+    const map = new Map<string, { hex: string; name: string }>();
+    this.products().forEach(p =>
+      p.colors.forEach(c => {
+        if (!map.has(c.key)) {
+          map.set(c.key, { hex: c.hex, name: loc(c.name, this.lang) });
+        }
+      }),
+    );
+    return Array.from(map.entries()).map(([key, val]) => ({ key, ...val }));
+  });
+
+  readonly activeFilters = computed<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    this.selectedSizes().forEach(s =>
+      chips.push({ label: s, remove: () => this.removeSize(s) }),
+    );
+    if (this.selectedColor()) {
+      const match = this.availableColors().find(c => c.key === this.selectedColor());
+      chips.push({
+        label: match?.name || this.selectedColor(),
+        remove: () => this.setColor(this.selectedColor()),
+      });
+    }
+    if (this.selectedAvailability()) {
+      chips.push({
+        label: this.selectedAvailability(),
+        remove: () => this.setAvailability(this.selectedAvailability()),
+      });
+    }
+    return chips;
+  });
+
+  readonly availabilityOptions: Array<'' | 'in_stock' | 'made_to_order'> = [
+    '',
+    'in_stock',
+    'made_to_order',
+  ];
+  readonly skeletonKeys = [1, 2, 3, 4, 5, 6, 7, 8];
+  readonly loc = loc;
+
+  ngOnInit(): void {
+    const qp = this.route.snapshot.queryParamMap;
+    const sizes = qp.getAll('size');
+    if (sizes.length) {
+      // Accept comma-separated or repeated params
+      const flat: string[] = [];
+      sizes.forEach(s => s.split(',').filter(Boolean).forEach(x => flat.push(x)));
+      this.selectedSizes.set(flat);
+    }
+    const color = qp.get('color');
+    if (color) this.selectedColor.set(color);
+    const availability = qp.get('availability');
+    if (availability) this.selectedAvailability.set(availability);
+    const sort = qp.get('sort');
+    if (sort === 'newest' || sort === 'price_asc' || sort === 'price_desc') {
+      this.selectedSort.set(sort);
+    }
+    const page = qp.get('page');
+    if (page) this.currentPage.set(Number(page) || 1);
+
+    this.loadProducts();
+  }
+
+  loadProducts(): void {
+    this.loading.set(true);
+    this.api
+      .getProducts({
+        lang: this.lang,
+        category: this.categorySlug,
+        size: this.selectedSizes().join(','),
+        color: this.selectedColor(),
+        availability: this.selectedAvailability(),
+        sort: this.selectedSort(),
+        page: this.currentPage(),
+        limit: 24,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: res => {
+          this.products.set(res.items);
+          this.total.set(res.total);
+          this.totalPages.set(res.totalPages);
+          this.loading.set(false);
+          this.updateUrl();
+          this.updateSeo();
+        },
+        error: () => {
+          this.loading.set(false);
+        },
+      });
+  }
+
+  private updateSeo(): void {
+    const cat = this.category();
+    if (cat) {
+      this.titleSvc.setTitle(`${loc(cat.name, this.lang)} | Clozzet Shop`);
+      const desc =
+        loc(cat.description, this.lang) ||
+        `Browse ${loc(cat.name, this.lang)} at Clozzet Shop`;
+      this.metaSvc.updateTag({ name: 'description', content: desc });
+    }
+  }
+
+  private updateUrl(): void {
+    const qp: Record<string, string | string[]> = {};
+    if (this.selectedSizes().length) qp['size'] = this.selectedSizes();
+    if (this.selectedColor()) qp['color'] = this.selectedColor();
+    if (this.selectedAvailability()) qp['availability'] = this.selectedAvailability();
+    if (this.selectedSort() !== 'newest') qp['sort'] = this.selectedSort();
+    if (this.currentPage() > 1) qp['page'] = String(this.currentPage());
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: qp,
+      replaceUrl: true,
+    });
+  }
+
+  toggleSize(size: string): void {
+    const current = this.selectedSizes();
+    this.selectedSizes.set(
+      current.includes(size) ? current.filter(s => s !== size) : [...current, size],
+    );
+    this.currentPage.set(1);
+    this.loadProducts();
+  }
+
+  removeSize(size: string): void {
+    this.selectedSizes.update(s => s.filter(x => x !== size));
+    this.currentPage.set(1);
+    this.loadProducts();
+  }
+
+  setColor(color: string): void {
+    this.selectedColor.set(this.selectedColor() === color ? '' : color);
+    this.currentPage.set(1);
+    this.loadProducts();
+  }
+
+  setAvailability(val: string): void {
+    this.selectedAvailability.set(this.selectedAvailability() === val ? '' : val);
+    this.currentPage.set(1);
+    this.loadProducts();
+  }
+
+  setSort(sort: string): void {
+    if (sort === 'newest' || sort === 'price_asc' || sort === 'price_desc') {
+      this.selectedSort.set(sort);
+      this.currentPage.set(1);
+      this.loadProducts();
+    }
+  }
+
+  loadMore(): void {
+    if (this.currentPage() >= this.totalPages()) return;
+    this.currentPage.update(p => p + 1);
+    this.loading.set(true);
+    this.api
+      .getProducts({
+        lang: this.lang,
+        category: this.categorySlug,
+        size: this.selectedSizes().join(','),
+        color: this.selectedColor(),
+        availability: this.selectedAvailability(),
+        sort: this.selectedSort(),
+        page: this.currentPage(),
+        limit: 24,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: res => {
+          this.products.update(p => [...p, ...res.items]);
+          this.loading.set(false);
+          this.updateUrl();
+        },
+        error: () => {
+          this.loading.set(false);
+        },
+      });
+  }
+
+  clearFilters(): void {
+    this.selectedSizes.set([]);
+    this.selectedColor.set('');
+    this.selectedAvailability.set('');
+    this.selectedSort.set('newest');
+    this.currentPage.set(1);
+    this.loadProducts();
+  }
+
+  onSortChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.setSort(value);
+  }
+}

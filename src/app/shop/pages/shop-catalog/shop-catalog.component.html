@@ -1,0 +1,266 @@
+<div class="catalog-page">
+  <!-- BREADCRUMB -->
+  <nav class="catalog-breadcrumb" aria-label="Breadcrumb">
+    <a [routerLink]="'/' + lang + '/shop'">{{ 'shop.home.title' | translate }}</a>
+    <span aria-hidden="true"> / </span>
+    <span>{{ loc(category()?.name, lang) }}</span>
+  </nav>
+
+  <!-- CATEGORY HEADER -->
+  <div class="catalog-header">
+    <h1 class="catalog-title">{{ loc(category()?.name, lang) }}</h1>
+    @if (category()?.description) {
+      <p class="catalog-desc">{{ loc(category()!.description!, lang) }}</p>
+    }
+  </div>
+
+  <div class="catalog-layout">
+    <!-- FILTERS SIDEBAR (desktop) -->
+    <aside class="catalog-filters" aria-label="Filters">
+      @if (availableSizes().length > 0) {
+        <div class="filter-group">
+          <h3 class="filter-title">{{ 'shop.catalog.filters.size' | translate }}</h3>
+          <div class="filter-chips">
+            @for (size of availableSizes(); track size) {
+              <button class="filter-chip"
+                      type="button"
+                      [class.active]="selectedSizes().includes(size)"
+                      (click)="toggleSize(size)"
+                      [attr.aria-pressed]="selectedSizes().includes(size)">
+                {{ size }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (availableColors().length > 0) {
+        <div class="filter-group">
+          <h3 class="filter-title">{{ 'shop.catalog.filters.color' | translate }}</h3>
+          <div class="filter-colors">
+            @for (color of availableColors(); track color.key) {
+              <label class="filter-color-item">
+                <input type="checkbox"
+                       [checked]="selectedColor() === color.key"
+                       (change)="setColor(color.key)"
+                       class="sr-only" />
+                <span class="filter-color-swatch"
+                      [style.background]="color.hex"
+                      [class.active]="selectedColor() === color.key"></span>
+                <span class="filter-color-name">{{ color.name }}</span>
+              </label>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="filter-group">
+        <h3 class="filter-title">{{ 'shop.catalog.filters.availability' | translate }}</h3>
+        <div class="filter-radio">
+          @for (opt of availabilityOptions; track opt) {
+            <label class="filter-radio-item">
+              <input type="radio"
+                     name="availability"
+                     [value]="opt"
+                     [checked]="selectedAvailability() === opt"
+                     (change)="setAvailability(opt)"
+                     class="sr-only" />
+              <span class="filter-radio-dot"
+                    [class.active]="selectedAvailability() === opt"></span>
+              @switch (opt) {
+                @case ('') { {{ 'shop.catalog.filters.all' | translate }} }
+                @case ('in_stock') { {{ 'shop.catalog.filters.inStock' | translate }} }
+                @case ('made_to_order') { {{ 'shop.catalog.filters.madeToOrder' | translate }} }
+              }
+            </label>
+          }
+        </div>
+      </div>
+    </aside>
+
+    <!-- PRODUCTS AREA -->
+    <div class="catalog-main">
+      <div class="catalog-toolbar">
+        <div class="catalog-active-filters">
+          @for (f of activeFilters(); track f.label) {
+            <button class="active-filter-chip" type="button" (click)="f.remove()">
+              {{ f.label }} <span aria-hidden="true">&times;</span>
+            </button>
+          }
+          @if (activeFilters().length > 1) {
+            <button class="active-filter-clear" type="button" (click)="clearFilters()">
+              {{ 'shop.catalog.clearAll' | translate }}
+            </button>
+          }
+        </div>
+
+        <div class="catalog-toolbar-right">
+          <span class="catalog-count">
+            {{ total() }} {{ 'shop.catalog.results' | translate }}
+          </span>
+          <select class="catalog-sort"
+                  [value]="selectedSort()"
+                  (change)="onSortChange($event)"
+                  [attr.aria-label]="'shop.catalog.sort.label' | translate">
+            <option value="newest">{{ 'shop.catalog.sort.newest' | translate }}</option>
+            <option value="price_asc">{{ 'shop.catalog.sort.priceAsc' | translate }}</option>
+            <option value="price_desc">{{ 'shop.catalog.sort.priceDesc' | translate }}</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="catalog-mobile-filter-btn"
+              type="button"
+              (click)="mobileFiltersOpen.set(true)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="8" y1="12" x2="16" y2="12" />
+          <line x1="11" y1="18" x2="13" y2="18" />
+        </svg>
+        {{ 'shop.catalog.filters.label' | translate }}
+        @if (activeFilters().length > 0) {
+          <span class="filter-count-badge">{{ activeFilters().length }}</span>
+        }
+      </button>
+
+      @if (!loading() && products().length === 0) {
+        <div class="catalog-empty">
+          <p>{{ 'shop.catalog.empty' | translate }}</p>
+          @if (activeFilters().length > 0) {
+            <button class="catalog-clear-btn" type="button" (click)="clearFilters()">
+              {{ 'shop.catalog.clearAll' | translate }}
+            </button>
+          }
+        </div>
+      }
+
+      <div class="catalog-grid" [class.loading]="loading()">
+        @for (product of products(); track product._id; let i = $index) {
+          <app-shop-product-card
+            [product]="product"
+            [lang]="lang"
+            [categorySlug]="categorySlug"
+            [priority]="i < 4" />
+        }
+        @if (loading()) {
+          @for (s of skeletonKeys; track s) {
+            <div class="product-skeleton">
+              <div class="product-skeleton-img"></div>
+              <div class="product-skeleton-line"></div>
+              <div class="product-skeleton-line product-skeleton-line--short"></div>
+            </div>
+          }
+        }
+      </div>
+
+      @if (currentPage() < totalPages()) {
+        <div class="catalog-load-more">
+          <button class="catalog-load-more-btn"
+                  type="button"
+                  (click)="loadMore()"
+                  [disabled]="loading()">
+            {{ 'shop.catalog.loadMore' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (mobileFiltersOpen()) {
+    <div class="mobile-filters-backdrop"
+         (click)="mobileFiltersOpen.set(false)"
+         aria-hidden="true"></div>
+    <div class="mobile-filters-sheet"
+         role="dialog"
+         aria-modal="true"
+         aria-label="Filters">
+      <div class="mobile-filters-header">
+        <h2>{{ 'shop.catalog.filters.label' | translate }}</h2>
+        <button type="button"
+                (click)="mobileFiltersOpen.set(false)"
+                aria-label="Close filters">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.5">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mobile-filters-body">
+        @if (availableSizes().length > 0) {
+          <div class="filter-group">
+            <h3 class="filter-title">{{ 'shop.catalog.filters.size' | translate }}</h3>
+            <div class="filter-chips">
+              @for (size of availableSizes(); track size) {
+                <button class="filter-chip"
+                        type="button"
+                        [class.active]="selectedSizes().includes(size)"
+                        (click)="toggleSize(size)"
+                        [attr.aria-pressed]="selectedSizes().includes(size)">
+                  {{ size }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (availableColors().length > 0) {
+          <div class="filter-group">
+            <h3 class="filter-title">{{ 'shop.catalog.filters.color' | translate }}</h3>
+            <div class="filter-colors">
+              @for (color of availableColors(); track color.key) {
+                <label class="filter-color-item">
+                  <input type="checkbox"
+                         [checked]="selectedColor() === color.key"
+                         (change)="setColor(color.key)"
+                         class="sr-only" />
+                  <span class="filter-color-swatch"
+                        [style.background]="color.hex"
+                        [class.active]="selectedColor() === color.key"></span>
+                  <span class="filter-color-name">{{ color.name }}</span>
+                </label>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="filter-group">
+          <h3 class="filter-title">{{ 'shop.catalog.filters.availability' | translate }}</h3>
+          <div class="filter-radio">
+            @for (opt of availabilityOptions; track opt) {
+              <label class="filter-radio-item">
+                <input type="radio"
+                       name="mobile-availability"
+                       [value]="opt"
+                       [checked]="selectedAvailability() === opt"
+                       (change)="setAvailability(opt)"
+                       class="sr-only" />
+                <span class="filter-radio-dot"
+                      [class.active]="selectedAvailability() === opt"></span>
+                @switch (opt) {
+                  @case ('') { {{ 'shop.catalog.filters.all' | translate }} }
+                  @case ('in_stock') { {{ 'shop.catalog.filters.inStock' | translate }} }
+                  @case ('made_to_order') { {{ 'shop.catalog.filters.madeToOrder' | translate }} }
+                }
+              </label>
+            }
+          </div>
+        </div>
+
+        <p class="mobile-filters-note">
+          {{ 'shop.catalog.filters.mobileHint' | translate }}
+        </p>
+      </div>
+
+      <div class="mobile-filters-footer">
+        <button class="mobile-filters-apply"
+                type="button"
+                (click)="mobileFiltersOpen.set(false)">
+          {{ 'shop.catalog.showResults' | translate: { count: total() } }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

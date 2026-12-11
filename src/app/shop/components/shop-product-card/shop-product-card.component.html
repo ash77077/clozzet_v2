@@ -1,0 +1,65 @@
+<a class="product-card"
+   [routerLink]="['/' + lang() + '/shop/' + categorySlug() + '/' + productSlug()]">
+  <div class="product-card-image-wrap">
+    @if (primaryImage()) {
+      <img class="product-card-img product-card-img--primary"
+           [ngSrc]="primaryImage()!.url"
+           [width]="primaryImage()!.width || 800"
+           [height]="primaryImage()!.height || 1000"
+           [alt]="productName()"
+           [priority]="priority()" />
+      @if (secondImage()) {
+        <img class="product-card-img product-card-img--hover"
+             [ngSrc]="secondImage()!.url"
+             [width]="secondImage()!.width || 800"
+             [height]="secondImage()!.height || 1000"
+             [alt]="productName()"
+             loading="lazy" />
+      }
+    } @else {
+      <div class="product-card-placeholder" aria-hidden="true"></div>
+    }
+    @if (product().isNew) {
+      <span class="product-card-badge">{{ 'shop.product.new' | translate }}</span>
+    }
+  </div>
+
+  <div class="product-card-info">
+    <p class="product-card-name">{{ productName() }}</p>
+
+    <div class="product-card-pricing">
+      @if (product().compareAtPrice) {
+        <app-shop-price class="product-card-compare" [amount]="product().compareAtPrice!" />
+      }
+      <app-shop-price class="product-card-price" [amount]="product().price" />
+    </div>
+
+    @if (swatches().length > 0) {
+      <div class="product-card-swatches" aria-hidden="true">
+        @for (swatch of swatches(); track swatch.key) {
+          <span class="product-card-swatch"
+                [style.background]="swatch.hex"
+                [title]="swatch.name.hy"></span>
+        }
+        @if (extraSwatches() > 0) {
+          <span class="product-card-swatch-more">+{{ extraSwatches() }}</span>
+        }
+      </div>
+    }
+
+    @if (availability()) {
+      <p class="product-card-availability"
+         [class.is-ok]="availability()!.type === 'in_stock'"
+         [class.is-few]="availability()!.type === 'few'"
+         [class.is-mto]="availability()!.type === 'made_to_order'"
+         [class.is-out]="availability()!.type === 'sold_out'">
+        @switch (availability()!.type) {
+          @case ('in_stock') { {{ 'shop.product.inStock' | translate }} }
+          @case ('few') { {{ 'shop.product.onlyLeft' | translate: { count: fewCount() } }} }
+          @case ('made_to_order') { {{ 'shop.product.madeToOrder' | translate: { days: 14 } }} }
+          @case ('sold_out') { {{ 'shop.product.soldOut' | translate }} }
+        }
+      </p>
+    }
+  </div>
+</a>

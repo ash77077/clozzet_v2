@@ -1,58 +1,108 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+} from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
+import { Title, Meta } from '@angular/platform-browser';
+import { map } from 'rxjs/operators';
+import {
+  ShopApiService,
+  ShopBanner,
+  ShopCategory,
+  ShopProductCard,
+  ShopPublicSettings,
+} from '../../services/shop-api.service';
+import { ShopProductCardComponent } from '../../components/shop-product-card/shop-product-card.component';
+import { loc } from '../../utils/localize';
+
+interface HeadlineSegment {
+  text: string;
+  italic: boolean;
+}
 
 @Component({
   selector: 'app-shop-home',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [RouterLink, TranslateModule, ShopProductCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <section class="shop-home-hero">
-      <h1 class="shop-home-h1">{{ 'shop.home.hero.title' | translate }}</h1>
-      <a href="#" class="shop-home-cta">{{ 'shop.home.hero.cta' | translate }}</a>
-    </section>
-  `,
-  styles: [
-    `
-      .shop-home-hero {
-        min-height: 60vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 80px 24px;
-      }
-      .shop-home-h1 {
-        font-family: 'Noto Serif Display', 'Noto Serif', serif;
-        font-size: clamp(40px, 8vw, 88px);
-        font-weight: 400;
-        font-style: italic;
-        letter-spacing: -0.03em;
-        color: var(--shop-ink);
-        text-wrap: balance;
-        margin-bottom: 32px;
-      }
-      .shop-home-cta {
-        display: inline-block;
-        background: var(--shop-tuf);
-        color: var(--shop-on-tuf);
-        padding: 14px 32px;
-        font-size: 15px;
-        font-weight: 500;
-        text-decoration: none;
-        border-radius: 0;
-        transition: background 150ms;
-      }
-      @media (hover: hover) and (pointer: fine) {
-        .shop-home-cta:hover {
-          background: var(--shop-tuf-dark);
-        }
-      }
-      .shop-home-cta:active {
-        transform: scale(0.97);
-      }
-    `,
-  ],
+  templateUrl: './shop-home.component.html',
+  styleUrls: ['./shop-home.component.scss'],
 })
-export class ShopHomeComponent {}
+export class ShopHomeComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private api = inject(ShopApiService);
+  private titleSvc = inject(Title);
+  private metaSvc = inject(Meta);
+
+  readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
+
+  readonly heroBanners = toSignal(this.api.getBanners('home_hero'), {
+    initialValue: [] as ShopBanner[],
+  });
+  readonly storyBanners = toSignal(this.api.getBanners('home_story'), {
+    initialValue: [] as ShopBanner[],
+  });
+  readonly categories = toSignal(this.api.getCategories(this.lang), {
+    initialValue: [] as ShopCategory[],
+  });
+  readonly newArrivals = toSignal(
+    this.api
+      .getProducts({ lang: this.lang, isNew: true, limit: 8 })
+      .pipe(map(r => r.items)),
+    { initialValue: [] as ShopProductCard[] },
+  );
+  readonly settings = toSignal<ShopPublicSettings | null>(
+    this.api.getPublicSettings(),
+    { initialValue: null },
+  );
+
+  readonly heroBanner = computed<ShopBanner | null>(
+    () => this.heroBanners()[0] ?? null,
+  );
+  readonly storyBanner = computed<ShopBanner | null>(
+    () => this.storyBanners()[0] ?? null,
+  );
+  readonly firstCategorySlug = computed(() => {
+    const first = this.categories()[0];
+    return first ? loc(first.slug, this.lang) || first.slug.hy : '';
+  });
+
+  readonly heroHeadline = computed<HeadlineSegment[]>(() => {
+    const raw = loc(this.heroBanner()?.title, this.lang) || '';
+    const parts: HeadlineSegment[] = [];
+    const re = /\*([^*]+)\*/g;
+    let last = 0;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(raw)) !== null) {
+      if (m.index > last) {
+        parts.push({ text: raw.slice(last, m.index), italic: false });
+      }
+      parts.push({ text: m[1], italic: true });
+      last = m.index + m[0].length;
+    }
+    if (last < raw.length) {
+      parts.push({ text: raw.slice(last), italic: false });
+    }
+    return parts.length ? parts : [{ text: raw, italic: false }];
+  });
+
+  ngOnInit(): void {
+    this.titleSvc.setTitle('Shop | Clozzet');
+    this.metaSvc.updateTag({
+      name: 'description',
+      content:
+        'Browse custom branded apparel — T-shirts, hoodies, polos and more.',
+    });
+  }
+
+  readonly loc = loc;
+
+  formatPrice(n: number): string {
+    return new Intl.NumberFormat('hy-AM').format(n) + ' ֏';
+  }
+}

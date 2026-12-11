@@ -8,7 +8,7 @@ Statuses: TODO · IN PROGRESS · DONE · BLOCKED: <reason>
 | 01 | Foundations: shop layout, design tokens, fonts, i18n (ru), routing | DONE | 2026-12-11 07:16 | 2026-12-11 08:35 |
 | 02 | Backend: catalog data model + public & admin API | BLOCKED: seed script awaiting approval to write data | 2026-12-11 08:40 | 2026-12-11 09:45 |
 | 03 | Admin: categories + products list + product editor | DONE | 2026-12-11 09:50 | 2026-12-11 07:53 |
-| 04 | Storefront: home + catalog | TODO | | |
+| 04 | Storefront: home + catalog | DONE | 2026-12-11 10:10 | 2026-12-11 10:25 |
 | 05 | Storefront: product page + SEO for products | TODO | | |
 | 06 | Cart, checkout, orders backend, promo codes | TODO | | |
 | 07 | Payments: ACBA vPOS + mock provider | TODO | | |
@@ -150,3 +150,38 @@ Manual test steps:
    - Click **Duplicate** on a row → confirm → list reloads with a copy.
    - Delete a product with confirm → list reloads.
 6. In the editor, change any field, then click the sidebar "Categories" link — the browser confirm dialog appears ("You have unsaved changes…"). Cancel to stay; Save then navigate to confirm no dialog appears.
+
+### 04 — Storefront: home + catalog
+DONE. `npx ng build` completes with no new errors (only pre-existing socket.io CommonJS warnings). The home and catalog storefront pages are implemented as fully custom, zero-PrimeNG, SSR-friendly standalone components fed by a new `ShopApiService`. Every user-facing string flows through ngx-translate and exists in all three locale files.
+
+Summary:
+- `ShopApiService` wraps the four public `/api/shop/*` endpoints (`banners`, `categories`, `products`, `settings/public`) with fully typed responses (`Localized`, `ShopBanner`, `ShopCategory`, `ShopProductCard`, `ShopVariant`, `ShopColor`, `ShopPublicSettings`) and an untyped `ProductFilters` input that is serialised via `HttpParams` (empty/null values are dropped).
+- `utils/localize.ts` exposes a `loc(obj, lang)` helper that picks the current language with a safe fallback to `hy`.
+- `ShopProductCardComponent` is the shared card used on home (new arrivals) and catalog. 4:5 image with `NgOptimizedImage`, hover image swap via CSS opacity on a second layered `<img>`, `isNew` badge, strike-through compare-at + current price via `ShopPriceComponent`, up to 5 color swatches + `+N`, availability line computed from the first active variant (in stock / only N left / made to order / sold out). First 2 home cards and first 4 catalog cards get `priority=true` for LCP.
+- Home page (`shop-home`): fetches banners for `announcement`, `home_hero`, `home_story`, categories, 8 newest `isNew` products, and public settings — all via `toSignal`, so SSR renders the first emission and Angular's HTTP transfer cache deduplicates the client call. Hero has a full-bleed image (if a `home_hero` banner is set), bottom-left gradient overlay, and a headline parser that renders `*italic parts*` as `<em>` in Noto Serif italic. Shop-by-type is a full-width editorial list with giant display-type rows. New-arrivals grid is 4/2/2 columns. Story block is a 2-col `--shop-tuf` panel (image + italic headline + outline CTA, stacks on mobile). Service points row is 4/2/1 with inline SVG icons; prices and pickup address come from the public settings; the MTO item uses `settings.defaultMadeToOrderDays` with a `{{days}}` i18n parameter. `<title>` and meta description are set in `ngOnInit`.
+- Catalog page (`shop-catalog`): reads `:lang` from the parent route and `:categorySlug` from its own params. Filters (sizes, color, availability, sort, page) are signals and are serialised to query params via `router.navigate(..., { replaceUrl: true })` so back/forward preserve state. The initial filter state is hydrated from `queryParamMap` in `ngOnInit`, which means SSR-with-filters works for bots and direct links (e.g. `/hy/shop/t-shirts?size=M&sort=price_asc`). Filters sidebar has size chips, color radios (visually-hidden checkbox + swatch), and availability radios. Toolbar shows active-filter chips (click to remove), result count, and a native `<select>` sort. Load-more appends pages without re-fetching the whole list. Skeleton cards are shown while `loading()` is true. SEO title and description are updated from the resolved category. Mobile filters live in a bottom sheet with its own copy of the filter groups and a "Show N products" apply button.
+
+Changed files (new):
+- `src/app/shop/services/shop-api.service.ts`
+- `src/app/shop/utils/localize.ts`
+- `src/app/shop/components/shop-product-card/shop-product-card.component.{ts,html,scss}`
+- `src/app/shop/pages/shop-home/shop-home.component.{html,scss}`
+- `src/app/shop/pages/shop-catalog/shop-catalog.component.{html,scss}`
+
+Changed files (edited):
+- `src/app/shop/pages/shop-home/shop-home.component.ts` — replaced the inline-template stub with the full implementation
+- `src/app/shop/pages/shop-catalog/shop-catalog.component.ts` — replaced the inline-template stub with the full implementation
+- `src/assets/i18n/en.json`, `am.json`, `ru.json` — added `shop.home.title`, `shop.home.seeAll`, `shop.catalog.results`, `shop.catalog.clearAll`, `shop.catalog.loadMore`, `shop.catalog.showResults`, `shop.catalog.filters.label`, `shop.catalog.filters.mobileHint`, and the whole `shop.services.*` block (courier / haypost / pickup / mto)
+
+Manual test steps:
+1. `npx ng build` — completes with no errors; `shop-home-component` and `shop-catalog-component` lazy chunks are produced.
+2. `node dist/clozzet_v2/server/server.mjs` (requires `clozzet-backend` running on :3000 for data; otherwise the pages render with empty sections but no errors)
+3. `curl -s http://localhost:4000/hy/shop | grep "shop-hero"` — hero section is present in the SSR HTML.
+4. `curl -s http://localhost:4000/hy/shop | grep "shop-by-type"` — category list is present in the SSR HTML (empty when no categories exist yet).
+5. `curl -s http://localhost:4000/hy/shop/t-shirts` — catalog page SSR with category title in `<h1 class="catalog-title">`.
+6. `curl -s "http://localhost:4000/hy/shop/t-shirts?size=M&sort=price_asc"` — filtered catalog SSR; `aria-pressed="true"` appears on the `M` chip; sort select has `value="price_asc"`.
+7. Open `http://localhost:4000/hy/shop` at 390 / 768 / 1440 px — verify grid collapses 4 → 2, hero padding shrinks, services stack to 1 col at 480 px.
+8. Click a category row in "shop by type" — navigates to `/hy/shop/<slug>` catalog.
+9. On catalog: toggle a size filter — URL query params update; browser back/forward restores the previous filter set and the chip reflects it.
+10. On catalog with no matching products: "No products found" empty state shows with a "Clear all" button when filters are active.
+11. Open `/hy/shop` → `/en/shop` → `/ru/shop` — hero CTA, "New arrivals", "Shop by type" and the four service titles switch languages.

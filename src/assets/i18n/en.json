@@ -1625,16 +1625,24 @@
       }
     },
     "home": {
+      "title": "Shop",
       "hero": {
         "title": "Clothing for your brand",
         "cta": "Browse catalog"
       },
       "newArrivals": "New arrivals",
-      "shopByType": "Shop by type"
+      "shopByType": "Shop by type",
+      "seeAll": "See all"
     },
     "catalog": {
       "title": "Catalog",
+      "results": "results",
+      "clearAll": "Clear all",
+      "loadMore": "Load more",
+      "showResults": "Show {{count}} products",
       "filters": {
+        "label": "Filters",
+        "mobileHint": "Select filters and tap Show results",
         "size": "Size",
         "color": "Color",
         "availability": "Availability",
@@ -1650,6 +1658,24 @@
         "priceDesc": "Price ↓"
       },
       "empty": "No products found"
+    },
+    "services": {
+      "courier": {
+        "title": "Courier in Yerevan",
+        "desc": "Same or next business day"
+      },
+      "haypost": {
+        "title": "HayPost regions",
+        "desc": "3–7 business days"
+      },
+      "pickup": {
+        "title": "Workshop pickup",
+        "desc": "Free, ready in 1–2 days"
+      },
+      "mto": {
+        "title": "Made to order",
+        "desc": "Ready in {{days}} days"
+      }
     },
     "product": {
       "new": "New",
