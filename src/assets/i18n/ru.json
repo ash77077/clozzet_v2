@@ -1,0 +1,99 @@
+{
+  "shop": {
+    "switch": {
+      "shop": "Магазин",
+      "corporate": "Корпоративным"
+    },
+    "announcement": "Бесплатная доставка по Еревану при заказе от 15 000 ֏",
+    "nav": {
+      "search": "Поиск",
+      "account": "Аккаунт",
+      "cart": "Корзина"
+    },
+    "footer": {
+      "newsletter": {
+        "title": "Подпишитесь на новости",
+        "placeholder": "Ваш email",
+        "cta": "Подписаться"
+      },
+      "links": {
+        "shop": "Магазин",
+        "about": "О нас",
+        "delivery": "Доставка и возврат",
+        "sizeGuide": "Таблица размеров",
+        "contact": "Контакты",
+        "privacy": "Конфиденциальность"
+      }
+    },
+    "home": {
+      "hero": {
+        "title": "Одежда для вашего бренда",
+        "cta": "Смотреть каталог"
+      },
+      "newArrivals": "Новинки",
+      "shopByType": "Категории"
+    },
+    "catalog": {
+      "title": "Каталог",
+      "filters": {
+        "size": "Размер",
+        "color": "Цвет",
+        "availability": "Наличие",
+        "price": "Цена",
+        "all": "Все",
+        "inStock": "В наличии",
+        "madeToOrder": "Под заказ"
+      },
+      "sort": {
+        "label": "Сортировка",
+        "newest": "Новинки",
+        "priceAsc": "Цена ↑",
+        "priceDesc": "Цена ↓"
+      },
+      "empty": "Товары не найдены"
+    },
+    "product": {
+      "new": "Новинка",
+      "inStock": "В наличии",
+      "onlyLeft": "Осталось {{count}}",
+      "madeToOrder": "Под заказ · {{days}} дней",
+      "soldOut": "Нет в наличии",
+      "addToCart": "В корзину",
+      "orderMade": "Заказать",
+      "description": "Описание",
+      "composition": "Состав и уход",
+      "delivery": "Доставка и возврат",
+      "completeTheLook": "Сочетается с"
+    },
+    "cart": {
+      "title": "Корзина",
+      "empty": "Корзина пуста",
+      "subtotal": "Итого",
+      "delivery": "Доставка",
+      "total": "К оплате",
+      "promo": {
+        "placeholder": "Промокод",
+        "apply": "Применить"
+      },
+      "checkout": "Оформить заказ"
+    },
+    "checkout": {
+      "title": "Оформление заказа",
+      "contact": "Контактные данные",
+      "delivery": "Способ доставки",
+      "payment": "Оплата",
+      "pay": "Оплатить"
+    },
+    "order": {
+      "confirmed": "Заказ оформлен",
+      "number": "Номер заказа"
+    },
+    "account": {
+      "title": "Аккаунт",
+      "orders": "Мои заказы",
+      "signIn": "Войти",
+      "signOut": "Выйти"
+    },
+    "notFound": "Страница не найдена"
+  }
+}

@@ -1429,5 +1429,102 @@
       "deal": "Գործարք",
       "quote": "Հաշվարկ"
     }
+  },
+  "shop": {
+    "switch": {
+      "shop": "Խանութ",
+      "corporate": "Կորպորատիվ"
+    },
+    "announcement": "Անվճար առաքում Երևանով 15 000 ֏ և ավելի պատվերների համար",
+    "nav": {
+      "search": "Որոնել",
+      "account": "Հաշիվ",
+      "cart": "Զամբյուղ"
+    },
+    "footer": {
+      "newsletter": {
+        "title": "Բաժանորդագրվեք",
+        "placeholder": "Ձեր էլ-հասցեն",
+        "cta": "Բաժանորդագրվել"
+      },
+      "links": {
+        "shop": "Խանութ",
+        "about": "Մեր մասին",
+        "delivery": "Առաքում և վերադարձ",
+        "sizeGuide": "Չափերի աղյուսակ",
+        "contact": "Կապ",
+        "privacy": "Գաղտնիություն"
+      }
+    },
+    "home": {
+      "hero": {
+        "title": "Հագուստ ձեր բրենդի համար",
+        "cta": "Տեսնել կատալոգ"
+      },
+      "newArrivals": "Նոր ժամանումներ",
+      "shopByType": "Ըստ տեսակի"
+    },
+    "catalog": {
+      "title": "Կատալոգ",
+      "filters": {
+        "size": "Չափ",
+        "color": "Գույն",
+        "availability": "Առկայություն",
+        "price": "Գին",
+        "all": "Բոլորը",
+        "inStock": "Կա",
+        "madeToOrder": "Պատվերով"
+      },
+      "sort": {
+        "label": "Դասավ.",
+        "newest": "Նոր",
+        "priceAsc": "Գին ↑",
+        "priceDesc": "Գին ↓"
+      },
+      "empty": "Ապրանք չի գտնվել"
+    },
+    "product": {
+      "new": "Նոր",
+      "inStock": "Կա",
+      "onlyLeft": "Մնացել է {{count}}",
+      "madeToOrder": "Պատվերով · {{days}} օր",
+      "soldOut": "Վերջացել է",
+      "addToCart": "Ավելացնել",
+      "orderMade": "Պատվիրել",
+      "description": "Նկարագրություն",
+      "composition": "Կազմ և խնամք",
+      "delivery": "Առաքում և վերադարձ",
+      "completeTheLook": "Համադրել"
+    },
+    "cart": {
+      "title": "Զամբյուղ",
+      "empty": "Զամբյուղը դատարկ է",
+      "subtotal": "Ենթագումար",
+      "delivery": "Առաքում",
+      "total": "Ընդամենը",
+      "promo": {
+        "placeholder": "Պրոմոկոդ",
+        "apply": "Կիրառել"
+      },
+      "checkout": "Ձևակերպել"
+    },
+    "checkout": {
+      "title": "Ձևակերպում",
+      "contact": "Կոնտակտ",
+      "delivery": "Առաքում",
+      "payment": "Վճարում",
+      "pay": "Վճարել"
+    },
+    "order": {
+      "confirmed": "Պատվերն ընդունված է",
+      "number": "Պատվերի համար"
+    },
+    "account": {
+      "title": "Հաշիվ",
+      "orders": "Իմ պատվերները",
+      "signIn": "Մուտք",
+      "signOut": "Ելք"
+    },
+    "notFound": "Էջը չի գտնվել"
   }
 }

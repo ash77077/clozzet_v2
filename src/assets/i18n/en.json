@@ -1498,5 +1498,102 @@
       "deal": "Deal",
       "quote": "Quote"
     }
+  },
+  "shop": {
+    "switch": {
+      "shop": "Shop",
+      "corporate": "Corporate"
+    },
+    "announcement": "Free delivery in Yerevan on orders over 15 000 ֏",
+    "nav": {
+      "search": "Search",
+      "account": "Account",
+      "cart": "Cart"
+    },
+    "footer": {
+      "newsletter": {
+        "title": "Stay in the loop",
+        "placeholder": "Your email",
+        "cta": "Subscribe"
+      },
+      "links": {
+        "shop": "Shop",
+        "about": "About",
+        "delivery": "Delivery & Returns",
+        "sizeGuide": "Size Guide",
+        "contact": "Contact",
+        "privacy": "Privacy"
+      }
+    },
+    "home": {
+      "hero": {
+        "title": "Clothing for your brand",
+        "cta": "Browse catalog"
+      },
+      "newArrivals": "New arrivals",
+      "shopByType": "Shop by type"
+    },
+    "catalog": {
+      "title": "Catalog",
+      "filters": {
+        "size": "Size",
+        "color": "Color",
+        "availability": "Availability",
+        "price": "Price",
+        "all": "All",
+        "inStock": "In stock",
+        "madeToOrder": "Made to order"
+      },
+      "sort": {
+        "label": "Sort",
+        "newest": "Newest",
+        "priceAsc": "Price ↑",
+        "priceDesc": "Price ↓"
+      },
+      "empty": "No products found"
+    },
+    "product": {
+      "new": "New",
+      "inStock": "In stock",
+      "onlyLeft": "Only {{count}} left",
+      "madeToOrder": "Made to order · {{days}} days",
+      "soldOut": "Sold out",
+      "addToCart": "Add to cart",
+      "orderMade": "Order to be made",
+      "description": "Description",
+      "composition": "Composition & care",
+      "delivery": "Delivery & returns",
+      "completeTheLook": "Complete the look"
+    },
+    "cart": {
+      "title": "Cart",
+      "empty": "Your cart is empty",
+      "subtotal": "Subtotal",
+      "delivery": "Delivery",
+      "total": "Total",
+      "promo": {
+        "placeholder": "Promo code",
+        "apply": "Apply"
+      },
+      "checkout": "Checkout"
+    },
+    "checkout": {
+      "title": "Checkout",
+      "contact": "Contact",
+      "delivery": "Delivery",
+      "payment": "Payment",
+      "pay": "Pay"
+    },
+    "order": {
+      "confirmed": "Order confirmed",
+      "number": "Order number"
+    },
+    "account": {
+      "title": "Account",
+      "orders": "My orders",
+      "signIn": "Sign in",
+      "signOut": "Sign out"
+    },
+    "notFound": "Page not found"
   }
 }

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { AuthGuard } from './guards/auth.guard';
 import { AdminGuard } from './guards/admin.guard';
 import { ManagerGuard } from './guards/manager.guard';
+import { shopLangGuard } from './shop/guards/shop-lang.guard';
 
 // ─── Shared SEO data per public page ────────────────────────────────────────
 const HOME_SEO   = { title: 'Corporate Clothing & Branded Workwear in Yerevan | Clozzet', description: 'Custom branded apparel for teams and businesses in Armenia. Design, private label and white label manufacturing, from 7-day production. Free quote in 24 hours.' };
@@ -233,6 +234,23 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent),
     canActivate: [ManagerGuard],
     data: { seo: { noIndex: true } }
+  },
+
+  // ── Shop (storefront) — /:lang/shop/** ───────────────────────────────────
+  {
+    path: ':lang/shop',
+    loadComponent: () => import('./shop/layout/shop-layout.component').then(m => m.ShopLayoutComponent),
+    canActivate: [shopLangGuard],
+    children: [
+      { path: '', loadComponent: () => import('./shop/pages/shop-home/shop-home.component').then(m => m.ShopHomeComponent) },
+      { path: 'cart', loadComponent: () => import('./shop/pages/shop-cart/shop-cart.component').then(m => m.ShopCartComponent) },
+      { path: 'checkout', loadComponent: () => import('./shop/pages/shop-checkout/shop-checkout.component').then(m => m.ShopCheckoutComponent) },
+      { path: 'order/:orderNumber', loadComponent: () => import('./shop/pages/shop-order/shop-order.component').then(m => m.ShopOrderComponent) },
+      { path: 'account', loadComponent: () => import('./shop/pages/shop-account/shop-account.component').then(m => m.ShopAccountComponent) },
+      { path: 'account/orders', loadComponent: () => import('./shop/pages/shop-account/shop-account.component').then(m => m.ShopAccountComponent) },
+      { path: ':categorySlug', loadComponent: () => import('./shop/pages/shop-catalog/shop-catalog.component').then(m => m.ShopCatalogComponent) },
+      { path: ':categorySlug/:productSlug', loadComponent: () => import('./shop/pages/shop-product/shop-product.component').then(m => m.ShopProductComponent) },
+    ],
   },
 
   // ── 404 — must be last ────────────────────────────────────────────────────

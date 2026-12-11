@@ -1,0 +1,33 @@
+<footer class="shop-footer">
+  <div class="shop-footer-inner">
+    <!-- Newsletter -->
+    <div class="shop-footer-newsletter">
+      <p class="shop-footer-newsletter-title">{{ 'shop.footer.newsletter.title' | translate }}</p>
+      <form class="shop-footer-newsletter-form" (submit)="$event.preventDefault()">
+        <input
+          type="email"
+          class="shop-footer-newsletter-input"
+          [placeholder]="'shop.footer.newsletter.placeholder' | translate"
+          [attr.aria-label]="'shop.footer.newsletter.placeholder' | translate"
+        />
+        <button type="submit" class="shop-footer-newsletter-btn">
+          {{ 'shop.footer.newsletter.cta' | translate }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Links -->
+    <nav class="shop-footer-links" aria-label="Footer navigation">
+      <a routerLink="/hy/shop" class="shop-footer-link">{{ 'shop.footer.links.shop' | translate }}</a>
+      <a routerLink="/about" class="shop-footer-link">{{ 'shop.footer.links.about' | translate }}</a>
+      <a routerLink="/contact" class="shop-footer-link">{{ 'shop.footer.links.contact' | translate }}</a>
+      <a routerLink="/privacy" class="shop-footer-link">{{ 'shop.footer.links.privacy' | translate }}</a>
+    </nav>
+
+    <!-- Bottom -->
+    <div class="shop-footer-bottom">
+      <p class="shop-footer-copy">© {{ currentYear }} Clozzet</p>
+      <span class="shop-footer-wordmark"><em>Clozzet</em></span>
+    </div>
+  </div>
+</footer>

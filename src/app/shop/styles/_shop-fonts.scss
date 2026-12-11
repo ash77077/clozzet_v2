@@ -1,0 +1,13 @@
+// Self-hosted fonts for the shop bundle only.
+// Loaded via @use from shop-layout.component.scss so they do NOT touch
+// the global src/styles.scss or any other bundle.
+@import '@fontsource-variable/noto-serif-display/index.css';
+// Noto Serif — Armenian subset fallback for display
+@import '@fontsource/noto-serif/400.css';
+@import '@fontsource/noto-serif/600.css';
+// Inter Tight — UI/body
+@import '@fontsource-variable/inter-tight/index.css';
+// Noto Sans — Armenian subset for UI
+@import '@fontsource/noto-sans/400.css';
+@import '@fontsource/noto-sans/500.css';
+@import '@fontsource/noto-sans/600.css';

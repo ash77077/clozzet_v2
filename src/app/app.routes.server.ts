@@ -46,6 +46,14 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'privacy',                renderMode: RenderMode.Server },
   { path: 'terms',                  renderMode: RenderMode.Server },
   { path: 'cookies',                renderMode: RenderMode.Server },
+
+  // ── Shop routes — SSR'd for SEO ─────────────────────────────────────────────
+  { path: ':lang/shop',             renderMode: RenderMode.Server },
+  { path: ':lang/shop/**',          renderMode: RenderMode.Server },
+  // NOTE: 'shop-admin' server routes will be registered once that feature
+  // lands in app.routes.ts. Angular SSR validates every server route against
+  // the client routing table.
+
   // ── Fallback ────────────────────────────────────────────────────────────────
   { path: '**',                     renderMode: RenderMode.Client },
 ];

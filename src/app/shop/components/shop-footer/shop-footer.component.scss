@@ -1,0 +1,131 @@
+:host {
+  display: block;
+  margin-top: auto;
+}
+
+.shop-footer {
+  background: var(--shop-ink);
+  color: var(--shop-surface);
+  padding: 60px 24px 40px;
+}
+
+.shop-footer-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.shop-footer-newsletter-title {
+  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-size: 20px;
+  font-weight: 400;
+  margin-bottom: 16px;
+}
+
+.shop-footer-newsletter-form {
+  display: flex;
+  gap: 0;
+  max-width: 400px;
+}
+
+.shop-footer-newsletter-input {
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #fff;
+  padding: 12px 16px;
+  font-size: 14px;
+  outline: none;
+  border-radius: 0;
+
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  &:focus {
+    border-color: var(--shop-tuf);
+  }
+}
+
+.shop-footer-newsletter-btn {
+  background: var(--shop-tuf);
+  color: var(--shop-on-tuf);
+  border: none;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 0;
+  transition: background 150ms;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--shop-tuf-dark);
+    }
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: var(--shop-focus);
+    outline-offset: 2px;
+  }
+}
+
+.shop-footer-links {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.shop-footer-link {
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 150ms;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--shop-focus);
+    outline-offset: 2px;
+  }
+}
+
+.shop-footer-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 24px;
+}
+
+.shop-footer-copy {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.shop-footer-wordmark {
+  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-size: 80px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.08);
+  line-height: 1;
+  letter-spacing: -0.03em;
+
+  em {
+    font-style: italic;
+  }
+
+  @media (max-width: 768px) {
+    font-size: 48px;
+  }
+}

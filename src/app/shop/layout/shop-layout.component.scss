@@ -1,0 +1,44 @@
+// Self-hosted shop fonts — scoped to the shop bundle; does NOT touch
+// the global src/styles.scss.
+@use '../styles/shop-fonts';
+
+:host {
+  display: block;
+}
+
+.shop-layout {
+  // Color tokens
+  --shop-bg:        #F2ECE3;
+  --shop-surface:   #FBF8F3;
+  --shop-surface-2: #E9E1D4;
+  --shop-stone:     #D8CBB8;
+  --shop-line:      #CDBDA6;
+  --shop-ink:       #1A1714;
+  --shop-muted:     #6B625A;
+  --shop-tuf:       #A44A30;
+  --shop-tuf-dark:  #8E3F28;
+  --shop-on-tuf:    #F7F1E8;
+  --shop-ok:        #2F6B3A;
+  --shop-ok-bg:     #E3E6D6;
+  --shop-mto-bg:    #EADBCB;
+
+  // Motion
+  --shop-ease-out:   cubic-bezier(0.23, 1, 0.32, 1);
+  --shop-transition: 160ms var(--shop-ease-out);
+
+  // Focus ring
+  --shop-focus: 2px solid var(--shop-tuf);
+
+  background: var(--shop-bg);
+  min-height: 100vh;
+  font-family: 'Inter Tight', 'Noto Sans', sans-serif;
+  font-size: 16px;
+  color: var(--shop-ink);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-main {
+  flex: 1;
+}
