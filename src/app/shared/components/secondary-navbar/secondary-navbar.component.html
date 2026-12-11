@@ -50,9 +50,6 @@
     </a>
     <div class="drawer-divider"></div>
     <span class="drawer-group-label">{{ 'secondaryNav.other' | translate }}</span>
-    <a routerLink="/product-management" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
-      <i class="pi pi-box"></i><span>{{ 'secondaryNav.products' | translate }}</span>
-    </a>
     <a routerLink="/retail-sales" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-shopping-bag"></i><span>{{ 'secondaryNav.retailSales' | translate }}</span>
     </a>
@@ -107,11 +104,6 @@
   <nav class="drawer-nav" *ngIf="isCustomerOrUser()">
     <a routerLink="/dashboard" class="drawer-nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeDrawer()">
       <i class="pi pi-home"></i><span>{{ 'secondaryNav.dashboard' | translate }}</span>
-    </a>
-    <a routerLink="/my-orders" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
-      <i class="pi pi-shopping-bag"></i>
-      <span>{{ 'secondaryNav.myOrders' | translate }}</span>
-      <span class="drawer-badge" *ngIf="userOrderStats && userOrderStats.total > 0">{{ userOrderStats.total }}</span>
     </a>
   </nav>
 
@@ -243,13 +235,6 @@
             <a routerLink="/dashboard" class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
               <i class="pi pi-home"></i>
               <span>{{ 'secondaryNav.dashboard' | translate }}</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a routerLink="/my-orders" class="nav-link" routerLinkActive="active">
-              <i class="pi pi-shopping-bag"></i>
-              <span>{{ 'secondaryNav.myOrders' | translate }}</span>
-              <span class="badge" *ngIf="userOrderStats && userOrderStats.total > 0">{{ userOrderStats.total }}</span>
             </a>
           </li>
         </ul>

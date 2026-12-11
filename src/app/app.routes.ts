@@ -6,7 +6,6 @@ import { ManagerGuard } from './guards/manager.guard';
 // ─── Shared SEO data per public page ────────────────────────────────────────
 const HOME_SEO   = { title: 'Corporate Clothing & Branded Workwear in Yerevan | Clozzet', description: 'Custom branded apparel for teams and businesses in Armenia. Design, private label and white label manufacturing, from 7-day production. Free quote in 24 hours.' };
 const ABOUT_SEO  = { title: 'About Clozzet | Corporate Apparel Manufacturer in Yerevan', description: 'Learn how Clozzet crafts premium branded workwear for Armenian and international businesses — design, manufacturing and fulfilment under one roof.' };
-const PRODUCTS_SEO = { title: 'Custom Branded Apparel Products | Clozzet', description: 'Browse our range of custom T-shirts, polos, hoodies, caps, jackets and promotional items. All products available for private label and white label manufacturing.' };
 const SERVICES_SEO = { title: 'Custom Apparel Services — Bulk Orders & Design | Clozzet', description: 'End-to-end branded apparel services: bulk order fulfilment, logo embroidery, screen printing, custom design and private label manufacturing in Armenia.' };
 const PORTFOLIO_SEO = { title: 'Portfolio | Clozzet', description: 'See examples of branded workwear, custom apparel and promotional products produced by Clozzet for businesses across Armenia and beyond.' };
 const CONTACT_SEO  = { title: 'Contact Clozzet | Get a Free Quote on Branded Workwear', description: 'Get in touch with the Clozzet team. Request a free custom apparel quote, ask about bulk orders, or visit us in Yerevan. Response within 24 hours.' };
@@ -26,15 +25,6 @@ export const routes: Routes = [
     path: 'about',
     loadComponent: () => import('./pages/about/about.component').then(m => m.AboutComponent),
     data: { seo: { ...ABOUT_SEO, path: '/about' } }
-  },
-  {
-    path: 'products',
-    loadComponent: () => import('./pages/products/products.component').then(m => m.ProductsPageComponent),
-    data: { seo: { ...PRODUCTS_SEO, path: '/products' } }
-  },
-  {
-    path: 'products/:id',
-    loadComponent: () => import('./pages/products/products.component').then(m => m.ProductsPageComponent)
   },
   {
     path: 'services',
@@ -121,11 +111,6 @@ export const routes: Routes = [
     canActivate: [AdminGuard]
   },
   {
-    path: 'product-management',
-    loadComponent: () => import('./dashboard/pages/product-management/product-management.component').then(m => m.ProductManagementComponent),
-    canActivate: [AdminGuard]
-  },
-  {
     path: 'user-management',
     redirectTo: '/users',
     pathMatch: 'full'
@@ -174,11 +159,6 @@ export const routes: Routes = [
     path: 'expo-sales',
     loadComponent: () => import('./pages/expo-sales/expo-sales.component').then(m => m.ExpoSalesComponent),
     canActivate: [AdminGuard]
-  },
-  {
-    path: 'my-orders',
-    loadComponent: () => import('./pages/my-orders/my-orders.component').then(m => m.MyOrdersComponent),
-    canActivate: [AuthGuard]
   },
   {
     path: '3d-preview',
