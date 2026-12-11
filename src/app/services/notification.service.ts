@@ -110,8 +110,8 @@ export class NotificationService implements OnDestroy {
     });
 
     // Handle errors
-    this.socket.on('connect_error', (error) => {
-      console.error('🚫 WebSocket connection error:', error.message);
+    this.socket.on('connect_error', (error: Error) => {
+      console.error('WebSocket connection error:', error.message);
     });
 
     // Handle reconnection

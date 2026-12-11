@@ -13,15 +13,11 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'pipeline',               renderMode: RenderMode.Client },
   { path: 'quotes',                 renderMode: RenderMode.Client },
   { path: 'quotes/:id',             renderMode: RenderMode.Client },
-  { path: 'quotes/:id/edit',        renderMode: RenderMode.Client },
   { path: 'retail-sales',           renderMode: RenderMode.Client },
   { path: 'sales-history',          renderMode: RenderMode.Client },
   { path: 'employees',              renderMode: RenderMode.Client },
   { path: 'manager-kpi',            renderMode: RenderMode.Client },
-  { path: 'user-management',        renderMode: RenderMode.Client },
   { path: 'expo-sales',             renderMode: RenderMode.Client },
-  { path: 'product-management',     renderMode: RenderMode.Client },
-  { path: 'my-orders',              renderMode: RenderMode.Client },
   // HR module — nested routes; wildcard covers all children
   { path: 'hr',                     renderMode: RenderMode.Client },
   { path: 'hr/dashboard',           renderMode: RenderMode.Client },
@@ -50,10 +46,6 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'privacy',                renderMode: RenderMode.Server },
   { path: 'terms',                  renderMode: RenderMode.Server },
   { path: 'cookies',                renderMode: RenderMode.Server },
-  // Shop routes with lang prefix
-  { path: ':lang/shop',             renderMode: RenderMode.Server },
-  { path: ':lang/shop/**',          renderMode: RenderMode.Server },
-
   // ── Fallback ────────────────────────────────────────────────────────────────
   { path: '**',                     renderMode: RenderMode.Client },
 ];
