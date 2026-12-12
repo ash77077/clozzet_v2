@@ -1,0 +1,300 @@
+<div class="checkout-page">
+  <h1 class="checkout-title">{{ 'shop.checkout.title' | translate }}</h1>
+
+  <div class="checkout-layout">
+    <!-- ================= FORM ================= -->
+    <form
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      class="checkout-form"
+      novalidate
+      autocomplete="on"
+    >
+      <!-- ---------- Sign-in section (wired in prompt 08) ---------- -->
+      <section class="checkout-section">
+        <h2>{{ 'shop.checkout.account' | translate }}</h2>
+        <div class="social-btns">
+          <button type="button" class="btn-social btn-google" disabled>
+            Google
+          </button>
+          <button type="button" class="btn-social btn-apple" disabled>
+            Apple
+          </button>
+        </div>
+        <p class="or-divider">{{ 'shop.checkout.orGuest' | translate }}</p>
+      </section>
+
+      <!-- ---------- Contact ---------- -->
+      <section class="checkout-section">
+        <h2>{{ 'shop.checkout.contact' | translate }}</h2>
+        <div class="form-row-2">
+          <div
+            class="form-field"
+            [class.invalid]="fieldInvalid('firstName')"
+          >
+            <label for="firstName">
+              {{ 'shop.checkout.firstName' | translate }}
+            </label>
+            <input
+              id="firstName"
+              formControlName="firstName"
+              autocomplete="given-name"
+              type="text"
+            />
+            @if (fieldInvalid('firstName')) {
+              <span class="field-error">{{ 'shop.checkout.required' | translate }}</span>
+            }
+          </div>
+          <div
+            class="form-field"
+            [class.invalid]="fieldInvalid('lastName')"
+          >
+            <label for="lastName">
+              {{ 'shop.checkout.lastName' | translate }}
+            </label>
+            <input
+              id="lastName"
+              formControlName="lastName"
+              autocomplete="family-name"
+              type="text"
+            />
+            @if (fieldInvalid('lastName')) {
+              <span class="field-error">{{ 'shop.checkout.required' | translate }}</span>
+            }
+          </div>
+        </div>
+
+        <div
+          class="form-field"
+          [class.invalid]="fieldInvalid('phone')"
+        >
+          <label for="phone">{{ 'shop.checkout.phone' | translate }}</label>
+          <input
+            id="phone"
+            formControlName="phone"
+            type="tel"
+            autocomplete="tel"
+            placeholder="+374XXXXXXXX"
+          />
+          @if (fieldInvalid('phone')) {
+            <span class="field-error">
+              {{ 'shop.checkout.invalidPhone' | translate }}
+            </span>
+          }
+        </div>
+
+        <div
+          class="form-field"
+          [class.invalid]="fieldInvalid('email')"
+        >
+          <label for="email">{{ 'shop.checkout.email' | translate }}</label>
+          <input
+            id="email"
+            formControlName="email"
+            type="email"
+            autocomplete="email"
+          />
+          @if (fieldInvalid('email')) {
+            <span class="field-error">
+              {{ 'shop.checkout.invalidEmail' | translate }}
+            </span>
+          }
+        </div>
+      </section>
+
+      <!-- ---------- Delivery ---------- -->
+      <section class="checkout-section">
+        <h2>{{ 'shop.checkout.delivery' | translate }}</h2>
+        <div class="delivery-options" role="radiogroup">
+          @for (opt of deliveryOptions; track opt.value) {
+            <label
+              class="delivery-card"
+              [class.selected]="deliveryMethod() === opt.value"
+            >
+              <input
+                type="radio"
+                formControlName="deliveryMethod"
+                [value]="opt.value"
+                (change)="onDeliveryChange(opt.value)"
+              />
+              <span class="delivery-name">
+                {{ opt.labelKey | translate }}
+              </span>
+              @if (opt.value === deliveryMethod()) {
+                <span class="delivery-price">
+                  @if ((quote()?.deliveryPrice ?? 0) === 0) {
+                    <span>{{ 'shop.checkout.free' | translate }}</span>
+                  } @else {
+                    <app-shop-price [amount]="quote()!.deliveryPrice" />
+                  }
+                </span>
+              }
+            </label>
+          }
+        </div>
+
+        @if (deliveryMethod() === 'haypost') {
+          <div class="form-field">
+            <label for="region">{{ 'shop.checkout.region' | translate }}</label>
+            <select id="region" formControlName="region">
+              <option value="" disabled>
+                {{ 'shop.checkout.selectRegion' | translate }}
+              </option>
+              @for (marz of armenianMarzes; track marz.value) {
+                <option [value]="marz.value">
+                  {{ marz.label | translate }}
+                </option>
+              }
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="city">{{ 'shop.checkout.city' | translate }}</label>
+            <input
+              id="city"
+              formControlName="city"
+              type="text"
+              autocomplete="address-level2"
+            />
+          </div>
+          <div class="form-field">
+            <label for="address">
+              {{ 'shop.checkout.address' | translate }}
+            </label>
+            <input
+              id="address"
+              formControlName="address"
+              type="text"
+              autocomplete="street-address"
+            />
+          </div>
+        }
+
+        @if (deliveryMethod() === 'courier_yerevan') {
+          <div class="form-field">
+            <label for="address">
+              {{ 'shop.checkout.address' | translate }}
+            </label>
+            <input
+              id="address"
+              formControlName="address"
+              type="text"
+              autocomplete="street-address"
+            />
+          </div>
+        }
+      </section>
+
+      <!-- ---------- Payment ---------- -->
+      <section class="checkout-section">
+        <h2>{{ 'shop.checkout.payment' | translate }}</h2>
+        <div class="payment-card selected">
+          <span>{{ 'shop.checkout.bankCard' | translate }}</span>
+        </div>
+      </section>
+    </form>
+
+    <!-- ================= SUMMARY ================= -->
+    <aside class="checkout-summary" aria-label="Order summary">
+      <h2>{{ 'shop.checkout.summaryTitle' | translate }}</h2>
+
+      @if (cartItems().length) {
+        <ul class="summary-lines">
+          @for (item of cartItems(); track trackBySku($index, item)) {
+            <li class="summary-line">
+              @if (item.image?.url) {
+                <img
+                  [src]="item.image!.url"
+                  [alt]="loc(item.productName, lang)"
+                  width="48"
+                  height="60"
+                />
+              }
+              <div class="summary-line-info">
+                <p>
+                  {{ loc(item.productName, lang) }} —
+                  {{ loc(item.colorName, lang) }} / {{ item.size }}
+                </p>
+                <p class="summary-line-qty">× {{ item.quantity }}</p>
+                @if (lineErrors()[item.sku]) {
+                  <p class="line-error">
+                    {{ lineErrors()[item.sku] | translate }}
+                  </p>
+                }
+              </div>
+              <app-shop-price [amount]="item.price * item.quantity" />
+            </li>
+          }
+        </ul>
+      }
+
+      <!-- Promo -->
+      <div class="promo-row">
+        <input
+          type="text"
+          [value]="promoCode()"
+          (input)="onPromoInput($any($event.target).value)"
+          [placeholder]="'shop.checkout.promoPlaceholder' | translate"
+          [attr.aria-label]="'shop.checkout.promoPlaceholder' | translate"
+        />
+        <button type="button" (click)="applyPromo()">
+          {{ 'shop.checkout.apply' | translate }}
+        </button>
+      </div>
+      @if (quote()?.promoError) {
+        <p class="line-error">
+          {{ ('shop.checkout.promoErrors.' + quote()!.promoError) | translate }}
+        </p>
+      }
+
+      <!-- Totals -->
+      <div class="summary-totals">
+        <div class="total-row">
+          <span>{{ 'shop.cart.subtotal' | translate }}</span>
+          <app-shop-price [amount]="quote()?.subtotal ?? 0" />
+        </div>
+        <div class="total-row">
+          <span>{{ 'shop.checkout.delivery' | translate }}</span>
+          @if ((quote()?.deliveryPrice ?? 0) === 0) {
+            <span>{{ 'shop.checkout.free' | translate }}</span>
+          } @else {
+            <app-shop-price [amount]="quote()!.deliveryPrice" />
+          }
+        </div>
+        @if ((quote()?.discountAmount ?? 0) > 0) {
+          <div class="total-row discount">
+            <span>{{ 'shop.checkout.discount' | translate }}</span>
+            <span>
+              −
+              <app-shop-price [amount]="quote()!.discountAmount" />
+            </span>
+          </div>
+        }
+        <div class="total-row grand">
+          <span>{{ 'shop.checkout.total' | translate }}</span>
+          <app-shop-price [amount]="quote()?.total ?? 0" />
+        </div>
+      </div>
+
+      @if (hasMadeToOrder()) {
+        <p class="mto-note">{{ 'shop.checkout.mtoNote' | translate }}</p>
+      }
+
+      @if (submitError()) {
+        <p class="line-error">{{ submitError() | translate }}</p>
+      }
+
+      <button
+        type="button"
+        (click)="submit()"
+        [disabled]="submitting() || !cartItems().length"
+        class="btn-pay"
+      >
+        @if (submitting()) {
+          {{ 'shop.checkout.processing' | translate }}
+        } @else {
+          {{ 'shop.checkout.payBtn' | translate: { amount: formatAmt(quote()?.total ?? 0) } }}
+        }
+      </button>
+    </aside>
+  </div>
+</div>

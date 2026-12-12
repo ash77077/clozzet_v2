@@ -1,0 +1,84 @@
+<div class="cart-page">
+  <h1 class="cart-title">{{ 'shop.cart.title' | translate }}</h1>
+
+  @if (!items().length) {
+    <div class="cart-empty" role="status" aria-live="polite">
+      <div class="cart-empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M8 14h32l-3 22H11L8 14z" stroke-linejoin="round" />
+          <path d="M18 14a6 6 0 1 1 12 0" stroke-linecap="round" />
+        </svg>
+      </div>
+      <p class="cart-empty-text">{{ 'shop.cart.empty' | translate }}</p>
+      <a [routerLink]="['/', lang, 'shop']" class="btn-primary">
+        {{ 'shop.cart.continueShopping' | translate }}
+      </a>
+    </div>
+  }
+
+  @if (items().length) {
+    <div class="cart-layout">
+      <ul class="cart-lines" role="list">
+        @for (item of items(); track trackBySku($index, item)) {
+          <li class="cart-line">
+            <div class="cart-line-image">
+              @if (item.image?.url) {
+                <img
+                  [ngSrc]="item.image!.url"
+                  [alt]="loc(item.productName, lang)"
+                  width="80"
+                  height="100"
+                />
+              }
+            </div>
+
+            <div class="cart-line-info">
+              <p class="cart-line-name">{{ loc(item.productName, lang) }}</p>
+              <p class="cart-line-meta">
+                {{ loc(item.colorName, lang) }} · {{ item.size }}
+              </p>
+
+              <div class="cart-line-stepper" role="group" aria-label="Quantity">
+                <button
+                  type="button"
+                  class="step-btn"
+                  (click)="decrement(item)"
+                  [disabled]="item.quantity <= 1"
+                  [attr.aria-label]="'shop.cart.qty' | translate"
+                >−</button>
+                <span class="step-value" aria-live="polite">{{ item.quantity }}</span>
+                <button
+                  type="button"
+                  class="step-btn"
+                  (click)="increment(item)"
+                  [attr.aria-label]="'shop.cart.qty' | translate"
+                >+</button>
+              </div>
+            </div>
+
+            <div class="cart-line-right">
+              <app-shop-price [amount]="item.price * item.quantity" />
+              <button
+                type="button"
+                class="line-remove"
+                (click)="remove(item.sku)"
+                [attr.aria-label]="'shop.cart.remove' | translate"
+              >×</button>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <aside class="cart-summary" aria-label="Order summary">
+        <div class="summary-row">
+          <span>{{ 'shop.cart.subtotal' | translate }}</span>
+          <app-shop-price [amount]="total()" />
+        </div>
+        <p class="delivery-note">{{ 'shop.cart.deliveryNote' | translate }}</p>
+        <a [routerLink]="['/', lang, 'shop', 'checkout']" class="btn-checkout">
+          {{ 'shop.cart.checkout' | translate }}
+        </a>
+      </aside>
+    </div>
+  }
+</div>

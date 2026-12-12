@@ -1,29 +1,262 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  PLATFORM_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
+import { HttpErrorResponse } from '@angular/common/http';
+
+import {
+  cartItems,
+  CartItem,
+  cartCount,
+} from '../../store/cart.store';
+import { loc } from '../../utils/localize';
+import { ShopPriceComponent } from '../../ui/shop-price/shop-price.component';
+import {
+  CartQuoteResponse,
+  QuoteLineResult,
+  ShopApiService,
+} from '../../services/shop-api.service';
+
+type DeliveryMethod = 'courier_yerevan' | 'haypost' | 'pickup';
+
+interface DeliveryOption {
+  value: DeliveryMethod;
+  labelKey: string;
+}
+
+interface Marz {
+  value: string;
+  label: string;
+}
 
 @Component({
   selector: 'app-shop-checkout',
   standalone: true,
-  imports: [TranslateModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="shop-placeholder">
-      <h2>{{ 'shop.checkout.title' | translate }}</h2>
-    </div>
-  `,
-  styles: [
-    `
-      .shop-placeholder {
-        padding: 80px 24px;
-        max-width: 1440px;
-        margin: 0 auto;
-      }
-      h2 {
-        font-family: 'Noto Serif Display', 'Noto Serif', serif;
-        font-size: 40px;
-        font-weight: 400;
-      }
-    `,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    ShopPriceComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './shop-checkout.component.html',
+  styleUrls: ['./shop-checkout.component.scss'],
 })
-export class ShopCheckoutComponent {}
+export class ShopCheckoutComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private fb = inject(FormBuilder);
+  private api = inject(ShopApiService);
+  private platformId = inject(PLATFORM_ID);
+
+  readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
+
+  readonly cartItems = cartItems;
+  readonly cartCount = cartCount;
+  readonly loc = loc;
+
+  readonly deliveryOptions: DeliveryOption[] = [
+    { value: 'courier_yerevan', labelKey: 'shop.checkout.deliveryCourier' },
+    { value: 'haypost', labelKey: 'shop.checkout.deliveryHaypost' },
+    { value: 'pickup', labelKey: 'shop.checkout.deliveryPickup' },
+  ];
+
+  readonly armenianMarzes: Marz[] = [
+    { value: 'yerevan', label: 'shop.marzes.yerevan' },
+    { value: 'aragatsotn', label: 'shop.marzes.aragatsotn' },
+    { value: 'ararat', label: 'shop.marzes.ararat' },
+    { value: 'armavir', label: 'shop.marzes.armavir' },
+    { value: 'gegharkunik', label: 'shop.marzes.gegharkunik' },
+    { value: 'kotayk', label: 'shop.marzes.kotayk' },
+    { value: 'lori', label: 'shop.marzes.lori' },
+    { value: 'shirak', label: 'shop.marzes.shirak' },
+    { value: 'syunik', label: 'shop.marzes.syunik' },
+    { value: 'tavush', label: 'shop.marzes.tavush' },
+    { value: 'vayots_dzor', label: 'shop.marzes.vayots_dzor' },
+  ];
+
+  readonly form = this.fb.nonNullable.group({
+    firstName: ['', [Validators.required, Validators.minLength(1)]],
+    lastName: ['', [Validators.required, Validators.minLength(1)]],
+    phone: [
+      '',
+      [Validators.required, Validators.pattern(/^\+374\d{8}$/)],
+    ],
+    email: ['', [Validators.required, Validators.email]],
+    deliveryMethod: ['courier_yerevan' as DeliveryMethod, Validators.required],
+    region: [''],
+    address: [''],
+    city: [''],
+  });
+
+  readonly deliveryMethod = signal<DeliveryMethod>('courier_yerevan');
+  readonly promoCode = signal<string>('');
+  readonly quote = signal<CartQuoteResponse | null>(null);
+  readonly quoteLoading = signal(false);
+  readonly submitting = signal(false);
+  readonly lineErrors = signal<Record<string, string>>({});
+  readonly submitError = signal<string>('');
+
+  readonly hasMadeToOrder = computed(() => {
+    const q = this.quote();
+    if (!q) return false;
+    return q.lines.some((l) => !l.error && l.fulfilment === 'made_to_order');
+  });
+
+  ngOnInit(): void {
+    // Cart state lives in localStorage so during SSR there are no items —
+    // only run the quote and the empty-cart redirect in the browser.
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (!this.cartItems().length) {
+      void this.router.navigate(['/', this.lang, 'shop', 'cart']);
+      return;
+    }
+    this.runQuote();
+  }
+
+  onDeliveryChange(value: DeliveryMethod): void {
+    this.form.controls.deliveryMethod.setValue(value);
+    this.deliveryMethod.set(value);
+    if (value === 'pickup') {
+      this.form.controls.region.setValue('');
+      this.form.controls.address.setValue('');
+      this.form.controls.city.setValue('');
+    }
+    this.runQuote();
+  }
+
+  applyPromo(): void {
+    this.runQuote();
+  }
+
+  runQuote(): void {
+    const items = this.cartItems();
+    if (!items.length) return;
+    const body = {
+      lines: items.map((i) => ({ sku: i.sku, quantity: i.quantity })),
+      promoCode: this.promoCode().trim() || undefined,
+      deliveryMethod: this.deliveryMethod(),
+      lang: this.lang,
+    };
+    this.quoteLoading.set(true);
+    this.api.quoteCart(body).subscribe({
+      next: (res) => {
+        this.quote.set(res);
+        const errs: Record<string, string> = {};
+        res.lines.forEach((l: QuoteLineResult) => {
+          if (l.error) errs[l.sku] = `shop.checkout.lineErrors.${l.error}`;
+        });
+        this.lineErrors.set(errs);
+        this.quoteLoading.set(false);
+      },
+      error: () => {
+        this.quoteLoading.set(false);
+      },
+    });
+  }
+
+  submit(): void {
+    this.submitError.set('');
+    this.form.markAllAsTouched();
+    if (this.form.invalid) {
+      if (isPlatformBrowser(this.platformId)) {
+        queueMicrotask(() => {
+          const el = document.querySelector('.form-field.invalid input');
+          if (el instanceof HTMLElement) el.focus();
+        });
+      }
+      return;
+    }
+
+    const items = this.cartItems();
+    if (!items.length) {
+      void this.router.navigate(['/', this.lang, 'shop', 'cart']);
+      return;
+    }
+
+    const v = this.form.getRawValue();
+    this.submitting.set(true);
+
+    this.api
+      .createOrder({
+        lines: items.map((i) => ({ sku: i.sku, quantity: i.quantity })),
+        contact: {
+          firstName: v.firstName.trim(),
+          lastName: v.lastName.trim(),
+          phone: v.phone.trim(),
+          email: v.email.trim(),
+        },
+        delivery: {
+          method: v.deliveryMethod,
+          region: v.region || undefined,
+          address: v.address || undefined,
+          city: v.city || undefined,
+        },
+        promoCode: this.promoCode().trim() || undefined,
+        lang: this.lang,
+      })
+      .subscribe({
+        next: (res) => {
+          this.submitting.set(false);
+          // The mock payment provider returns a relative URL on the same
+          // Angular origin, so we route in-app. Future ACBA vPOS URLs will
+          // require a full-window redirect.
+          void this.router.navigate(
+            ['/', this.lang, 'shop', 'order', res.orderNumber],
+            {
+              queryParams: { token: res.accessToken, payment: 'pending' },
+            },
+          );
+        },
+        error: (err: HttpErrorResponse) => {
+          this.submitting.set(false);
+          const body = err.error;
+          if (body?.lineErrors && Array.isArray(body.lineErrors)) {
+            const errs: Record<string, string> = {};
+            for (const e of body.lineErrors) {
+              errs[e.sku] = `shop.checkout.lineErrors.${e.error}`;
+            }
+            this.lineErrors.set(errs);
+            this.submitError.set('shop.checkout.errors.lines');
+          } else if (body?.promoError) {
+            this.submitError.set(
+              `shop.checkout.promoErrors.${body.promoError}`,
+            );
+          } else {
+            this.submitError.set('shop.checkout.errors.generic');
+          }
+          this.runQuote();
+        },
+      });
+  }
+
+  onPromoInput(value: string): void {
+    this.promoCode.set(value);
+  }
+
+  formatAmt(amount: number): string {
+    return `${new Intl.NumberFormat('hy-AM').format(amount)} ֏`;
+  }
+
+  trackBySku(_: number, item: CartItem): string {
+    return item.sku;
+  }
+
+  fieldInvalid(name: string): boolean {
+    const c = this.form.get(name);
+    return !!(c && c.invalid && c.touched);
+  }
+}

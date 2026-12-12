@@ -1,0 +1,235 @@
+:host {
+  display: block;
+}
+
+.cart-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+}
+
+.cart-title {
+  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1.1;
+  margin: 0 0 32px;
+  color: var(--shop-ink);
+}
+
+// -------- Empty state --------
+.cart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 64px 16px;
+  gap: 20px;
+
+  .cart-empty-icon {
+    width: 72px;
+    height: 72px;
+    color: var(--shop-muted);
+  }
+
+  .cart-empty-text {
+    font-size: 18px;
+    color: var(--shop-muted);
+    margin: 0;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 28px;
+    background: var(--shop-ink);
+    color: var(--shop-surface);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background var(--shop-transition);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--shop-tuf);
+    }
+  }
+}
+
+// -------- Layout --------
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 1fr 360px;
+    gap: 48px;
+  }
+}
+
+// -------- Lines --------
+.cart-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cart-line {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--shop-line);
+  align-items: flex-start;
+
+  .cart-line-image {
+    width: 80px;
+    height: 100px;
+    background: var(--shop-surface-2);
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  .cart-line-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .cart-line-name {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0;
+    color: var(--shop-ink);
+    overflow-wrap: break-word;
+  }
+
+  .cart-line-meta {
+    font-size: 13px;
+    color: var(--shop-muted);
+    margin: 0;
+  }
+
+  .cart-line-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    font-weight: 500;
+  }
+
+  .line-remove {
+    background: transparent;
+    border: none;
+    color: var(--shop-muted);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: color var(--shop-transition);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--shop-tuf);
+    }
+  }
+}
+
+// -------- Stepper --------
+.cart-line-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--shop-line);
+  width: fit-content;
+  margin-top: 4px;
+
+  .step-btn {
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--shop-ink);
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      background: var(--shop-surface-2);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  .step-value {
+    min-width: 32px;
+    text-align: center;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// -------- Summary --------
+.cart-summary {
+  background: var(--shop-surface);
+  padding: 24px;
+  border: 1px solid var(--shop-line);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: fit-content;
+
+  @media (min-width: 768px) {
+    position: sticky;
+    top: 24px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .delivery-note {
+    font-size: 13px;
+    color: var(--shop-muted);
+    margin: 0;
+  }
+
+  .btn-checkout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    background: var(--shop-ink);
+    color: var(--shop-surface);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background var(--shop-transition);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--shop-tuf);
+    }
+  }
+}

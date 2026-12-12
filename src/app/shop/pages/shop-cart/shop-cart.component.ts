@@ -1,29 +1,66 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+} from '@angular/core';
+import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
+
+import {
+  CartItem,
+  cartCount,
+  cartItems,
+  cartTotal,
+  removeFromCart,
+  updateCartQuantity,
+} from '../../store/cart.store';
+import { loc } from '../../utils/localize';
+import { ShopPriceComponent } from '../../ui/shop-price/shop-price.component';
 
 @Component({
   selector: 'app-shop-cart',
   standalone: true,
-  imports: [TranslateModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="shop-placeholder">
-      <h2>{{ 'shop.cart.title' | translate }}</h2>
-    </div>
-  `,
-  styles: [
-    `
-      .shop-placeholder {
-        padding: 80px 24px;
-        max-width: 1440px;
-        margin: 0 auto;
-      }
-      h2 {
-        font-family: 'Noto Serif Display', 'Noto Serif', serif;
-        font-size: 40px;
-        font-weight: 400;
-      }
-    `,
+  imports: [
+    CommonModule,
+    NgOptimizedImage,
+    RouterLink,
+    TranslateModule,
+    ShopPriceComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './shop-cart.component.html',
+  styleUrls: ['./shop-cart.component.scss'],
 })
-export class ShopCartComponent {}
+export class ShopCartComponent {
+  private route = inject(ActivatedRoute);
+
+  readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
+
+  readonly items = cartItems;
+  readonly count = cartCount;
+  readonly total = cartTotal;
+
+  readonly loc = loc;
+
+  updateQty(sku: string, qty: number): void {
+    updateCartQuantity(sku, qty);
+  }
+
+  increment(item: CartItem): void {
+    this.updateQty(item.sku, item.quantity + 1);
+  }
+
+  decrement(item: CartItem): void {
+    if (item.quantity <= 1) return;
+    this.updateQty(item.sku, item.quantity - 1);
+  }
+
+  remove(sku: string): void {
+    removeFromCart(sku);
+  }
+
+  trackBySku(_: number, item: CartItem): string {
+    return item.sku;
+  }
+}
