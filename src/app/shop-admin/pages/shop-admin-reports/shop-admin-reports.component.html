@@ -1,0 +1,93 @@
+<div class="shop-admin-page">
+  <p-toast position="top-right"></p-toast>
+
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'shopAdmin.reports.title' | translate }}</h1>
+    </div>
+    <p-button
+      icon="pi pi-download"
+      [label]="'shopAdmin.reports.downloadCsv' | translate"
+      severity="secondary"
+      (onClick)="downloadCsv()"
+    ></p-button>
+  </header>
+
+  @if (loading()) {
+    <div class="muted">{{ 'shopAdmin.reports.loading' | translate }}</div>
+  }
+
+  @if (summary(); as s) {
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">{{ 'shopAdmin.reports.totalOrders' | translate }}</div>
+        <div class="summary-value">{{ s.totalOrders }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">{{ 'shopAdmin.reports.totalRevenue' | translate }}</div>
+        <div class="summary-value">{{ formatPrice(s.totalRevenue) }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">
+          {{ 'shopAdmin.reports.totalOrders' | translate }} ({{ 'shopAdmin.reports.thisMonth' | translate }})
+        </div>
+        <div class="summary-value">{{ s.ordersThisMonth }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">
+          {{ 'shopAdmin.reports.totalRevenue' | translate }} ({{ 'shopAdmin.reports.thisMonth' | translate }})
+        </div>
+        <div class="summary-value">{{ formatPrice(s.revenueThisMonth) }}</div>
+      </div>
+    </div>
+
+    <div class="editor-card">
+      <h3 class="editor-card-title">{{ 'shopAdmin.reports.revenueByDay' | translate }}</h3>
+      <div class="chart-wrap">
+        @if (chartData(); as data) {
+          <p-chart type="line" [data]="data" [options]="chartOptions" height="320px"></p-chart>
+        }
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="editor-card">
+        <h3 class="editor-card-title">{{ 'shopAdmin.reports.ordersByStatus' | translate }}</h3>
+        <p-table [value]="s.ordersByStatus" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Status</th>
+              <th style="width: 8rem">{{ 'shopAdmin.reports.count' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr>
+              <td>{{ statusLabel(row.status) }}</td>
+              <td>{{ row.count }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <div class="editor-card">
+        <h3 class="editor-card-title">{{ 'shopAdmin.reports.topProducts' | translate }}</h3>
+        <p-table [value]="s.topProducts" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ 'shopAdmin.reports.productName' | translate }}</th>
+              <th style="width: 6rem">{{ 'shopAdmin.reports.count' | translate }}</th>
+              <th style="width: 9rem">{{ 'shopAdmin.reports.revenue' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr>
+              <td>{{ row.name || '—' }}</td>
+              <td>{{ row.count }}</td>
+              <td class="price-cell">{{ formatPrice(row.revenue) }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  }
+</div>

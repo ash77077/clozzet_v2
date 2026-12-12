@@ -406,7 +406,14 @@
     "hr": "HR",
     "shop": "Shop",
     "shopProducts": "Products",
-    "shopCategories": "Categories"
+    "shopCategories": "Categories",
+    "shopOrders": "Orders",
+    "shopPromoCodes": "Promo Codes",
+    "shopCustomers": "Customers",
+    "shopBanners": "Banners",
+    "shopPages": "Pages",
+    "shopSettings": "Settings",
+    "shopReports": "Reports"
   },
   "shopAdmin": {
     "categories": {
@@ -502,6 +509,132 @@
       "customSizePlaceholder": "e.g. XXS, 44",
       "add": "Add",
       "empty": "No products yet"
+    },
+    "orders": {
+      "title": "Orders",
+      "search": "Search by order number, email, phone, name…",
+      "statusAll": "All statuses",
+      "number": "Order",
+      "customer": "Customer",
+      "total": "Total",
+      "createdAt": "Created",
+      "statusHeader": "Status",
+      "deliveryHeader": "Delivery",
+      "viewDetail": "Details",
+      "updateStatus": "Update status",
+      "statusNote": "Note (optional)",
+      "refund": "Refund",
+      "confirmRefund": "Refund the full order amount?",
+      "refunded": "Order refunded",
+      "saved": "Saved",
+      "lineItems": "Line items",
+      "contactInfo": "Contact",
+      "deliveryInfo": "Delivery",
+      "paymentInfo": "Payment",
+      "noOrders": "No orders yet",
+      "status": {
+        "new": "New",
+        "payment_pending": "Payment pending",
+        "paid": "Paid",
+        "processing": "Processing",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled",
+        "refunded": "Refunded"
+      },
+      "delivery": {
+        "courier_yerevan": "Yerevan courier",
+        "haypost": "Haypost",
+        "pickup": "Pickup"
+      }
+    },
+    "promoCodes": {
+      "title": "Promo codes",
+      "new": "New promo code",
+      "code": "Code",
+      "type": "Type",
+      "value": "Value",
+      "percent": "Percent",
+      "fixed": "Fixed",
+      "minOrder": "Min order",
+      "maxUsages": "Max usages",
+      "usedCount": "Used",
+      "expiresAt": "Expires at",
+      "active": "Active",
+      "save": "Save",
+      "saved": "Saved",
+      "deleted": "Deleted",
+      "confirmDelete": "Delete this promo code?",
+      "noPromoCodes": "No promo codes yet"
+    },
+    "customers": {
+      "title": "Customers",
+      "search": "Search by email, name, phone…",
+      "email": "Email",
+      "name": "Name",
+      "phone": "Phone",
+      "lastLogin": "Last login",
+      "noCustomers": "No customers yet",
+      "orders": "Orders",
+      "noOrders": "No orders yet"
+    },
+    "banners": {
+      "title": "Banners",
+      "new": "New banner",
+      "placement": "Placement",
+      "sortOrder": "Sort order",
+      "active": "Active",
+      "saved": "Saved",
+      "deleted": "Deleted",
+      "confirmDelete": "Delete this banner?",
+      "noBanners": "No banners yet",
+      "placements": {
+        "home_hero": "Home hero",
+        "home_story": "Home story",
+        "announcement": "Announcement",
+        "catalog_top": "Catalog top"
+      }
+    },
+    "pages": {
+      "title": "Pages",
+      "new": "New page",
+      "slug": "Slug",
+      "active": "Active",
+      "body": "Body",
+      "saved": "Saved",
+      "deleted": "Deleted",
+      "confirmDelete": "Delete this page?",
+      "noPages": "No pages yet"
+    },
+    "settings": {
+      "title": "Shop settings",
+      "deliveryPrices": "Delivery prices",
+      "courierYerevan": "Courier (Yerevan)",
+      "haypost": "Haypost",
+      "freeDeliveryThreshold": "Free delivery threshold",
+      "pickupAddress": "Pickup address",
+      "defaultMtodays": "Default made-to-order days",
+      "lowStockThreshold": "Low-stock threshold",
+      "orderNumberPrefix": "Order number prefix",
+      "notifications": "Notifications",
+      "notificationEmails": "Notification emails",
+      "notificationTelegram": "Telegram chat IDs",
+      "save": "Save",
+      "saved": "Settings saved"
+    },
+    "reports": {
+      "title": "Reports",
+      "totalOrders": "Total orders",
+      "totalRevenue": "Total revenue",
+      "thisMonth": "this month",
+      "revenueByDay": "Revenue by day (last 30 days)",
+      "ordersByStatus": "Orders by status",
+      "topProducts": "Top products",
+      "downloadCsv": "Download CSV",
+      "loading": "Loading…",
+      "productName": "Product",
+      "count": "Count",
+      "revenue": "Revenue"
     }
   },
   "customers": {

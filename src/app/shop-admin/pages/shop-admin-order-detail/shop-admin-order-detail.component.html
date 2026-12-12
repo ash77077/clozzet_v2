@@ -1,0 +1,214 @@
+<div class="shop-admin-page">
+  <p-toast position="top-right"></p-toast>
+  <p-confirmdialog></p-confirmdialog>
+
+  <header class="page-header">
+    <div class="header-left">
+      <p-button
+        icon="pi pi-arrow-left"
+        [rounded]="true"
+        severity="secondary"
+        size="small"
+        (onClick)="back()"
+      ></p-button>
+      <h1 class="page-title">
+        {{ order()?.orderNumber || '—' }}
+      </h1>
+      @if (order(); as o) {
+        <p-tag
+          [value]="statusLabel(o.status)"
+          [severity]="statusSeverity(o.status)"
+        ></p-tag>
+      }
+    </div>
+    <div class="header-right">
+      @if (order()) {
+        <p-button
+          icon="pi pi-pencil"
+          [label]="'shopAdmin.orders.updateStatus' | translate"
+          severity="primary"
+          size="small"
+          (onClick)="openStatusDialog()"
+        ></p-button>
+        @if (order()?.payment?.status === 'paid') {
+          <p-button
+            icon="pi pi-undo"
+            [label]="'shopAdmin.orders.refund' | translate"
+            severity="warn"
+            size="small"
+            [loading]="refunding()"
+            (onClick)="askRefund($event)"
+          ></p-button>
+        }
+      }
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="muted">{{ 'common.loading' | translate }}</div>
+  }
+
+  @if (order(); as o) {
+    <div class="grid-2">
+      <!-- Line items -->
+      <div class="editor-card">
+        <h3 class="editor-card-title">{{ 'shopAdmin.orders.lineItems' | translate }}</h3>
+        <div class="lines-list">
+          @for (line of o.lines; track line.sku) {
+            <div class="line-row">
+              @if (line.image?.url) {
+                <img [src]="line.image?.url" alt="" class="line-thumb" />
+              } @else {
+                <div class="line-thumb"></div>
+              }
+              <div class="line-info">
+                <div class="line-name">{{ line.productName?.hy || line.sku }}</div>
+                <small class="muted">
+                  {{ line.colorName?.hy || '—' }} · {{ line.size }} · {{ line.sku }}
+                </small>
+              </div>
+              <div class="line-qty">×{{ line.quantity }}</div>
+              <div class="line-price">{{ formatPrice(line.unitPrice * line.quantity) }}</div>
+            </div>
+          }
+        </div>
+
+        <div class="totals">
+          <div class="total-row">
+            <span>Subtotal</span>
+            <span>{{ formatPrice(o.subtotal) }}</span>
+          </div>
+          <div class="total-row">
+            <span>Delivery</span>
+            <span>{{ formatPrice(o.deliveryPrice) }}</span>
+          </div>
+          @if (o.discountAmount > 0) {
+            <div class="total-row">
+              <span>Discount{{ o.promoCode ? ' (' + o.promoCode + ')' : '' }}</span>
+              <span>− {{ formatPrice(o.discountAmount) }}</span>
+            </div>
+          }
+          <div class="total-row total-final">
+            <span>Total</span>
+            <span>{{ formatPrice(o.total) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info cards -->
+      <div class="info-column">
+        <div class="editor-card">
+          <h3 class="editor-card-title">{{ 'shopAdmin.orders.contactInfo' | translate }}</h3>
+          <dl>
+            <dt>Name</dt>
+            <dd>{{ o.contact?.firstName }} {{ o.contact?.lastName }}</dd>
+            <dt>Email</dt>
+            <dd>{{ o.contact?.email }}</dd>
+            <dt>Phone</dt>
+            <dd>{{ o.contact?.phone }}</dd>
+          </dl>
+        </div>
+
+        <div class="editor-card">
+          <h3 class="editor-card-title">{{ 'shopAdmin.orders.deliveryInfo' | translate }}</h3>
+          <dl>
+            <dt>Method</dt>
+            <dd>{{ deliveryLabel(o.delivery?.method) }}</dd>
+            @if (o.delivery?.region) {
+              <dt>Region</dt>
+              <dd>{{ o.delivery?.region }}</dd>
+            }
+            @if (o.delivery?.city) {
+              <dt>City</dt>
+              <dd>{{ o.delivery?.city }}</dd>
+            }
+            @if (o.delivery?.address) {
+              <dt>Address</dt>
+              <dd>{{ o.delivery?.address }}</dd>
+            }
+          </dl>
+        </div>
+
+        <div class="editor-card">
+          <h3 class="editor-card-title">{{ 'shopAdmin.orders.paymentInfo' | translate }}</h3>
+          <dl>
+            <dt>Provider</dt>
+            <dd>{{ o.payment?.provider }}</dd>
+            <dt>Status</dt>
+            <dd>{{ o.payment?.status }}</dd>
+            @if (o.payment?.transactionId) {
+              <dt>Transaction</dt>
+              <dd class="muted">{{ o.payment?.transactionId }}</dd>
+            }
+            @if (o.payment?.paidAt) {
+              <dt>Paid at</dt>
+              <dd>{{ o.payment?.paidAt | date: 'yyyy-MM-dd HH:mm' }}</dd>
+            }
+          </dl>
+        </div>
+
+        <div class="editor-card">
+          <h3 class="editor-card-title">History</h3>
+          <ul class="history-list">
+            @for (h of o.history; track h.timestamp) {
+              <li>
+                <div>
+                  <strong>{{ h.event }}</strong>
+                  <small class="muted">
+                    — {{ h.timestamp | date: 'yyyy-MM-dd HH:mm' }}
+                  </small>
+                </div>
+                @if (h.note) {
+                  <div class="muted">{{ h.note }}</div>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Update-status dialog -->
+  <p-dialog
+    [(visible)]="statusDialogOpen"
+    [modal]="true"
+    [style]="{ width: '440px' }"
+    [header]="'shopAdmin.orders.updateStatus' | translate"
+    [closeOnEscape]="true"
+    [dismissableMask]="true"
+  >
+    <div class="field">
+      <label>{{ 'shopAdmin.orders.statusHeader' | translate }}</label>
+      <p-select
+        [options]="statusOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="newStatus"
+        appendTo="body"
+      ></p-select>
+    </div>
+    <div class="field">
+      <label>{{ 'shopAdmin.orders.statusNote' | translate }}</label>
+      <textarea
+        pTextarea
+        rows="3"
+        [(ngModel)]="statusNote"
+      ></textarea>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <p-button
+        [label]="'common.cancel' | translate"
+        severity="secondary"
+        (onClick)="statusDialogOpen.set(false)"
+      ></p-button>
+      <p-button
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="!newStatus"
+        (onClick)="saveStatus()"
+      ></p-button>
+    </ng-template>
+  </p-dialog>
+</div>

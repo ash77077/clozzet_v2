@@ -237,7 +237,14 @@
   "secondaryNav": {
     "shop": "Магазин",
     "shopProducts": "Товары",
-    "shopCategories": "Категории"
+    "shopCategories": "Категории",
+    "shopOrders": "Заказы",
+    "shopPromoCodes": "Промокоды",
+    "shopCustomers": "Клиенты",
+    "shopBanners": "Баннеры",
+    "shopPages": "Страницы",
+    "shopSettings": "Настройки",
+    "shopReports": "Отчёты"
   },
   "shopAdmin": {
     "categories": {
@@ -333,6 +340,132 @@
       "customSizePlaceholder": "напр. XXS, 44",
       "add": "Добавить",
       "empty": "Товаров пока нет"
+    },
+    "orders": {
+      "title": "Заказы",
+      "search": "Поиск по номеру, email, телефону, имени…",
+      "statusAll": "Все статусы",
+      "number": "Заказ",
+      "customer": "Клиент",
+      "total": "Итого",
+      "createdAt": "Создан",
+      "statusHeader": "Статус",
+      "deliveryHeader": "Доставка",
+      "viewDetail": "Подробнее",
+      "updateStatus": "Изменить статус",
+      "statusNote": "Примечание (необязательно)",
+      "refund": "Возврат",
+      "confirmRefund": "Вернуть всю сумму заказа?",
+      "refunded": "Заказ возвращён",
+      "saved": "Сохранено",
+      "lineItems": "Позиции",
+      "contactInfo": "Контакт",
+      "deliveryInfo": "Доставка",
+      "paymentInfo": "Оплата",
+      "noOrders": "Заказов пока нет",
+      "status": {
+        "new": "Новый",
+        "payment_pending": "Ожидает оплаты",
+        "paid": "Оплачен",
+        "processing": "В обработке",
+        "shipped": "Отправлен",
+        "delivered": "Доставлен",
+        "cancelled": "Отменён",
+        "refunded": "Возвращён"
+      },
+      "delivery": {
+        "courier_yerevan": "Курьер (Ереван)",
+        "haypost": "Haypost",
+        "pickup": "Самовывоз"
+      }
+    },
+    "promoCodes": {
+      "title": "Промокоды",
+      "new": "Новый промокод",
+      "code": "Код",
+      "type": "Тип",
+      "value": "Значение",
+      "percent": "Процент",
+      "fixed": "Фикс",
+      "minOrder": "Мин. заказ",
+      "maxUsages": "Макс. использований",
+      "usedCount": "Использовано",
+      "expiresAt": "Истекает",
+      "active": "Активен",
+      "save": "Сохранить",
+      "saved": "Сохранено",
+      "deleted": "Удалено",
+      "confirmDelete": "Удалить этот промокод?",
+      "noPromoCodes": "Промокодов пока нет"
+    },
+    "customers": {
+      "title": "Клиенты",
+      "search": "Поиск по email, имени, телефону…",
+      "email": "Email",
+      "name": "Имя",
+      "phone": "Телефон",
+      "lastLogin": "Последний вход",
+      "noCustomers": "Клиентов пока нет",
+      "orders": "Заказы",
+      "noOrders": "Заказов пока нет"
+    },
+    "banners": {
+      "title": "Баннеры",
+      "new": "Новый баннер",
+      "placement": "Размещение",
+      "sortOrder": "Порядок",
+      "active": "Активен",
+      "saved": "Сохранено",
+      "deleted": "Удалено",
+      "confirmDelete": "Удалить этот баннер?",
+      "noBanners": "Баннеров пока нет",
+      "placements": {
+        "home_hero": "Главный герой",
+        "home_story": "История на главной",
+        "announcement": "Объявление",
+        "catalog_top": "Верх каталога"
+      }
+    },
+    "pages": {
+      "title": "Страницы",
+      "new": "Новая страница",
+      "slug": "Slug",
+      "active": "Активна",
+      "body": "Содержимое",
+      "saved": "Сохранено",
+      "deleted": "Удалено",
+      "confirmDelete": "Удалить эту страницу?",
+      "noPages": "Страниц пока нет"
+    },
+    "settings": {
+      "title": "Настройки магазина",
+      "deliveryPrices": "Стоимость доставки",
+      "courierYerevan": "Курьер (Ереван)",
+      "haypost": "Haypost",
+      "freeDeliveryThreshold": "Порог бесплатной доставки",
+      "pickupAddress": "Адрес самовывоза",
+      "defaultMtodays": "Дней пошива по умолчанию",
+      "lowStockThreshold": "Порог низкого остатка",
+      "orderNumberPrefix": "Префикс номера заказа",
+      "notifications": "Уведомления",
+      "notificationEmails": "Email для уведомлений",
+      "notificationTelegram": "Telegram chat ID",
+      "save": "Сохранить",
+      "saved": "Настройки сохранены"
+    },
+    "reports": {
+      "title": "Отчёты",
+      "totalOrders": "Всего заказов",
+      "totalRevenue": "Общий доход",
+      "thisMonth": "в этом месяце",
+      "revenueByDay": "Доход по дням (последние 30 дней)",
+      "ordersByStatus": "Заказы по статусам",
+      "topProducts": "Топ товаров",
+      "downloadCsv": "Скачать CSV",
+      "loading": "Загрузка…",
+      "productName": "Товар",
+      "count": "Кол-во",
+      "revenue": "Доход"
     }
   }
 }

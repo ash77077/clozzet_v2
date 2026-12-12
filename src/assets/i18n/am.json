@@ -406,7 +406,14 @@
     "hr": "HR",
     "shop": "Խանութ",
     "shopProducts": "Ապրանքներ",
-    "shopCategories": "Կատեգորիաներ"
+    "shopCategories": "Կատեգորիաներ",
+    "shopOrders": "Պատվերներ",
+    "shopPromoCodes": "Պրոմոկոդեր",
+    "shopCustomers": "Հաճախորդներ",
+    "shopBanners": "Բաններներ",
+    "shopPages": "Էջեր",
+    "shopSettings": "Կարգավորումներ",
+    "shopReports": "Հաշվետվություններ"
   },
   "shopAdmin": {
     "categories": {
@@ -502,6 +509,132 @@
       "customSizePlaceholder": "օր. XXS, 44",
       "add": "Ավելացնել",
       "empty": "Ապրանքներ դեռ չկան"
+    },
+    "orders": {
+      "title": "Պատվերներ",
+      "search": "Փնտրել ըստ համարի, էլ. փոստի, հեռախոսի, անվան…",
+      "statusAll": "Բոլոր կարգավիճակները",
+      "number": "Պատվեր",
+      "customer": "Հաճախորդ",
+      "total": "Ընդամենը",
+      "createdAt": "Ստեղծվել է",
+      "statusHeader": "Կարգավիճակ",
+      "deliveryHeader": "Առաքում",
+      "viewDetail": "Մանրամասներ",
+      "updateStatus": "Թարմացնել կարգավիճակը",
+      "statusNote": "Նշում (ոչ պարտադիր)",
+      "refund": "Վերադարձնել",
+      "confirmRefund": "Վերադարձնե՞լ ամբողջ գումարը:",
+      "refunded": "Պատվերը վերադարձված է",
+      "saved": "Պահպանված է",
+      "lineItems": "Ապրանքներ",
+      "contactInfo": "Կապ",
+      "deliveryInfo": "Առաքում",
+      "paymentInfo": "Վճարում",
+      "noOrders": "Պատվերներ դեռ չկան",
+      "status": {
+        "new": "Նոր",
+        "payment_pending": "Վճարումը սպասման մեջ է",
+        "paid": "Վճարված է",
+        "processing": "Մշակվում է",
+        "shipped": "Առաքված է",
+        "delivered": "Հանձնվել է",
+        "cancelled": "Չեղարկված է",
+        "refunded": "Վերադարձված է"
+      },
+      "delivery": {
+        "courier_yerevan": "Երևան, կուրիեր",
+        "haypost": "Հայփոստ",
+        "pickup": "Վերցնել ինքնուրույն"
+      }
+    },
+    "promoCodes": {
+      "title": "Պրոմոկոդեր",
+      "new": "Նոր պրոմոկոդ",
+      "code": "Կոդ",
+      "type": "Տիպ",
+      "value": "Արժեք",
+      "percent": "Տոկոս",
+      "fixed": "Ֆիքսված",
+      "minOrder": "Նվազագույն պատվեր",
+      "maxUsages": "Առավելագույն օգտագործում",
+      "usedCount": "Օգտագործված",
+      "expiresAt": "Ժամկետը մինչ",
+      "active": "Ակտիվ",
+      "save": "Պահպանել",
+      "saved": "Պահպանված է",
+      "deleted": "Ջնջված է",
+      "confirmDelete": "Ջնջե՞լ այս պրոմոկոդը:",
+      "noPromoCodes": "Պրոմոկոդեր դեռ չկան"
+    },
+    "customers": {
+      "title": "Հաճախորդներ",
+      "search": "Փնտրել ըստ էլ. փոստի, անվան, հեռախոսի…",
+      "email": "Էլ. փոստ",
+      "name": "Անուն",
+      "phone": "Հեռախոս",
+      "lastLogin": "Վերջին մուտքը",
+      "noCustomers": "Հաճախորդներ դեռ չկան",
+      "orders": "Պատվերներ",
+      "noOrders": "Պատվերներ դեռ չկան"
+    },
+    "banners": {
+      "title": "Բաններներ",
+      "new": "Նոր բանների",
+      "placement": "Տեղադրում",
+      "sortOrder": "Հերթականություն",
+      "active": "Ակտիվ",
+      "saved": "Պահպանված է",
+      "deleted": "Ջնջված է",
+      "confirmDelete": "Ջնջե՞լ այս բանները:",
+      "noBanners": "Բաններներ դեռ չկան",
+      "placements": {
+        "home_hero": "Գլխավոր էջի հերոս",
+        "home_story": "Գլխավոր էջի պատմություն",
+        "announcement": "Հայտարարություն",
+        "catalog_top": "Կատալոգի վերև"
+      }
+    },
+    "pages": {
+      "title": "Էջեր",
+      "new": "Նոր էջ",
+      "slug": "Slug",
+      "active": "Ակտիվ",
+      "body": "Բովանդակություն",
+      "saved": "Պահպանված է",
+      "deleted": "Ջնջված է",
+      "confirmDelete": "Ջնջե՞լ այս էջը:",
+      "noPages": "Էջեր դեռ չկան"
+    },
+    "settings": {
+      "title": "Խանութի կարգավորումներ",
+      "deliveryPrices": "Առաքման արժեքներ",
+      "courierYerevan": "Կուրիեր (Երևան)",
+      "haypost": "Հայփոստ",
+      "freeDeliveryThreshold": "Անվճար առաքման շեմ",
+      "pickupAddress": "Վերցման հասցե",
+      "defaultMtodays": "Պատրաստման օրերը լռելյայն",
+      "lowStockThreshold": "Քիչ մնացորդի շեմ",
+      "orderNumberPrefix": "Պատվերի համարի նախածանց",
+      "notifications": "Ծանուցումներ",
+      "notificationEmails": "Ծանուցումների էլ. փոստեր",
+      "notificationTelegram": "Telegram chat ID-ներ",
+      "save": "Պահպանել",
+      "saved": "Կարգավորումները պահպանված են"
+    },
+    "reports": {
+      "title": "Հաշվետվություններ",
+      "totalOrders": "Ընդամենը պատվերներ",
+      "totalRevenue": "Ընդամենը հասույթ",
+      "thisMonth": "այս ամիս",
+      "revenueByDay": "Հասույթ ըստ օրերի (վերջին 30 օր)",
+      "ordersByStatus": "Պատվերները ըստ կարգավիճակի",
+      "topProducts": "Լավագույն ապրանքները",
+      "downloadCsv": "Ներբեռնել CSV",
+      "loading": "Բեռնվում է…",
+      "productName": "Ապրանք",
+      "count": "Քանակ",
+      "revenue": "Հասույթ"
     }
   },
   "customers": {

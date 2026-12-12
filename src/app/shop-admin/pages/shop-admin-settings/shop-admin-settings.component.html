@@ -1,0 +1,107 @@
+<div class="shop-admin-page">
+  <p-toast position="top-right"></p-toast>
+
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'shopAdmin.settings.title' | translate }}</h1>
+    </div>
+    <p-button
+      icon="pi pi-check"
+      [label]="'shopAdmin.settings.save' | translate"
+      [loading]="saving()"
+      (onClick)="save()"
+    ></p-button>
+  </header>
+
+  @if (loading()) {
+    <div class="muted">{{ 'common.loading' | translate }}</div>
+  }
+
+  <form [formGroup]="form">
+    <div class="editor-card">
+      <h3 class="editor-card-title">{{ 'shopAdmin.settings.deliveryPrices' | translate }}</h3>
+      <div class="grid-2" formGroupName="deliveryPrices">
+        <div class="field">
+          <label>{{ 'shopAdmin.settings.courierYerevan' | translate }}</label>
+          <p-inputnumber formControlName="courier_yerevan" [min]="0"></p-inputnumber>
+        </div>
+        <div class="field">
+          <label>{{ 'shopAdmin.settings.haypost' | translate }}</label>
+          <p-inputnumber formControlName="haypost" [min]="0"></p-inputnumber>
+        </div>
+      </div>
+      <div class="field">
+        <label>{{ 'shopAdmin.settings.freeDeliveryThreshold' | translate }}</label>
+        <p-inputnumber formControlName="freeDeliveryThreshold" [min]="0"></p-inputnumber>
+      </div>
+    </div>
+
+    <div class="editor-card">
+      <h3 class="editor-card-title">{{ 'shopAdmin.settings.pickupAddress' | translate }}</h3>
+      <div class="grid-2" formGroupName="pickupAddress">
+        <div class="field">
+          <label>Հայերեն (HY)</label>
+          <input pInputText formControlName="hy" />
+        </div>
+        <div class="field">
+          <label>English (EN)</label>
+          <input pInputText formControlName="en" />
+        </div>
+        <div class="field">
+          <label>Русский (RU)</label>
+          <input pInputText formControlName="ru" />
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-card">
+      <h3 class="editor-card-title">General</h3>
+      <div class="grid-2">
+        <div class="field">
+          <label>{{ 'shopAdmin.settings.defaultMtodays' | translate }}</label>
+          <p-inputnumber formControlName="defaultMadeToOrderDays" [min]="0"></p-inputnumber>
+        </div>
+        <div class="field">
+          <label>{{ 'shopAdmin.settings.lowStockThreshold' | translate }}</label>
+          <p-inputnumber formControlName="lowStockThreshold" [min]="0"></p-inputnumber>
+        </div>
+        <div class="field">
+          <label>{{ 'shopAdmin.settings.orderNumberPrefix' | translate }}</label>
+          <input pInputText formControlName="orderNumberPrefix" />
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-card">
+      <h3 class="editor-card-title">{{ 'shopAdmin.settings.notifications' | translate }}</h3>
+      <div class="grid-2" formGroupName="notifications">
+        <div class="field">
+          <label>{{ 'shopAdmin.settings.notificationEmails' | translate }}</label>
+          <p-autocomplete
+            formControlName="emails"
+            [multiple]="true"
+            [typeahead]="false"
+            [dropdown]="false"
+            [forceSelection]="false"
+            [suggestions]="[]"
+            inputStyleClass="w-full"
+          ></p-autocomplete>
+          <small class="muted">Press Enter to add</small>
+        </div>
+        <div class="field">
+          <label>{{ 'shopAdmin.settings.notificationTelegram' | translate }}</label>
+          <p-autocomplete
+            formControlName="telegramChatIds"
+            [multiple]="true"
+            [typeahead]="false"
+            [dropdown]="false"
+            [forceSelection]="false"
+            [suggestions]="[]"
+            inputStyleClass="w-full"
+          ></p-autocomplete>
+          <small class="muted">Press Enter to add</small>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
