@@ -15,7 +15,8 @@ const PUBLIC_ENDPOINTS = [
 ];
 
 function isPublic(url: string): boolean {
-  return PUBLIC_ENDPOINTS.some(e => url.includes(e) && !url.includes('/admin/'));
+  if (url.includes('/shop-admin/') || url.includes('/admin/')) return false;
+  return PUBLIC_ENDPOINTS.some(e => url.includes(e));
 }
 
 function addToken(req: HttpRequest<unknown>, token: string): HttpRequest<unknown> {
