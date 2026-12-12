@@ -1,0 +1,285 @@
+.account-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+  min-height: 60vh;
+}
+
+// ── Sign-in / code card ──────────────────────────────────────
+.account-card {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.account-title {
+  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 400;
+  margin: 0 0 8px;
+}
+
+.account-subtitle {
+  color: var(--shop-muted, #6b7280);
+  margin: 0 0 32px;
+  font-size: 15px;
+}
+
+// ── Fields ───────────────────────────────────────────────────
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 20px;
+
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--shop-text, #111);
+  }
+
+  input {
+    padding: 11px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+
+    &:focus { border-color: var(--shop-tuf, #1a1a1a); }
+  }
+}
+
+.fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+
+  .field:last-child { grid-column: 1 / -1; }
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+    .field { grid-column: auto; }
+  }
+}
+
+.field-error {
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.form-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin: -12px 0 16px;
+}
+
+// ── Buttons ──────────────────────────────────────────────────
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px;
+  background: var(--shop-tuf, #1a1a1a);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--shop-tuf, #1a1a1a);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.btn-back {
+  background: none;
+  border: none;
+  color: var(--shop-muted, #6b7280);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 24px;
+  display: inline-block;
+
+  &:hover { color: var(--shop-tuf, #1a1a1a); }
+}
+
+// ── Spinner ──────────────────────────────────────────────────
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// ── Resend ───────────────────────────────────────────────────
+.resend-row {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.resend-timer {
+  font-size: 13px;
+  color: var(--shop-muted, #6b7280);
+}
+
+// ── Logged-in layout ─────────────────────────────────────────
+.account-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 40px;
+  align-items: start;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.account-nav {
+  background: #f9fafb;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.account-nav-user {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.nav-name {
+  font-weight: 600;
+  font-size: 15px;
+  margin: 0 0 2px;
+}
+
+.nav-email {
+  font-size: 13px;
+  color: var(--shop-muted, #6b7280);
+  margin: 0;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--shop-text, #111);
+  transition: background 0.1s;
+
+  &:hover { background: #f0f0f0; }
+  &.active { background: var(--shop-tuf, #1a1a1a); color: #fff; }
+}
+
+.nav-signout {
+  margin-top: 8px;
+  color: #dc2626;
+
+  &:hover { background: #fef2f2; }
+}
+
+.account-content {
+  min-height: 300px;
+}
+
+.section-title {
+  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-size: 24px;
+  font-weight: 400;
+  margin: 0 0 24px;
+}
+
+// ── Orders ───────────────────────────────────────────────────
+.orders-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.order-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: #f9fafb;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover { background: #f0f0f0; }
+}
+
+.order-row-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.order-number { font-weight: 500; font-size: 15px; }
+.order-date { font-size: 12px; color: var(--shop-muted, #6b7280); }
+
+.order-row-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.order-total { font-size: 15px; font-weight: 500; }
+
+// ── Status chips ─────────────────────────────────────────────
+.order-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+
+  &.status-new, &.status-pending { background: #fef3c7; color: #92400e; }
+  &.status-paid, &.status-delivered { background: #d1fae5; color: #065f46; }
+  &.status-processing, &.status-shipped { background: #dbeafe; color: #1e40af; }
+  &.status-cancelled, &.status-refunded { background: #fee2e2; color: #991b1b; }
+}
+
+.empty-orders, .loading-text { color: var(--shop-muted, #6b7280); font-size: 15px; }
+
+// ── Order detail ─────────────────────────────────────────────
+.order-date-detail { font-size: 13px; color: var(--shop-muted, #6b7280); margin: 8px 0 20px; }
+
+.order-lines {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.order-total-detail { font-size: 15px; }

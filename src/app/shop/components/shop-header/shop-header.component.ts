@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, afterNextRender, effect, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, afterNextRender, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { cartCount, loadCartFromStorage } from '../../store/cart.store';
+import { ShopAuthService, isShopLoggedIn } from '../../services/shop-auth.service';
 
 @Component({
   selector: 'app-shop-header',
@@ -12,23 +13,25 @@ import { cartCount, loadCartFromStorage } from '../../store/cart.store';
   styleUrls: ['./shop-header.component.scss'],
 })
 export class ShopHeaderComponent {
+  private readonly shopAuth = inject(ShopAuthService);
+
   readonly cartCount = signal(0);
   readonly mobileMenuOpen = signal(false);
   readonly currentLang = signal<'hy' | 'en' | 'ru'>('hy');
+  // SSR always renders guest state; hydrated after afterNextRender
+  readonly isLoggedIn = signal(false);
 
   constructor() {
-    // SSR-safe: hydrate cart from localStorage once in the browser, then
-    // keep the local count signal in sync with the shared cart store.
     afterNextRender(() => {
       loadCartFromStorage();
+      this.shopAuth.loadFromStorage();
       this.cartCount.set(cartCount());
+      this.isLoggedIn.set(isShopLoggedIn());
     });
 
-    // Effect runs in this component's injection context, so it is torn down
-    // when the header is destroyed. During SSR the computed `cartCount()`
-    // returns 0 from an empty signal, which matches initial state.
     effect(() => {
       this.cartCount.set(cartCount());
+      this.isLoggedIn.set(isShopLoggedIn());
     });
   }
 

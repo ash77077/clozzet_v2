@@ -1783,7 +1783,17 @@
       "continueShopping": "Continue shopping",
       "notFound": "Order not found.",
       "notFoundTitle": "Order not found",
-      "linesTitle": "Items"
+      "linesTitle": "Items",
+      "status": {
+        "new": "New",
+        "payment_pending": "Awaiting payment",
+        "paid": "Paid",
+        "processing": "Processing",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled",
+        "refunded": "Refunded"
+      }
     },
     "marzes": {
       "yerevan": "Yerevan",
@@ -1799,10 +1809,27 @@
       "vayots_dzor": "Vayots Dzor"
     },
     "account": {
-      "title": "Account",
+      "title": "My account",
+      "subtitle": "Sign in with your email to access your orders and profile.",
+      "email": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "sendCode": "Send code",
+      "enterCode": "Enter verification code",
+      "codeSentTo": "We sent a 6-digit code to",
+      "code": "Verification code",
+      "codePlaceholder": "123456",
+      "verify": "Verify",
+      "resend": "Resend code",
+      "resendIn": "Resend in {{seconds}}s",
+      "invalidCode": "Invalid or expired code. Please try again.",
+      "tooManyAttempts": "Too many attempts. Please request a new code.",
+      "codeSendError": "Could not send the code. Please try again.",
+      "profile": "Profile",
       "orders": "My orders",
       "signIn": "Sign in",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "noOrders": "You have no orders yet.",
+      "backToOrders": "Back to orders"
     },
     "notFound": "Page not found"
   }

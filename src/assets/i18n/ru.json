@@ -184,7 +184,17 @@
       "continueShopping": "Продолжить покупки",
       "notFound": "Заказ не найден.",
       "notFoundTitle": "Заказ не найден",
-      "linesTitle": "Товары"
+      "linesTitle": "Товары",
+      "status": {
+        "new": "Новый",
+        "payment_pending": "Ожидание оплаты",
+        "paid": "Оплачен",
+        "processing": "В обработке",
+        "shipped": "Отправлен",
+        "delivered": "Доставлен",
+        "cancelled": "Отменён",
+        "refunded": "Возврат"
+      }
     },
     "marzes": {
       "yerevan": "Ереван",
@@ -200,10 +210,27 @@
       "vayots_dzor": "Вайоц Дзор"
     },
     "account": {
-      "title": "Аккаунт",
+      "title": "Мой аккаунт",
+      "subtitle": "Войдите через email, чтобы управлять заказами и профилем.",
+      "email": "Email",
+      "emailPlaceholder": "you@example.com",
+      "sendCode": "Отправить код",
+      "enterCode": "Введите код подтверждения",
+      "codeSentTo": "Мы отправили 6-значный код на",
+      "code": "Код подтверждения",
+      "codePlaceholder": "123456",
+      "verify": "Подтвердить",
+      "resend": "Отправить снова",
+      "resendIn": "Повтор через {{seconds}}с",
+      "invalidCode": "Неверный или просроченный код. Попробуйте снова.",
+      "tooManyAttempts": "Слишком много попыток. Запросите новый код.",
+      "codeSendError": "Не удалось отправить код. Попробуйте снова.",
+      "profile": "Профиль",
       "orders": "Мои заказы",
       "signIn": "Войти",
-      "signOut": "Выйти"
+      "signOut": "Выйти",
+      "noOrders": "У вас пока нет заказов.",
+      "backToOrders": "К списку заказов"
     },
     "notFound": "Страница не найдена"
   },

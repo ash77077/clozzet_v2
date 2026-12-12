@@ -12,7 +12,7 @@ Statuses: TODO · IN PROGRESS · DONE · BLOCKED: <reason>
 | 05 | Storefront: product page + SEO for products | DONE | 2026-12-11 14:30 | 2026-12-11 15:30 |
 | 06 | Cart, checkout, orders backend, promo codes | DONE | 2026-12-11 15:35 | 2026-12-11 16:30 |
 | 07 | Payments: ACBA vPOS + mock provider | BLOCKED: live ACBA credentials needed — mock flow complete | 2026-12-11 16:35 | 2026-12-11 17:15 |
-| 08 | Customer accounts: Google, Apple, email code | TODO | | |
+| 08 | Customer accounts: Google, Apple, email code | IN PROGRESS | 2026-12-12 19:00 | |
 | 09 | Admin: orders, promo, customers, banners, pages, settings, reports, notifications | TODO | | |
 | 10 | SEO, fiscal stub, performance, accessibility, final QA | TODO | | |
 

@@ -1714,7 +1714,17 @@
       "continueShopping": "Շարունակել գնումները",
       "notFound": "Պատվերը չի գտնվել։",
       "notFoundTitle": "Պատվերը չի գտնվել",
-      "linesTitle": "Ապրանքներ"
+      "linesTitle": "Ապրանքներ",
+      "status": {
+        "new": "Նոր",
+        "payment_pending": "Սպասվում է վճարում",
+        "paid": "Վճարված",
+        "processing": "Մշակվում է",
+        "shipped": "Ուղարկված",
+        "delivered": "Հասցված",
+        "cancelled": "Չեղարկված",
+        "refunded": "Վերադարձված"
+      }
     },
     "marzes": {
       "yerevan": "Երևան",
@@ -1730,10 +1740,27 @@
       "vayots_dzor": "Վայոց Ձոր"
     },
     "account": {
-      "title": "Հաշիվ",
+      "title": "Իմ հաշիվը",
+      "subtitle": "Մուտք գործեք ձեր էլ. փոստով՝ պատվերները և պրոֆիլը կառավարելու համար։",
+      "email": "Էլ. փոստ",
+      "emailPlaceholder": "you@example.com",
+      "sendCode": "Ուղարկել կոդ",
+      "enterCode": "Մուտքագրեք հաստատման կոդ",
+      "codeSentTo": "6-նիշ կոդ ուղարկվեց հասցեին",
+      "code": "Հաստատման կոդ",
+      "codePlaceholder": "123456",
+      "verify": "Հաստատել",
+      "resend": "Նորից ուղարկել",
+      "resendIn": "Նորից ուղարկել {{seconds}}վ-ից",
+      "invalidCode": "Սխալ կամ ժամկետանց կոդ։ Կրկին փորձեք։",
+      "tooManyAttempts": "Չափազանց շատ փորձ։ Խնդրեք նոր կոդ։",
+      "codeSendError": "Կոդ ուղարկել չհաջողվեց։ Կրկին փորձեք։",
+      "profile": "Պրոֆիլ",
       "orders": "Իմ պատվերները",
       "signIn": "Մուտք",
-      "signOut": "Ելք"
+      "signOut": "Ելք",
+      "noOrders": "Պատվերներ դեռ չկան։",
+      "backToOrders": "Վերադառնալ պատվերներ"
     },
     "notFound": "Էջը չի գտնվել"
   }
