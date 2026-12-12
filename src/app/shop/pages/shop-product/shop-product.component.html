@@ -1,0 +1,361 @@
+@if (product(); as p) {
+  <article class="product-page">
+    <div class="product-layout">
+      <!-- ================= GALLERY ================= -->
+      <section class="product-gallery" aria-label="Product images">
+        <!-- Desktop thumbnail strip + main image -->
+        <div class="gallery-thumbs" role="tablist" aria-label="Gallery thumbnails">
+          @for (img of selectedColorImages(); track img.url; let i = $index) {
+            <button
+              type="button"
+              class="gallery-thumb"
+              role="tab"
+              [class.is-active]="galleryIndex() === i"
+              [attr.aria-selected]="galleryIndex() === i"
+              [attr.aria-label]="'Image ' + (i + 1)"
+              (click)="changeGallery(i)"
+            >
+              <img
+                [src]="img.url"
+                [alt]="loc(img.alt) || productName()"
+                [width]="img.width || 80"
+                [height]="img.height || 100"
+                loading="lazy"
+              />
+            </button>
+          }
+        </div>
+
+        @if (mainImage(); as img) {
+          <div class="gallery-main">
+            <button
+              type="button"
+              class="gallery-main-btn"
+              (click)="openZoom(galleryIndex())"
+              [attr.aria-label]="loc(img.alt) || productName()"
+            >
+              <img
+                class="gallery-main-img"
+                [src]="img.url"
+                [alt]="loc(img.alt) || productName()"
+                [width]="img.width || 800"
+                [height]="img.height || 1000"
+              />
+            </button>
+          </div>
+        } @else {
+          <div class="gallery-main gallery-main--empty" aria-hidden="true"></div>
+        }
+
+        <!-- Mobile carousel (hidden on desktop) -->
+        <div class="gallery-mobile" aria-hidden="false">
+          <div class="gallery-mobile-track">
+            @for (img of selectedColorImages(); track img.url; let i = $index) {
+              <img
+                class="gallery-mobile-img"
+                [src]="img.url"
+                [alt]="loc(img.alt) || productName()"
+                [width]="img.width || 800"
+                [height]="img.height || 1000"
+                loading="lazy"
+              />
+            }
+          </div>
+          @if (selectedColorImages().length > 1) {
+            <div class="gallery-mobile-dots" aria-hidden="true">
+              @for (img of selectedColorImages(); track img.url; let i = $index) {
+                <span
+                  class="gallery-mobile-dot"
+                  [class.is-active]="galleryIndex() === i"
+                ></span>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- ================= INFO ================= -->
+      <aside class="product-info">
+        <nav class="product-breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            @for (node of breadcrumb(); track node.label; let last = $last) {
+              <li>
+                @if (node.url) {
+                  <a [routerLink]="node.url">{{ node.label }}</a>
+                } @else {
+                  <span aria-current="page">{{ node.label }}</span>
+                }
+                @if (!last) {
+                  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                }
+              </li>
+            }
+          </ol>
+        </nav>
+
+        <h1 class="product-name">{{ productName() }}</h1>
+
+        <div class="product-pricing">
+          <app-shop-price class="product-price" [amount]="p.price" />
+          @if (compareAtPrice(); as cmp) {
+            <s class="product-compare">
+              <app-shop-price [amount]="cmp" />
+            </s>
+          }
+        </div>
+
+        <!-- COLORS -->
+        @if (p.colors.length) {
+          <fieldset class="color-picker">
+            <legend>
+              <span class="color-picker-label">{{ 'shop.product.colorLabel' | translate }}:</span>
+              <span class="color-picker-value">{{ selectedColorName() }}</span>
+            </legend>
+            <div class="color-picker-grid" role="radiogroup">
+              @for (c of p.colors; track c.key) {
+                <button
+                  type="button"
+                  class="color-swatch"
+                  role="radio"
+                  [attr.aria-checked]="selectedColorKey() === c.key"
+                  [class.is-active]="selectedColorKey() === c.key"
+                  [attr.aria-label]="loc(c.name)"
+                  [title]="loc(c.name)"
+                  (click)="selectColor(c.key)"
+                >
+                  <span class="color-swatch-dot" [style.background]="c.hex"></span>
+                </button>
+              }
+            </div>
+          </fieldset>
+        }
+
+        <!-- SIZES -->
+        @if (p.sizes.length) {
+          <fieldset class="size-picker">
+            <div class="size-picker-header">
+              <legend>{{ 'shop.product.sizeLabel' | translate }}</legend>
+              <button
+                type="button"
+                class="size-picker-guide"
+                (click)="toggleSizeGuide()"
+              >
+                {{ 'shop.product.sizeGuide' | translate }}
+              </button>
+            </div>
+            <div class="size-picker-grid" role="radiogroup">
+              @for (size of p.sizes; track size) {
+                <button
+                  type="button"
+                  class="size-chip"
+                  role="radio"
+                  [attr.aria-checked]="selectedSize() === size"
+                  [class.is-active]="selectedSize() === size"
+                  [class.is-out]="stockForSize(size) === 0"
+                  (click)="selectSize(size)"
+                >
+                  {{ size }}
+                </button>
+              }
+            </div>
+          </fieldset>
+        }
+
+        <!-- AVAILABILITY -->
+        <div class="availability-box" [attr.data-state]="availability()">
+          @switch (availability()) {
+            @case ('in_stock') {
+              <span>{{ 'shop.product.inStock' | translate }}</span>
+            }
+            @case ('few') {
+              <span>
+                {{ 'shop.product.fewLeft' | translate: { count: availableCount() } }}
+              </span>
+            }
+            @case ('made_to_order') {
+              <span>
+                {{ 'shop.product.madeToOrder' | translate: { days: madeToOrderDays() } }}
+              </span>
+            }
+            @case ('sold_out') {
+              <span>{{ 'shop.product.soldOut' | translate }}</span>
+            }
+          }
+        </div>
+
+        <!-- QTY + CTA -->
+        <div class="product-cta">
+          <div class="qty-selector" role="group" [attr.aria-label]="'shop.product.qty' | translate">
+            <button
+              type="button"
+              class="qty-btn"
+              (click)="changeQty(-1)"
+              [disabled]="qty() <= 1"
+              aria-label="Decrease quantity"
+            >−</button>
+            <span class="qty-value" aria-live="polite">{{ qty() }}</span>
+            <button
+              type="button"
+              class="qty-btn"
+              (click)="changeQty(1)"
+              [disabled]="qty() >= 99"
+              aria-label="Increase quantity"
+            >+</button>
+          </div>
+          <button
+            type="button"
+            class="cta-btn"
+            [disabled]="!canAddToCart()"
+            (click)="addToCart()"
+          >
+            {{ ctaLabelKey() | translate }}
+          </button>
+        </div>
+
+        @if (addedToCart()) {
+          <div class="cart-confirm" role="status" aria-live="polite">
+            <span>{{ 'shop.product.addedToCart' | translate }}</span>
+            <a [routerLink]="['/', lang, 'shop', 'cart']">
+              {{ 'shop.product.viewCart' | translate }}
+            </a>
+          </div>
+        }
+
+        <!-- ACCORDIONS — native <details> keeps state SSR-friendly. -->
+        <div class="product-accordions">
+          @if (loc(p.description)) {
+            <details class="product-accordion" open>
+              <summary>{{ 'shop.product.descriptionTitle' | translate }}</summary>
+              <div class="product-accordion-body">
+                <p>{{ loc(p.description) }}</p>
+              </div>
+            </details>
+          }
+
+          @if (loc(p.composition) || loc(p.care)) {
+            <details class="product-accordion">
+              <summary>{{ 'shop.product.compositionTitle' | translate }}</summary>
+              <div class="product-accordion-body">
+                @if (loc(p.composition)) {
+                  <p>{{ loc(p.composition) }}</p>
+                }
+                @if (loc(p.care)) {
+                  <p>{{ loc(p.care) }}</p>
+                }
+              </div>
+            </details>
+          }
+
+          <details class="product-accordion">
+            <summary>{{ 'shop.product.deliveryTitle' | translate }}</summary>
+            <div class="product-accordion-body">
+              <p>{{ 'shop.services.courier.desc' | translate }}</p>
+              <p>{{ 'shop.services.haypost.desc' | translate }}</p>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </div>
+
+    <!-- COMPLETE THE LOOK -->
+    @if (relatedProducts().length) {
+      <section class="related-products" aria-labelledby="related-title">
+        <h2 id="related-title" class="related-title">
+          {{ 'shop.product.relatedTitle' | translate }}
+        </h2>
+        <div class="related-grid">
+          @for (rp of relatedProducts(); track rp._id) {
+            <app-shop-product-card
+              [product]="rp"
+              [lang]="lang"
+              [categorySlug]="loc(rp.categorySlug) || categorySlug"
+            />
+          }
+        </div>
+      </section>
+    }
+  </article>
+
+  <!-- Mobile sticky CTA bar -->
+  <div class="mobile-cta-bar" role="region" aria-label="Add to cart">
+    <span class="mobile-cta-price">
+      <app-shop-price [amount]="p.price" />
+    </span>
+    <button
+      type="button"
+      class="mobile-cta-btn"
+      [disabled]="!canAddToCart()"
+      (click)="addToCart()"
+    >
+      {{ ctaLabelKey() | translate }}
+    </button>
+  </div>
+
+  <!-- Full-screen image zoom overlay -->
+  @if (isZoomed()) {
+    <div class="zoom-overlay" role="dialog" aria-modal="true" aria-label="Image zoom">
+      <button
+        type="button"
+        class="zoom-close"
+        (click)="closeZoom()"
+        aria-label="Close zoom"
+      >×</button>
+      @if (selectedColorImages().length > 1) {
+        <button
+          type="button"
+          class="zoom-nav zoom-nav--prev"
+          (click)="prevImage()"
+          aria-label="Previous image"
+        >‹</button>
+        <button
+          type="button"
+          class="zoom-nav zoom-nav--next"
+          (click)="nextImage()"
+          aria-label="Next image"
+        >›</button>
+      }
+      @if (mainImage(); as img) {
+        <img
+          class="zoom-img"
+          [src]="img.url"
+          [alt]="loc(img.alt) || productName()"
+        />
+      }
+    </div>
+  }
+
+  <!-- Size guide side drawer -->
+  @if (sizeDrawerOpen()) {
+    <div class="size-guide-drawer" role="dialog" aria-modal="true" aria-label="Size guide">
+      <div class="size-guide-backdrop" (click)="toggleSizeGuide()"></div>
+      <div class="size-guide-panel">
+        <div class="size-guide-header">
+          <h2>{{ 'shop.product.sizeGuide' | translate }}</h2>
+          <button
+            type="button"
+            class="size-guide-close"
+            (click)="toggleSizeGuide()"
+            aria-label="Close"
+          >×</button>
+        </div>
+        <div class="size-guide-body">
+          @if (sizeGuideContent(); as safe) {
+            <div [innerHTML]="safe"></div>
+          } @else {
+            <p class="size-guide-empty">{{ 'shop.product.sizeGuideEmpty' | translate }}</p>
+          }
+        </div>
+      </div>
+    </div>
+  }
+} @else {
+  <div class="product-skeleton" aria-busy="true" aria-live="polite">
+    <div class="product-skeleton-gallery"></div>
+    <div class="product-skeleton-info">
+      <div class="skel skel-title"></div>
+      <div class="skel skel-price"></div>
+      <div class="skel skel-row"></div>
+      <div class="skel skel-row"></div>
+    </div>
+  </div>
+}

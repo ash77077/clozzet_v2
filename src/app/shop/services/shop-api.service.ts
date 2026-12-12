@@ -63,6 +63,7 @@ export interface ShopProductCard {
   name: Localized;
   slug: Localized;
   categoryId: string;
+  categorySlug?: Localized;
   price: number;
   compareAtPrice?: number;
   status: string;
@@ -80,6 +81,25 @@ export interface ShopProductList {
   page: number;
   limit: number;
   totalPages: number;
+}
+
+export interface ShopProductDetail extends ShopProductCard {
+  description?: Localized;
+  composition?: Localized;
+  care?: Localized;
+  madeToOrderDays?: number;
+  tags?: string[];
+  relatedProducts?: ShopProductCard[];
+  category?: { _id: string; name: Localized; slug: Localized };
+  seo?: { title?: Localized; description?: Localized };
+}
+
+export interface ShopPageContent {
+  id: string;
+  slug: string;
+  title: string;
+  body: string;
+  isActive: boolean;
 }
 
 export interface ShopPublicSettings {
@@ -101,6 +121,108 @@ export interface ProductFilters {
   page?: number;
   limit?: number;
   isNew?: boolean;
+}
+
+// ----- Checkout / Orders -----
+
+export interface QuoteLineResult {
+  sku: string;
+  colorKey: string;
+  size: string;
+  productId?: string;
+  productName: Localized;
+  colorName: Localized;
+  colorHex: string;
+  image?: ShopImage;
+  unitPrice: number;
+  quantity: number;
+  fulfilment: 'in_stock' | 'made_to_order';
+  error?: string; // 'sold_out' | 'only_N_left' | 'not_found' | 'inactive'
+}
+
+export interface CartQuoteResponse {
+  lines: QuoteLineResult[];
+  subtotal: number;
+  deliveryPrice: number;
+  discountAmount: number;
+  total: number;
+  promoError?: string;
+}
+
+export interface CartQuoteRequest {
+  lines: { sku: string; quantity: number }[];
+  promoCode?: string;
+  deliveryMethod: 'courier_yerevan' | 'haypost' | 'pickup';
+  lang: string;
+}
+
+export interface CreateOrderRequest {
+  lines: { sku: string; quantity: number }[];
+  contact: {
+    firstName: string;
+    lastName: string;
+    phone: string;
+    email: string;
+  };
+  delivery: {
+    method: 'courier_yerevan' | 'haypost' | 'pickup';
+    region?: string;
+    address?: string;
+    city?: string;
+  };
+  promoCode?: string;
+  lang: string;
+}
+
+export interface CreateOrderResponse {
+  orderNumber: string;
+  accessToken: string;
+  paymentRedirectUrl: string;
+}
+
+export interface ShopOrderLine {
+  sku: string;
+  colorKey: string;
+  size: string;
+  productId?: string;
+  productName: Localized;
+  colorName: Localized;
+  colorHex: string;
+  image?: ShopImage;
+  unitPrice: number;
+  quantity: number;
+  fulfilment: 'in_stock' | 'made_to_order';
+}
+
+export interface ShopOrderResponse {
+  orderNumber: string;
+  status: string;
+  lines: ShopOrderLine[];
+  contact: {
+    firstName: string;
+    lastName: string;
+    phone: string;
+    email: string;
+  };
+  delivery: {
+    method: string;
+    region?: string;
+    address?: string;
+    city?: string;
+  };
+  payment: {
+    provider: string;
+    status: 'pending' | 'paid' | 'failed' | 'refunded';
+    paidAt?: string;
+    redirectUrl?: string;
+    transactionId?: string;
+  };
+  subtotal: number;
+  deliveryPrice: number;
+  discountAmount: number;
+  total: number;
+  promoCode?: string;
+  createdAt: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -132,5 +254,40 @@ export class ShopApiService {
 
   getPublicSettings(): Observable<ShopPublicSettings> {
     return this.http.get<ShopPublicSettings>(`${this.base}/shop/settings/public`);
+  }
+
+  getProduct(slug: string, lang: string): Observable<ShopProductDetail> {
+    return this.http.get<ShopProductDetail>(
+      `${this.base}/shop/products/${encodeURIComponent(slug)}`,
+      { params: { lang } },
+    );
+  }
+
+  getPage(slug: string, lang: string): Observable<ShopPageContent> {
+    return this.http.get<ShopPageContent>(
+      `${this.base}/shop/pages/${encodeURIComponent(slug)}`,
+      { params: { lang } },
+    );
+  }
+
+  quoteCart(body: CartQuoteRequest): Observable<CartQuoteResponse> {
+    return this.http.post<CartQuoteResponse>(
+      `${this.base}/shop/cart/quote`,
+      body,
+    );
+  }
+
+  createOrder(body: CreateOrderRequest): Observable<CreateOrderResponse> {
+    return this.http.post<CreateOrderResponse>(
+      `${this.base}/shop/orders`,
+      body,
+    );
+  }
+
+  getOrder(orderNumber: string, token: string): Observable<ShopOrderResponse> {
+    return this.http.get<ShopOrderResponse>(
+      `${this.base}/shop/orders/${encodeURIComponent(orderNumber)}`,
+      { params: { token } },
+    );
   }
 }
