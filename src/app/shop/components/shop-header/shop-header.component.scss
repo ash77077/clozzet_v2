@@ -82,8 +82,8 @@
 
 // Hamburger — only visible < 1024px
 .shop-hamburger {
-  @include s.icon-btn;
   display: none;
+  @include s.icon-btn;
 
   @media (max-width: 1024px) { display: inline-flex; }
 }

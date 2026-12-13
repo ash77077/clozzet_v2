@@ -170,7 +170,8 @@
       "decreaseQty": "Уменьшить количество",
       "increaseQty": "Увеличить количество",
       "selectSizeHint": "Выберите размер",
-      "addedFeedback": "Добавлено в корзину"
+      "addedFeedback": "Добавлено в корзину",
+      "imagePlaceholder": "НЕТ ФОТО"
     },
     "cart": {
       "title": "Корзина",

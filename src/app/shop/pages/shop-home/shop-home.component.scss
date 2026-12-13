@@ -1,410 +1,309 @@
-// All sizing and colour values come from _tokens.scss.
-// No raw hex or px literals here except where a CSS spec requires it.
+@use '../../styles/shared' as s;
 
-// ─── HERO ────────────────────────────────────────────────────────────────────
-.shop-hero {
-  position: relative;
-  background-color: var(--shop-stone);
-  overflow: hidden;
-  // Capped at 70vh so the first section is always reachable above the fold.
-  max-height: 70vh;
-  min-height: 400px;
+// Section rhythm
+$gap: clamp(80px, 9vw, 136px);
 
-  // Responsive aspect-ratio inside the 70vh cap
-  aspect-ratio: 16 / 9;
-  @media (max-width: 1024px) { aspect-ratio: 4 / 3; }
-  @media (max-width: 600px)  { aspect-ratio: 3 / 4; min-height: 360px; }
+// ── HERO TEXT ROW ─────────────────────────────────────────────────────────────
+.home-hero-row {
+  padding: clamp(48px, 6vw, 80px) var(--pad-x) clamp(32px, 4vw, 56px);
 }
 
-.shop-hero--solid {
-  background-color: var(--shop-tuf);
+.home-hero-row-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
   display: flex;
   align-items: flex-end;
+  gap: clamp(24px, 4vw, 56px);
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
 }
 
-.shop-hero-img {
-  position: absolute;
-  inset: 0;
+// Left: big display headline
+.home-hero-headline-col {
+  flex: 1 1 640px;
+}
+
+.home-hero-h1 {
+  font-size: var(--text-hero);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: .92;
+  color: var(--c-ink);
+  margin: 0;
+  max-width: 11ch;
+
+  em { font-style: italic; }
+
+  // Armenian words are longer — lower the min on small screens
+  @media (max-width: 400px) {
+    font-size: clamp(44px, 11vw, 128px);
+  }
+}
+
+// Right: subtitle + CTA, aligned to bottom via flex parent align-items:flex-end
+.home-hero-sub-col {
+  flex: 0 1 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 4px; // fine-align with h1 baseline
+
+  @media (max-width: 768px) {
+    flex: none;
+    width: 100%;
+    padding-bottom: 0;
+  }
+}
+
+.home-hero-sub {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--c-muted);
+  margin: 0;
+}
+
+.home-hero-cta {
+  align-self: flex-start;
+  @include s.btn-primary;
+
+  @media (max-width: 768px) { align-self: stretch; justify-content: center; }
+}
+
+// ── HERO IMAGE ────────────────────────────────────────────────────────────────
+.home-hero-image-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(420px, 52vw, 720px);
+  overflow: hidden;
+  background: var(--c-card);
+}
+
+.home-hero-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
   display: block;
+  // fade-in on load
+  animation: hero-fade 1200ms var(--ease-out) both;
 }
 
-// Soft gradient anchored at the bottom so headline text always passes AA.
-// Lighter than before — only the bottom 50% is dark.
-.shop-hero-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(42, 36, 32, 0.68) 0%,
-    rgba(42, 36, 32, 0.30) 35%,
-    rgba(42, 36, 32, 0.08) 65%,
-    transparent 100%
-  );
-  pointer-events: none;
+@keyframes hero-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-.shop-hero-inner {
-  position: relative;
-  padding: var(--shop-sp-10) var(--shop-px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--shop-sp-3);
-  // Headline lives at the bottom-left — align the content to the end
-  margin-top: auto;
-
-  @media (max-width: 1024px) { padding: var(--shop-sp-8) var(--shop-sp-5); }
-  @media (max-width: 600px)  { padding: var(--shop-sp-6) var(--shop-px-mob); gap: var(--shop-sp-2); }
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-img { animation: none; }
 }
 
-.shop-hero-headline {
-  font-family: var(--shop-font-display);
-  font-size: var(--shop-text-hero);
-  font-weight: var(--shop-fw-hero);
-  line-height: var(--shop-lh-hero);
-  letter-spacing: var(--shop-ls-hero);
-  color: #fff;
-  text-wrap: balance;
-  margin: 0;
-  max-width: 720px;
-
-  em { font-style: italic; }
-}
-
-.shop-hero-headline--solid {
-  color: var(--shop-on-tuf);
-}
-
-// Subtitle only shown when it adds real information.
-// Hidden when it would just repeat the headline (see template comment).
-.shop-hero-sub {
-  font-size: var(--shop-text-sm);
-  color: rgba(255, 255, 255, 0.80);
-  max-width: 480px;
-  margin: 0;
-  line-height: var(--shop-lh-base);
-}
-
-// CTA: text-link style with underline — quieter than a solid button on the hero
-.shop-hero-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: var(--shop-btn-fs);
-  font-weight: var(--shop-btn-fw);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-  letter-spacing: 0.01em;
-  transition: color var(--shop-transition);
-
-  &:focus-visible { outline: var(--shop-focus); outline-offset: 4px; }
-
-  .shop-hero--solid & { color: var(--shop-on-tuf); }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover { color: #fff; text-decoration-thickness: 2px; }
-  }
-}
-
-// ─── SHOP BY TYPE ────────────────────────────────────────────────────────────
-.shop-by-type {
-  border-top: 1px solid var(--shop-line);
-  padding: var(--shop-section-gap) var(--shop-px);
-
-  @media (max-width: 768px) { padding: var(--shop-section-gap-mobile) var(--shop-px-mob); }
-}
-
-.shop-by-type-grid {
-  max-width: var(--shop-max-w);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 3fr 9fr;
-  gap: var(--shop-sp-10);
-  align-items: start;
-
-  @media (max-width: 1024px) { grid-template-columns: 1fr; gap: var(--shop-sp-5); }
-}
-
-.shop-by-type-intro {
-  position: sticky;
-  top: 80px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--shop-sp-2);
-
-  @media (max-width: 1024px) { position: static; }
-}
-
-.shop-by-type-h2 {
-  font-family: var(--shop-font-display);
-  font-size: var(--shop-text-h2);
-  font-weight: var(--shop-fw-h2);
-  letter-spacing: var(--shop-ls-h2);
-  margin: 0;
-  line-height: 1.15;
-}
-
-.shop-by-type-desc {
-  font-size: var(--shop-text-sm);
-  color: var(--shop-muted);
-  margin: 0;
-  max-width: 280px;
-  line-height: var(--shop-lh-base);
-}
-
-.shop-by-type-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.shop-by-type-item {
-  border-bottom: 1px solid var(--shop-line);
-  &:first-child { border-top: 1px solid var(--shop-line); }
-}
-
-.shop-by-type-link {
-  display: flex;
+.home-hero-img-placeholder {
   width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 8px;
-  margin: 0 -8px;
-  text-decoration: none;
-  color: var(--shop-ink);
-  transition: color var(--shop-transition), background-color var(--shop-transition);
+  height: 100%;
+  background: var(--c-card);
+}
 
-  &:focus-visible { outline: var(--shop-focus); outline-offset: 2px; }
+// figcaption chip — bottom right
+.home-hero-figcaption {
+  position: absolute;
+  bottom: 20px;
+  right: var(--pad-x);
+  margin: 0;
 
-  @media (hover: hover) and (pointer: fine) {
-    &:hover { background-color: var(--shop-surface-2); }
-    &:hover .shop-by-type-name { color: var(--shop-tuf); }
-    &:hover .shop-by-type-arrow { color: var(--shop-tuf); }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--c-surface);
+    padding: 10px 16px;
+    border-radius: 2px;
+    font-size: 13px;
   }
 }
 
-.shop-by-type-name {
-  font-family: var(--shop-font-display);
-  font-size: var(--shop-text-cat-row);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  transition: color var(--shop-transition);
+.home-hero-fig-name {
+  color: var(--c-ink);
+  font-weight: 500;
 }
 
-.shop-by-type-arrow {
-  font-size: 20px;
-  color: var(--shop-muted);
-  flex-shrink: 0;
-  transition: color var(--shop-transition);
+.home-hero-fig-cta {
+  color: var(--c-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-size: 12px;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { color: var(--c-accent); }
+  }
 }
 
-// ─── NEW ARRIVALS ─────────────────────────────────────────────────────────────
-.shop-new-arrivals {
-  padding: var(--shop-section-gap) var(--shop-px);
-  border-top: 1px solid var(--shop-line);
-
-  @media (max-width: 768px) { padding: var(--shop-section-gap-mobile) var(--shop-px-mob); }
-}
-
-.shop-new-arrivals-inner {
-  max-width: var(--shop-max-w);
+// ── SHARED SECTION HELPERS ────────────────────────────────────────────────────
+.home-section-inner {
+  max-width: var(--max-w);
   margin: 0 auto;
+  padding: 0 var(--pad-x);
 }
 
-.shop-section-header {
+.home-section-h2 {
+  font-size: var(--text-h2);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--c-ink);
+  margin: 0;
+}
+
+.home-section-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: var(--shop-sp-5);
-  gap: var(--shop-sp-2);
+  gap: 16px;
+  margin-bottom: 40px;
 }
 
-.shop-section-title {
-  font-family: var(--shop-font-display);
-  font-size: var(--shop-text-h2);
-  font-weight: var(--shop-fw-h2);
-  letter-spacing: var(--shop-ls-h2);
-  margin: 0;
-}
-
-.shop-see-all {
-  font-size: var(--shop-text-xs);
-  color: var(--shop-muted);
+.home-see-all {
+  font-size: 13px;
+  color: var(--c-muted);
   text-decoration: underline;
   text-underline-offset: 2px;
   white-space: nowrap;
+  transition: color 160ms;
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover { color: var(--shop-ink); }
+    &:hover { color: var(--c-ink); }
   }
 }
 
-// Grid gap from token; Tailwind gap-6 (24px) used as a utility but overridden
-// on mobile via the token.
-.shop-product-grid {
-  gap: var(--shop-grid-gap) !important;
+// ── SHOP BY CATEGORY ──────────────────────────────────────────────────────────
+.home-categories {
+  border-top: 1px solid var(--c-ink);
+  padding-top: $gap;
+  padding-bottom: $gap;
 }
 
-.shop-new-arrivals-empty {
-  margin: 0;
-  padding: var(--shop-sp-8) 0;
-  text-align: center;
-  color: var(--shop-muted);
-  font-size: var(--shop-text-sm);
+.home-cat-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--c-line);
 }
 
-// ─── STORY ───────────────────────────────────────────────────────────────────
-// No longer full-bleed saturated terracotta.
-// Now: cream background + image, terracotta only for small accents.
-.shop-story {
-  background: var(--shop-bg);
-  border-top: 1px solid var(--shop-line);
+.home-cat-item {
+  border-bottom: 1px solid var(--c-line);
+}
+
+.home-cat-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+  text-decoration: none;
+  color: var(--c-ink);
+  transition: color 160ms var(--ease-out);
+  padding: 0 4px;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { color: var(--c-accent); }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+.home-cat-name {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.home-cat-arrow {
+  flex-shrink: 0;
+  color: var(--c-muted);
+  transition: transform 240ms var(--ease-out), color 160ms;
+
+  .home-cat-link:hover & {
+    transform: translateX(4px);
+    color: var(--c-accent);
+  }
+}
+
+// ── NEW THIS SEASON ───────────────────────────────────────────────────────────
+.home-new {
+  border-top: 1px solid var(--c-line);
+  padding-top: $gap;
+  padding-bottom: $gap;
+}
+
+.home-product-grid {
   display: grid;
-  grid-template-columns: 7fr 5fr;
-
-  @media (max-width: 900px)  { grid-template-columns: 1fr; }
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min, 240px), 1fr));
+  gap: var(--grid-gap-row, 44px) var(--grid-gap-col, 20px);
 }
 
-.shop-story-image {
-  overflow: hidden;
-  // 4:5 portrait is natural for fashion photography
-  aspect-ratio: 4 / 5;
-  background: var(--shop-stone);
+.home-new-empty {
+  margin: 0;
+  padding: 48px 0;
+  color: var(--c-muted);
+  font-size: 14px;
+  text-align: center;
+}
 
-  @media (max-width: 900px) {
-    aspect-ratio: 16 / 9;
-    max-height: 400px;
-    order: -1; // image on top when stacked
+// ── TEAMS BLOCK ───────────────────────────────────────────────────────────────
+.home-teams {
+  border-top: 1px solid var(--c-ink);
+  padding-top: $gap;
+  padding-bottom: $gap;
+  padding-left: var(--pad-x);
+  padding-right: var(--pad-x);
+}
+
+.home-teams-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(32px, 6vw, 80px);
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 24px;
   }
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
 }
 
-.shop-story-image--placeholder {
-  background: var(--shop-surface-2);
+.home-teams-h2 {
+  flex: 1 1 400px;
+  font-size: var(--text-h2);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--c-ink);
+  margin: 0;
 }
 
-.shop-story-content {
-  padding: var(--shop-sp-15) var(--shop-sp-10);
+.home-teams-right {
+  flex: 1 1 400px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: var(--shop-sp-3);
-
-  @media (max-width: 1200px) { padding: var(--shop-sp-10) var(--shop-sp-6); }
-  @media (max-width: 900px)  { padding: var(--shop-sp-6) var(--shop-px-mob); }
+  gap: 24px;
 }
 
-.shop-story-label {
-  font-size: var(--shop-text-label);
-  font-weight: var(--shop-fw-label);
-  letter-spacing: var(--shop-ls-label);
-  text-transform: uppercase;
-  color: var(--shop-tuf);
+.home-teams-text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--c-muted);
   margin: 0;
+  max-width: 400px;
 }
 
-.shop-story-headline {
-  font-family: var(--shop-font-display);
-  font-size: clamp(28px, 3.5vw, 44px);
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: -0.015em;
-  margin: 0;
-  text-wrap: balance;
-  line-height: 1.12;
-  color: var(--shop-ink);
-}
-
-.shop-story-text {
-  font-size: var(--shop-text-base);
-  color: var(--shop-ink-85);
-  max-width: 440px;
-  margin: 0;
-  line-height: var(--shop-lh-base);
-}
-
-// CTA: hairline outline button — consistent with the secondary button system
-.shop-story-cta {
-  display: inline-flex;
-  align-items: center;
-  height: var(--shop-btn-h);
-  padding: 0 var(--shop-btn-px);
-  border: 1px solid var(--shop-ink);
-  color: var(--shop-ink);
-  font-size: var(--shop-btn-fs);
-  font-weight: var(--shop-btn-fw);
-  text-decoration: none;
-  border-radius: var(--shop-btn-radius);
+.home-teams-cta {
   align-self: flex-start;
-  transition: background var(--shop-transition), color var(--shop-transition),
-              border-color var(--shop-transition);
+  @include s.btn-secondary;
 
-  &:focus-visible { outline: var(--shop-focus); outline-offset: 2px; }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: var(--shop-ink);
-      color: var(--shop-on-tuf);
-    }
-  }
-}
-
-// ─── SERVICE POINTS ───────────────────────────────────────────────────────────
-.shop-services {
-  padding: var(--shop-section-gap) var(--shop-px);
-  border-top: 1px solid var(--shop-line);
-
-  @media (max-width: 768px) { padding: var(--shop-section-gap-mobile) var(--shop-px-mob); }
-}
-
-.shop-services-list {
-  list-style: none;
-  margin: 0 auto;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--shop-sp-5);
-  max-width: var(--shop-max-w);
-
-  @media (max-width: 1024px) { grid-template-columns: repeat(2, 1fr); }
-  @media (max-width: 480px)  { grid-template-columns: 1fr; }
-}
-
-.shop-service-item {
-  display: flex;
-  gap: var(--shop-sp-2);
-  align-items: flex-start;
-}
-
-.shop-service-icon {
-  color: var(--shop-muted);
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.shop-service-title {
-  font-size: var(--shop-text-sm);
-  font-weight: 500;
-  margin: 0 0 4px;
-  color: var(--shop-ink);
-}
-
-.shop-service-desc {
-  font-size: var(--shop-text-xs);
-  color: var(--shop-muted);
-  margin: 0;
-  line-height: var(--shop-lh-base);
+  @media (max-width: 768px) { align-self: stretch; justify-content: center; }
 }

@@ -3,21 +3,21 @@
   <div class="product-card-image-wrap">
     @if (primaryImage()) {
       <img class="product-card-img product-card-img--primary"
-           [ngSrc]="primaryImage()!.url"
+           [src]="primaryImage()!.url"
            [width]="primaryImage()!.width || 800"
            [height]="primaryImage()!.height || 1000"
            [alt]="productName()"
-           [priority]="priority()" />
+            />
       @if (secondImage()) {
         <img class="product-card-img product-card-img--hover"
-             [ngSrc]="secondImage()!.url"
+             [src]="secondImage()!.url"
              [width]="secondImage()!.width || 800"
              [height]="secondImage()!.height || 1000"
              [alt]="productName()"
              loading="lazy" />
       }
     } @else {
-      <div class="product-card-placeholder" aria-hidden="true"></div>
+      <div class="product-card-placeholder" aria-hidden="true">{{ 'shop.product.imagePlaceholder' | translate }}</div>
     }
     @if (product().isNew) {
       <span class="product-card-badge">{{ 'shop.product.new' | translate }}</span>
@@ -25,13 +25,14 @@
   </div>
 
   <div class="product-card-info">
-    <p class="product-card-name">{{ productName() }}</p>
-
-    <div class="product-card-pricing">
-      <app-shop-price class="product-card-price" [amount]="product().price" />
-      @if (product().compareAtPrice) {
-        <app-shop-price class="product-card-compare" [amount]="product().compareAtPrice!" />
-      }
+    <div class="product-card-name-row">
+      <p class="product-card-name">{{ productName() }}</p>
+      <div class="product-card-pricing">
+        <app-shop-price class="product-card-price" [amount]="product().price" />
+        @if (product().compareAtPrice) {
+          <app-shop-price class="product-card-compare" [amount]="product().compareAtPrice!" />
+        }
+      </div>
     </div>
 
     @if (swatches().length > 0) {

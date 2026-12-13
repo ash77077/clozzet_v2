@@ -1,68 +1,81 @@
-<!-- HERO -->
-@if (hasHeroBanner()) {
-  <section class="shop-hero shop-hero--with-image">
-    @if (heroBanner()?.image) {
-      <img class="shop-hero-img"
-           [src]="heroBanner()!.image!.url"
-           [alt]="heroBanner()!.image!.alt || ''"
-           [width]="heroBanner()!.image!.width || 1920"
-           [height]="heroBanner()!.image!.height || 1080"
-           loading="eager"
-           fetchpriority="high" />
-    }
-    <div class="shop-hero-overlay" aria-hidden="true"></div>
-    <div class="shop-hero-inner">
-      <h1 class="shop-hero-headline">
-        @if (showDefaultHero()) {
-          <span>{{ 'shop.home.hero.title' | translate }}</span>
-          <em> {{ 'shop.home.hero.titleItalic' | translate }}</em>
-        } @else {
+<!-- ── HERO TEXT ROW ─────────────────────────────────────────────────────── -->
+<section class="home-hero-row" aria-label="hero">
+  <div class="home-hero-row-inner">
+    <!-- Left: big display headline -->
+    <div class="home-hero-headline-col">
+      <h1 class="home-hero-h1">
+        @if (heroBanner()?.title) {
           @for (part of heroHeadline(); track $index) {
             @if (part.italic) { <em>{{ part.text }}</em>
             } @else { <span>{{ part.text }}</span> }
           }
+        } @else {
+          {{ 'shop.home.hero.h1' | translate }}
         }
       </h1>
-      <!-- Only show the subtitle when the banner explicitly provides one;
-           omit the default fallback that just repeats the headline. -->
-      @if (heroBanner()?.text) {
-        <p class="shop-hero-sub">{{ loc(heroBanner()!.text, lang) }}</p>
-      }
-      <a class="shop-hero-cta" [routerLink]="'/' + lang + '/shop/catalog'">
-        {{ loc(heroBanner()?.ctaLabel, lang) || ('shop.home.hero.cta' | translate) }}
-        &nbsp;→
-      </a>
     </div>
-  </section>
-} @else {
-  <!-- No banner: solid terracotta fill, shop name + compact CTA only. -->
-  <section class="shop-hero shop-hero--solid">
-    <div class="shop-hero-inner">
-      <h1 class="shop-hero-headline shop-hero-headline--solid">
-        {{ 'shop.home.title' | translate }}
-      </h1>
-      <a class="shop-hero-cta" [routerLink]="'/' + lang + '/shop/catalog'">
-        {{ 'shop.home.hero.cta' | translate }} &nbsp;→
-      </a>
-    </div>
-  </section>
-}
 
-<!-- SHOP BY TYPE -->
+    <!-- Right: subtitle + CTA, aligned to bottom -->
+    <div class="home-hero-sub-col">
+      <p class="home-hero-sub">
+        @if (heroBanner()?.text) {
+          {{ loc(heroBanner()!.text, lang) }}
+        } @else {
+          {{ 'shop.home.hero.subtitle' | translate }}
+        }
+      </p>
+      <a class="home-hero-cta"
+         [routerLink]="'/' + lang + '/shop/catalog'">
+        {{ loc(heroBanner()?.ctaLabel, lang) || ('shop.home.hero.cta' | translate) }}
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── HERO IMAGE ────────────────────────────────────────────────────────── -->
+<div class="home-hero-image-wrap">
+  @if (heroBanner()?.image) {
+    <img class="home-hero-img"
+         [src]="heroBanner()!.image!.url"
+         [alt]="heroBanner()!.image!.alt || ''"
+         [width]="heroBanner()!.image!.width || 1920"
+         [height]="heroBanner()!.image!.height || 1080"
+         loading="eager"
+         fetchpriority="high" />
+    <!-- figcaption chip: product name + buy link -->
+    @if (heroBanner()?.ctaLabel || heroBanner()?.title) {
+      <figure class="home-hero-figcaption">
+        <figcaption>
+          @if (heroBanner()?.title) {
+            <span class="home-hero-fig-name">{{ heroBanner()!.title }}</span>
+          }
+          <a class="home-hero-fig-cta"
+             [routerLink]="'/' + lang + '/shop/catalog'">
+            {{ 'shop.home.hero.figcaptionCta' | translate }}
+          </a>
+        </figcaption>
+      </figure>
+    }
+  } @else {
+    <div class="home-hero-img-placeholder" aria-hidden="true"></div>
+  }
+</div>
+
+<!-- ── SHOP BY CATEGORY ─────────────────────────────────────────────────── -->
 @if (categories().length > 0) {
-  <section class="shop-by-type" aria-label="{{ 'shop.home.shopByType' | translate }}">
-    <div class="shop-by-type-grid">
-      <div class="shop-by-type-intro">
-        <h2 class="shop-by-type-h2">{{ 'shop.home.shopByType' | translate }}</h2>
-        <p class="shop-by-type-desc">{{ 'shop.home.shopByTypeDesc' | translate }}</p>
-      </div>
-      <ul class="shop-by-type-list">
+  <section class="home-categories" aria-label="{{ 'shop.home.shopByCategory' | translate }}">
+    <div class="home-section-inner">
+      <h2 class="home-section-h2">{{ 'shop.home.shopByCategory' | translate }}</h2>
+      <ul class="home-cat-list" role="list">
         @for (cat of categories(); track cat._id) {
-          <li class="shop-by-type-item">
-            <a class="shop-by-type-link"
+          <li class="home-cat-item">
+            <a class="home-cat-link"
                [routerLink]="'/' + lang + '/shop/' + cat.slug">
-              <span class="shop-by-type-name">{{ cat.name }}</span>
-              <span class="shop-by-type-arrow" aria-hidden="true">&rarr;</span>
+              <span class="home-cat-name">{{ cat.name }}</span>
+              <svg class="home-cat-arrow" width="20" height="20" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
             </a>
           </li>
         }
@@ -71,22 +84,23 @@
   </section>
 }
 
-<!-- NEW ARRIVALS -->
-<section class="shop-new-arrivals">
-  <div class="shop-new-arrivals-inner">
-    <div class="shop-section-header">
-      <h2 class="shop-section-title">{{ 'shop.home.newArrivals' | translate }}</h2>
+<!-- ── NEW THIS SEASON ──────────────────────────────────────────────────── -->
+<section class="home-new">
+  <div class="home-section-inner">
+    <div class="home-section-header">
+      <h2 class="home-section-h2">{{ 'shop.home.newThisSeason' | translate }}</h2>
       @if (newArrivals().length > 0) {
-        <a class="shop-see-all"
+        <a class="home-see-all"
            [routerLink]="'/' + lang + '/shop/catalog'"
            [queryParams]="{ isNew: 'true' }">
           {{ 'shop.home.seeAll' | translate }}
         </a>
       }
     </div>
+
     @if (newArrivals().length > 0) {
-      <div class="shop-product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        @for (product of newArrivals(); track product._id; let i = $index) {
+      <div class="home-product-grid">
+        @for (product of newArrivals().slice(0, 4); track product._id; let i = $index) {
           <app-shop-product-card
             [product]="product"
             [lang]="lang"
@@ -95,122 +109,20 @@
         }
       </div>
     } @else {
-      <p class="shop-new-arrivals-empty">
-        {{ 'shop.home.newArrivalsEmpty' | translate }}
-      </p>
+      <p class="home-new-empty">{{ 'shop.home.newArrivalsEmpty' | translate }}</p>
     }
   </div>
 </section>
 
-<!-- STORY BLOCK — cream background, 2-column on desktop (text left, image right).
-     CONTENT REVIEW: HY and EN story texts have different made-to-order policies — needs owner decision -->
-<section class="shop-story">
-  <div class="shop-story-content">
-    <p class="shop-story-label" aria-hidden="true">{{ 'shop.home.story.label' | translate }}</p>
-    @if (storyBanner()) {
-      <h2 class="shop-story-headline">{{ loc(storyBanner()!.title, lang) }}</h2>
-      @if (storyBanner()!.text) {
-        <p class="shop-story-text">{{ loc(storyBanner()!.text!, lang) }}</p>
-      }
-      @if (storyBanner()!.ctaLabel && storyBanner()!.ctaUrl) {
-        <a class="shop-story-cta" [href]="storyBanner()!.ctaUrl">
-          {{ loc(storyBanner()!.ctaLabel!, lang) }}
-        </a>
-      }
-    } @else {
-      <h2 class="shop-story-headline">{{ 'shop.home.story.title' | translate }}</h2>
-      <p class="shop-story-text">{{ 'shop.home.story.text' | translate }}</p>
-      <a class="shop-story-cta" [routerLink]="'/' + lang + '/shop/page/about'">
-        {{ 'shop.home.story.cta' | translate }}
+<!-- ── TEAMS BLOCK ──────────────────────────────────────────────────────── -->
+<section class="home-teams">
+  <div class="home-teams-inner">
+    <h2 class="home-teams-h2">{{ 'shop.home.teams.title' | translate }}</h2>
+    <div class="home-teams-right">
+      <p class="home-teams-text">{{ 'shop.home.teams.text' | translate }}</p>
+      <a class="home-teams-cta" routerLink="/">
+        {{ 'shop.home.teams.cta' | translate }}
       </a>
-    }
-  </div>
-  @if (storyBanner()?.image) {
-    <div class="shop-story-image">
-      <img [src]="storyBanner()!.image!.url"
-           [alt]="storyBanner()!.image!.alt || ''"
-           loading="lazy"
-           width="800"
-           height="1000" />
     </div>
-  } @else {
-    <div class="shop-story-image shop-story-image--placeholder" aria-hidden="true"></div>
-  }
-</section>
-
-<!-- SERVICE POINTS -->
-<section class="shop-services">
-  <ul class="shop-services-list">
-    <li class="shop-service-item">
-      <span class="shop-service-icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3" />
-          <rect x="9" y="11" width="14" height="10" rx="1" />
-          <circle cx="12" cy="21" r="1" />
-          <circle cx="20" cy="21" r="1" />
-        </svg>
-      </span>
-      <div>
-        <p class="shop-service-title">{{ 'shop.services.courier.title' | translate }}</p>
-        <p class="shop-service-desc">
-          {{ 'shop.home.deliveryFreeFrom' | translate: { amount: formatAmount(freeDeliveryThreshold()) } }}
-          · {{ 'shop.services.courier.desc' | translate }}
-        </p>
-      </div>
-    </li>
-
-    <li class="shop-service-item">
-      <span class="shop-service-icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <rect x="1" y="3" width="15" height="13" rx="1" />
-          <path d="M16 8h4l3 5v3h-7V8z" />
-          <circle cx="5.5" cy="18.5" r="2.5" />
-          <circle cx="18.5" cy="18.5" r="2.5" />
-        </svg>
-      </span>
-      <div>
-        <p class="shop-service-title">{{ 'shop.services.haypost.title' | translate }}</p>
-        <p class="shop-service-desc">
-          @if (settings()?.deliveryPrices?.haypost) {
-            {{ formatPrice(settings()!.deliveryPrices.haypost) }} ·
-          }
-          {{ 'shop.services.haypost.desc' | translate }}
-        </p>
-      </div>
-    </li>
-
-    <li class="shop-service-item">
-      <span class="shop-service-icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8z" />
-          <circle cx="12" cy="10" r="3" />
-        </svg>
-      </span>
-      <div>
-        <p class="shop-service-title">{{ 'shop.services.pickup.title' | translate }}</p>
-        <p class="shop-service-desc">
-          {{ loc(settings()?.pickupAddress, lang) || ('shop.services.pickup.desc' | translate) }}
-        </p>
-      </div>
-    </li>
-
-    <li class="shop-service-item">
-      <span class="shop-service-icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="9" />
-          <polyline points="12,7 12,12 15,14" />
-        </svg>
-      </span>
-      <div>
-        <p class="shop-service-title">{{ 'shop.services.mto.title' | translate }}</p>
-        <p class="shop-service-desc">
-          @if (settings()?.defaultMadeToOrderDays) {
-            {{ 'shop.services.mto.desc' | translate: { days: settings()!.defaultMadeToOrderDays } }}
-          } @else {
-            {{ 'shop.services.mto.desc' | translate: { days: 14 } }}
-          }
-        </p>
-      </div>
-    </li>
-  </ul>
+  </div>
 </section>

@@ -1869,7 +1869,8 @@
       "decreaseQty": "Նվազեցնել քանակը",
       "increaseQty": "Ավելացնել քանակը",
       "selectSizeHint": "Ընտրեք չափս",
-      "addedFeedback": "Ավելացված է"
+      "addedFeedback": "Ավելացված է",
+      "imagePlaceholder": "ՆԿԱՐ ՉԿԱ"
     },
     "cart": {
       "title": "Զամբյուղ",
