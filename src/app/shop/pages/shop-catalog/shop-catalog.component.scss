@@ -26,7 +26,7 @@
 }
 
 .catalog-title {
-  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-family: var(--shop-font-display);
   font-size: clamp(48px, 8vw, 96px);
   font-weight: 400;
   letter-spacing: -0.03em;
@@ -361,7 +361,7 @@
   justify-content: space-between;
 
   h2 {
-    font-family: 'Noto Serif Display', serif;
+    font-family: var(--shop-font-display);
     font-size: 22px;
     font-weight: 400;
     margin: 0;

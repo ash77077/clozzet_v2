@@ -1799,7 +1799,8 @@
       "hero": {
         "title": "Clothing for your brand",
         "cta": "Browse catalog",
-        "subtitle": "Custom apparel made for your brand"
+        "subtitle": "Custom apparel made for your brand",
+        "titleItalic": "Worn every day."
       },
       "newArrivals": "New arrivals",
       "shopByType": "Shop by type",

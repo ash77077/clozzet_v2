@@ -12,7 +12,7 @@
 }
 
 .account-title {
-  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-family: var(--shop-font-display);
   font-size: clamp(28px, 4vw, 40px);
   font-weight: 400;
   margin: 0 0 8px;
@@ -206,7 +206,7 @@
 }
 
 .section-title {
-  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-family: var(--shop-font-display);
   font-size: 24px;
   font-weight: 400;
   margin: 0 0 24px;

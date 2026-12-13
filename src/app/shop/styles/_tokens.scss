@@ -31,4 +31,11 @@
 
   // Focus ring
   --shop-focus: 2px solid var(--shop-tuf);
+
+  // Font families — note the "Variable" suffix is required for packages
+  // from @fontsource-variable; Armenian fallbacks cover the hy locale.
+  --shop-font-display: 'Noto Serif Display Variable', 'Noto Serif Display',
+                       'Noto Serif Armenian', 'Noto Serif', serif;
+  --shop-font-ui:      'Inter Tight Variable', 'Inter Tight',
+                       'Noto Sans Armenian', 'Noto Sans', 'Inter', sans-serif;
 }

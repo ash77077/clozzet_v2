@@ -6,6 +6,7 @@
     <h1 class="shop-hero-headline">
       @if (showDefaultHero()) {
         <span>{{ 'shop.home.hero.title' | translate }}</span>
+        <em> {{ 'shop.home.hero.titleItalic' | translate }}</em>
       } @else {
         @for (part of heroHeadline(); track $index) {
           @if (part.italic) {

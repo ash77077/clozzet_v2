@@ -31,7 +31,7 @@
 }
 
 .shop-hero-headline {
-  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-family: var(--shop-font-display);
   font-size: clamp(40px, 7vw, 88px);
   font-weight: 400;
   letter-spacing: -0.03em;
@@ -102,7 +102,7 @@
 }
 
 .shop-by-type-name {
-  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-family: var(--shop-font-display);
   font-size: clamp(32px, 5vw, 72px);
   font-weight: 400;
   letter-spacing: -0.02em;
@@ -134,7 +134,7 @@
 }
 
 .shop-section-title {
-  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-family: var(--shop-font-display);
   font-size: 32px;
   font-weight: 400;
   margin: 0;
@@ -201,7 +201,7 @@
 }
 
 .shop-story-headline {
-  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-family: var(--shop-font-display);
   font-size: clamp(32px, 4vw, 52px);
   font-weight: 400;
   font-style: italic;

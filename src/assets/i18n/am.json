@@ -1707,8 +1707,8 @@
       "search": "Որոնել",
       "account": "Հաշիվ",
       "cart": "Զամբյուղ",
-      "categories": "Կատegорian",
-      "menu": "Avagor"
+      "categories": "Կատեգորիաներ",
+      "menu": "Ցանկ"
     },
     "footer": {
       "newsletter": {
@@ -1728,17 +1728,18 @@
     "home": {
       "title": "Խանութ",
       "hero": {
-        "title": "Հագուստ ձեր բրենդի համար",
+        "title": "Կարված է Երևանում։",
         "cta": "Տեսնել կատալոգ",
-        "subtitle": "Ձեր ապրանքանишному հատuк հагuст"
+        "subtitle": "Ստեղծված Երևանում, հագնվում է ամեն օր",
+        "titleItalic": "Հագնվում է ամեն օր։"
       },
-      "newArrivals": "Նոր ժամանումներ",
+      "newArrivals": "Նորույթներ",
       "shopByType": "Ըստ տեսակի",
       "seeAll": "Տեսնել բոլորը",
       "story": {
-        "title": "Պatrazвакum",
-        "text": "Mеnk kavarkum enk barzrkutyunic hazuст брендновым.",
-        "cta": "Ajlnum"
+        "title": "Մեր արտադրամասից՝ քո պահարան",
+        "text": "Կտորը ընտրում և կարում ենք Երևանում։ Եթե չափսը կամ գույնը պահեստում չէ, կկարենք քեզ համար։",
+        "cta": "Մեր մասին"
       }
     },
     "catalog": {

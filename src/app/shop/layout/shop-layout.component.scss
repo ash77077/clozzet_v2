@@ -31,7 +31,7 @@
 
   background: var(--shop-bg);
   min-height: 100vh;
-  font-family: 'Inter Tight', 'Noto Sans', sans-serif;
+  font-family: var(--shop-font-ui);
   font-size: 16px;
   color: var(--shop-ink);
   line-height: 1.5;

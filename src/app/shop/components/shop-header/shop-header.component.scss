@@ -16,7 +16,7 @@
   text-align: center;
   padding: 8px 16px;
   font-size: 13px;
-  font-family: 'Inter Tight', 'Noto Sans', sans-serif;
+  font-family: var(--shop-font-ui);
 }
 
 .shop-header-main {
@@ -48,7 +48,7 @@
 }
 
 .shop-logo-text {
-  font-family: 'Noto Serif Display', 'Noto Serif', serif;
+  font-family: var(--shop-font-display);
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.02em;
