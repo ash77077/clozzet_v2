@@ -179,7 +179,7 @@
           </p>
           <ul class="order-lines">
             @for (line of selectedOrder()!.lines; track $index) {
-              <li>{{ line.productName?.['hy'] || line.productName?.['en'] }} × {{ line.quantity }}</li>
+              <li>{{ line.productName['hy'] || line.productName['en'] }} × {{ line.quantity }}</li>
             }
           </ul>
           <p class="order-total-detail">

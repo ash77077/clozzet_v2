@@ -69,9 +69,9 @@
                 <div class="line-thumb"></div>
               }
               <div class="line-info">
-                <div class="line-name">{{ line.productName?.hy || line.sku }}</div>
+                <div class="line-name">{{ line.productName.hy || line.sku }}</div>
                 <small class="muted">
-                  {{ line.colorName?.hy || '—' }} · {{ line.size }} · {{ line.sku }}
+                  {{ line.colorName.hy || '—' }} · {{ line.size }} · {{ line.sku }}
                 </small>
               </div>
               <div class="line-qty">×{{ line.quantity }}</div>
@@ -108,11 +108,11 @@
           <h3 class="editor-card-title">{{ 'shopAdmin.orders.contactInfo' | translate }}</h3>
           <dl>
             <dt>Name</dt>
-            <dd>{{ o.contact?.firstName }} {{ o.contact?.lastName }}</dd>
+            <dd>{{ o.contact.firstName }} {{ o.contact.lastName }}</dd>
             <dt>Email</dt>
-            <dd>{{ o.contact?.email }}</dd>
+            <dd>{{ o.contact.email }}</dd>
             <dt>Phone</dt>
-            <dd>{{ o.contact?.phone }}</dd>
+            <dd>{{ o.contact.phone }}</dd>
           </dl>
         </div>
 
@@ -120,18 +120,18 @@
           <h3 class="editor-card-title">{{ 'shopAdmin.orders.deliveryInfo' | translate }}</h3>
           <dl>
             <dt>Method</dt>
-            <dd>{{ deliveryLabel(o.delivery?.method) }}</dd>
-            @if (o.delivery?.region) {
+            <dd>{{ deliveryLabel(o.delivery.method) }}</dd>
+            @if (o.delivery.region) {
               <dt>Region</dt>
-              <dd>{{ o.delivery?.region }}</dd>
+              <dd>{{ o.delivery.region }}</dd>
             }
-            @if (o.delivery?.city) {
+            @if (o.delivery.city) {
               <dt>City</dt>
-              <dd>{{ o.delivery?.city }}</dd>
+              <dd>{{ o.delivery.city }}</dd>
             }
-            @if (o.delivery?.address) {
+            @if (o.delivery.address) {
               <dt>Address</dt>
-              <dd>{{ o.delivery?.address }}</dd>
+              <dd>{{ o.delivery.address }}</dd>
             }
           </dl>
         </div>
@@ -140,16 +140,16 @@
           <h3 class="editor-card-title">{{ 'shopAdmin.orders.paymentInfo' | translate }}</h3>
           <dl>
             <dt>Provider</dt>
-            <dd>{{ o.payment?.provider }}</dd>
+            <dd>{{ o.payment.provider }}</dd>
             <dt>Status</dt>
-            <dd>{{ o.payment?.status }}</dd>
-            @if (o.payment?.transactionId) {
+            <dd>{{ o.payment.status }}</dd>
+            @if (o.payment.transactionId) {
               <dt>Transaction</dt>
-              <dd class="muted">{{ o.payment?.transactionId }}</dd>
+              <dd class="muted">{{ o.payment.transactionId }}</dd>
             }
-            @if (o.payment?.paidAt) {
+            @if (o.payment.paidAt) {
               <dt>Paid at</dt>
-              <dd>{{ o.payment?.paidAt | date: 'yyyy-MM-dd HH:mm' }}</dd>
+              <dd>{{ o.payment.paidAt | date: 'yyyy-MM-dd HH:mm' }}</dd>
             }
             @if (o.fiscalReceipt) {
               <dt>{{ 'shopAdmin.orders.fiscalReceipt' | translate }}</dt>
@@ -199,16 +199,16 @@
       <div class="slip-section">
         <div class="slip-block">
           <div class="slip-block-title">{{ 'shopAdmin.orders.contactInfo' | translate }}</div>
-          <div>{{ o.contact?.firstName }} {{ o.contact?.lastName }}</div>
-          <div>{{ o.contact?.phone }}</div>
-          <div>{{ o.contact?.email }}</div>
+          <div>{{ o.contact.firstName }} {{ o.contact.lastName }}</div>
+          <div>{{ o.contact.phone }}</div>
+          <div>{{ o.contact.email }}</div>
         </div>
         <div class="slip-block">
           <div class="slip-block-title">{{ 'shopAdmin.orders.deliveryInfo' | translate }}</div>
-          <div>{{ deliveryLabel(o.delivery?.method) }}</div>
-          @if (o.delivery?.region) { <div>{{ o.delivery?.region }}</div> }
-          @if (o.delivery?.city)   { <div>{{ o.delivery?.city }}</div> }
-          @if (o.delivery?.address){ <div>{{ o.delivery?.address }}</div> }
+          <div>{{ deliveryLabel(o.delivery.method) }}</div>
+          @if (o.delivery.region)  { <div>{{ o.delivery.region }}</div> }
+          @if (o.delivery.city)    { <div>{{ o.delivery.city }}</div> }
+          @if (o.delivery.address) { <div>{{ o.delivery.address }}</div> }
         </div>
       </div>
 
@@ -225,8 +225,8 @@
         <tbody>
           @for (line of o.lines; track line.sku) {
             <tr>
-              <td>{{ line.productName?.hy || line.sku }}</td>
-              <td>{{ line.colorName?.hy || '—' }} / {{ line.size }}</td>
+              <td>{{ line.productName.hy || line.sku }}</td>
+              <td>{{ line.colorName.hy || '—' }} / {{ line.size }}</td>
               <td>{{ line.fulfilment }}</td>
               <td style="text-align:right">{{ line.quantity }}</td>
               <td style="text-align:right">{{ formatPrice(line.unitPrice * line.quantity) }}</td>
