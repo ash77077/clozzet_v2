@@ -2,71 +2,25 @@
 // Loaded via @use from shop-layout.component.scss so they do NOT touch
 // the global src/styles.scss or any other bundle.
 
-// ── Noto Serif Display — Latin / display headings ─────────────────────────
-@import '@fontsource-variable/noto-serif-display/index.css';
-
-// ── Noto Serif — Latin fallback for display (non-variable envs) ───────────
-@import '@fontsource/noto-serif/400.css';
-
-// ── Noto Serif Armenian — Armenian display headings ───────────────────────
-// Weights 300 / 400 so clamp(fw: 350) interpolates smoothly on variable-font
-// stacks, and 300 is available for the ultra-light hero headline.
-// unicode-range keeps it from loading on pages with no Armenian.
-@import '@fontsource/noto-serif-armenian/400.css';
-
-// 300-weight: fontsource ships only 400/500/600/700 for Noto Serif Armenian.
-// We fake the light look via font-weight: 350 on the variable display font
-// (Noto Serif Display Variable supports wght 100–900) and let the Armenian
-// subset fall back to 400.  No synthetic faux-bold here.
-
-// ── Inter Tight Variable — UI / body (Latin + Cyrillic) ───────────────────
-@import '@fontsource-variable/inter-tight/index.css';
-
-// ── Noto Sans — Latin fallback for UI ─────────────────────────────────────
-@import '@fontsource/noto-sans/400.css';
-@import '@fontsource/noto-sans/500.css';
+// ── Instrument Sans — primary UI font (Latin) ─────────────────────────────
+@import '@fontsource/instrument-sans/400.css';
+@import '@fontsource/instrument-sans/500.css';
+@import '@fontsource/instrument-sans/600.css';
 
 // ── Noto Sans Armenian — Armenian body / UI text ──────────────────────────
-// Weights 400 / 500 (600 removed — shop tokens now cap UI weight at 500)
+// Weights 400 / 500; covers the Armenian Unicode block U+0530–058F.
 @import '@fontsource/noto-sans-armenian/400.css';
 @import '@fontsource/noto-sans-armenian/500.css';
 
-// ── Override @font-face descriptors to add unicode-range ──────────────────
-// The @fontsource packages do not set unicode-range, which means every font
-// is downloaded even on Latin-only pages.  We re-declare the faces below
-// with the Armenian + Armenian Supplement unicode range so browsers can be
-// smarter about loading.
-//
-// NOTE: src paths are relative to the CSS output location.  Angular CLI
-// copies node_modules/@fontsource/* files into the bundle so the relative
-// path `../fonts/` is NOT available.  Instead we let the @import above load
-// the files, and add a *supplemental* @font-face that narrows the range on
-// top of the already-registered face.  Browsers merge descriptors for the
-// same family/weight/style combination.
-
-@font-face {
-  font-family: 'Noto Sans Armenian';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: local('Noto Sans Armenian Regular'), local('NotoSansArmenian-Regular');
-  unicode-range: U+0531-058A, U+058D-058F, U+FB13-FB17, U+0000-00FF;
+// ── Global rendering ──────────────────────────────────────────────────────
+// Applied once here so all shop text benefits from subpixel rendering.
+.shop-layout {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@font-face {
-  font-family: 'Noto Sans Armenian';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: local('Noto Sans Armenian Medium'), local('NotoSansArmenian-Medium');
-  unicode-range: U+0531-058A, U+058D-058F, U+FB13-FB17, U+0000-00FF;
-}
-
-@font-face {
-  font-family: 'Noto Serif Armenian';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: local('Noto Serif Armenian Regular'), local('NotoSerifArmenian-Regular');
-  unicode-range: U+0531-058A, U+058D-058F, U+FB13-FB17, U+0000-00FF;
+// ── Selection highlight ───────────────────────────────────────────────────
+.shop-layout ::selection {
+  background: #6E2E2A;
+  color: #FBF9F5;
 }

@@ -17,10 +17,10 @@ export class ShopPriceComponent {
   readonly amount = input.required<number>();
 
   readonly formatted = computed(() => {
-    // Normalize thousand-separator to narrow no-break space (U+202F) so the
-    // price reads consistently as «18 900 ֏» across environments.
-    const num = new Intl.NumberFormat('hy-AM').format(this.amount())
-      .replace(/[    ]/g, ' ');
-    return `${num} ֏`;
+    // Format as "12 500 ֏" — regular space as thousands separator per design spec.
+    const raw = new Intl.NumberFormat('hy-AM').format(this.amount());
+    // Replace any whitespace-class separator the locale may insert with a plain space.
+    const num = raw.replace(/[     ⁠]/g, ' ');
+    return `${num} ֏`;
   });
 }

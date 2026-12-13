@@ -1775,7 +1775,7 @@
       "shop": "Shop",
       "corporate": "Corporate"
     },
-    "announcement": "Free delivery in Yerevan on orders over 15 000 ֏",
+    "announcement": "Free delivery in Yerevan on orders over {{amount}} · {{days}}-day exchanges",
     "nav": {
       "search": "Search",
       "account": "Account",
@@ -1787,21 +1787,25 @@
     "footer": {
       "newsletter": {
         "title": "Stay in the loop",
-        "placeholder": "Your email",
+        "placeholder": "Your email address",
         "cta": "Subscribe"
       },
       "links": {
         "shop": "Shop",
-        "about": "About",
-        "delivery": "Delivery & Returns",
-        "sizeGuide": "Size Guide",
+        "about": "About us",
+        "delivery": "Delivery",
+        "sizeGuide": "Size guide",
         "contact": "Contact",
-        "privacy": "Privacy"
+        "privacy": "Privacy",
+        "returnsExchange": "Returns & exchanges",
+        "care": "Clothing care",
+        "workshop": "Workshop",
+        "teams": "For teams & companies"
       },
       "cols": {
-        "shop": "Shop",
-        "company": "Company",
-        "legal": "Legal"
+        "shop": "SHOP",
+        "help": "HELP",
+        "company": "CLOZZET"
       },
       "contact": {
         "title": "Contact",
@@ -1813,15 +1817,18 @@
         "emailLabel": "Email",
         "instagramLabel": "Instagram"
       },
-      "payment": "Secure payments via"
+      "payment": "Payment via ACBA Bank card",
+      "blurb": "Thoughtfully designed basics, cut and sewn in Yerevan. A short letter once a season about new products."
     },
     "home": {
       "title": "Shop",
       "hero": {
         "title": "Clothing for your brand",
-        "cta": "Browse catalog",
-        "subtitle": "Custom apparel made for your brand",
-        "titleItalic": "Worn every day."
+        "cta": "View collection",
+        "subtitle": "Shirts, sweatshirts, trousers and sets in calm colours. Cut and sewn in Yerevan.",
+        "titleItalic": "Worn every day.",
+        "h1": "Everyday clothing, carefully made.",
+        "figcaptionCta": "Buy"
       },
       "newArrivals": "New arrivals",
       "newArrivalsEmpty": "No new arrivals yet",
@@ -1834,7 +1841,14 @@
         "cta": "Learn more"
       },
       "shopByTypeDesc": "Explore our full range of custom apparel by category.",
-      "deliveryFreeFrom": "Free delivery from {{amount}} ֏"
+      "deliveryFreeFrom": "Free delivery from {{amount}} ֏",
+      "shopByCategory": "Shop by category",
+      "newThisSeason": "New this season",
+      "teams": {
+        "title": "Dressing a whole team?",
+        "text": "We can embroider or print your logo on any item. We send a sample before the full order ships.",
+        "cta": "Get a quote"
+      }
     },
     "catalog": {
       "title": "Catalog",
@@ -1855,7 +1869,12 @@
         "price": "Price",
         "all": "All",
         "inStock": "In stock",
-        "madeToOrder": "Made to order"
+        "madeToOrder": "Made to order",
+        "type": "Type",
+        "sort": "Sort",
+        "newest": "Newest first",
+        "priceAsc": "Price ascending",
+        "priceDesc": "Price descending"
       },
       "sort": {
         "label": "Sort",
@@ -1865,7 +1884,12 @@
       },
       "empty": "No products found",
       "searchResults": "Results for \"{{q}}\"",
-      "noSearchResults": "No results found"
+      "noSearchResults": "No results found",
+      "productsCount": "{{n}} products",
+      "emptyTitle": "Nothing found with these filters",
+      "emptyHint": "Try removing the colour or size.",
+      "clearFilters": "Clear filters",
+      "removeFilter": "Remove filter: "
     },
     "services": {
       "courier": {
@@ -2077,6 +2101,36 @@
       "about": "About",
       "contact": "Contact",
       "privacy": "Privacy Policy"
+    },
+    "pdp": {
+      "color": "Colour: ",
+      "size": "Size: ",
+      "sizeGuide": "Size guide",
+      "addToCart": "Add to bag · {{price}}",
+      "orderMadeToOrder": "Order to make · {{price}}",
+      "decreaseQty": "Decrease quantity",
+      "increaseQty": "Increase quantity",
+      "details": "Details",
+      "compositionCare": "Composition and care",
+      "deliveryReturns": "Delivery and returns",
+      "deliveryLine": "Yerevan: {{a}} days, regions: {{b}} days",
+      "madeToOrderStatus": "Can be made to order in {{days}} working days",
+      "inStock": "In stock",
+      "onlyLeft": "{{n}} left",
+      "mtoChipLabel": "order",
+      "noPhoto": "PHOTO COMING SOON"
+    },
+    "bag": {
+      "title": "Your bag",
+      "freeDeliveryProgress": "Add {{amount}} more for free delivery in Yerevan",
+      "freeDeliveryUnlocked": "Your order will be delivered free in Yerevan",
+      "subtotal": "Subtotal",
+      "shippingNote": "Shipping cost will be calculated at checkout.",
+      "checkout": "Proceed to checkout",
+      "continueShopping": "Continue shopping",
+      "remove": "Remove",
+      "qty": "Quantity",
+      "close": "Close bag"
     }
   }
 }

@@ -11,12 +11,12 @@
 }
 
 .shop-layout {
-  background: var(--shop-bg);
+  background: var(--c-bg);
   min-height: 100vh;
-  font-family: var(--shop-font-ui);
-  font-size: var(--shop-text-base);
-  color: var(--shop-ink-85);
-  line-height: var(--shop-lh-base);
+  font-family: var(--font-stack);
+  font-size: var(--text-base);
+  color: var(--c-ink);
+  line-height: var(--lh-base);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -36,7 +36,7 @@
 // ::ng-deep pierces child-component view encapsulation so header,
 // footer, and page content all pick up the same ring.
 :host ::ng-deep .shop-layout *:focus-visible {
-  outline: 2px solid var(--shop-tuf, #A44A30);
+  outline: var(--focus-ring, 2px solid #6E2E2A);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -47,7 +47,7 @@
   top: -100%;
   left: 1rem;
   z-index: 9999;
-  background: var(--shop-tuf, #A44A30);
+  background: var(--c-accent, #6E2E2A);
   color: #fff;
   padding: 0.5rem 1rem;
   border-radius: 0 0 4px 4px;
