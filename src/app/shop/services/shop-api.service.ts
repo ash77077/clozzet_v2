@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { shareReplay } from 'rxjs/operators';
 import { API_BASE_URL } from '../../tokens/api-base-url.token';
 
 // --- Types ---
@@ -237,6 +238,21 @@ export class ShopApiService {
   private http = inject(HttpClient);
   private base = inject(API_BASE_URL);
 
+  /**
+   * Per-language cache for the category list. Multiple shop pages/components
+   * (header, home, catalog) each subscribe to `getCategories(lang)` on load —
+   * without `shareReplay` that fires N duplicate requests in the first
+   * second of a cold navigation.
+   */
+  private categoriesCache = new Map<string, Observable<ShopCategory[]>>();
+
+  /**
+   * Singleton cache for `/shop/settings/public`. The settings feed the
+   * home, cart and checkout pages; the response is identical for every
+   * caller so a single shared observable is enough.
+   */
+  private settingsCache$: Observable<ShopPublicSettings> | null = null;
+
   getBanners(placement: string): Observable<ShopBanner[]> {
     return this.http.get<ShopBanner[]>(`${this.base}/shop/banners`, {
       params: { placement },
@@ -244,9 +260,15 @@ export class ShopApiService {
   }
 
   getCategories(lang: string): Observable<ShopCategory[]> {
-    return this.http.get<ShopCategory[]>(`${this.base}/shop/categories`, {
-      params: { lang },
-    });
+    if (!this.categoriesCache.has(lang)) {
+      this.categoriesCache.set(
+        lang,
+        this.http
+          .get<ShopCategory[]>(`${this.base}/shop/categories`, { params: { lang } })
+          .pipe(shareReplay(1)),
+      );
+    }
+    return this.categoriesCache.get(lang)!;
   }
 
   getProducts(filters: ProductFilters): Observable<ShopProductList> {
@@ -260,7 +282,12 @@ export class ShopApiService {
   }
 
   getPublicSettings(): Observable<ShopPublicSettings> {
-    return this.http.get<ShopPublicSettings>(`${this.base}/shop/settings/public`);
+    if (!this.settingsCache$) {
+      this.settingsCache$ = this.http
+        .get<ShopPublicSettings>(`${this.base}/shop/settings/public`)
+        .pipe(shareReplay(1));
+    }
+    return this.settingsCache$;
   }
 
   getProduct(slug: string, lang: string): Observable<ShopProductDetail> {

@@ -73,6 +73,12 @@ export class NavbarComponent implements OnInit {
   }
 
   loadProductsForNavbar(): void {
+    // Skip the corporate-navbar product fetch when the user is on a shop
+    // route — the storefront has its own category nav and this call just
+    // adds a wasted request on the critical path for shop pages.
+    if (typeof this.router.url === 'string' && /\/(hy|en|ru)\/shop(\/|$)/.test(this.router.url)) {
+      return;
+    }
     this.productsLoading = false;
     this.productsService.getAllProducts()
       .pipe(takeUntilDestroyed(this.destroyRef))

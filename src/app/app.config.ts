@@ -3,6 +3,7 @@ import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { AuthInterceptor } from './interceptors/auth.interceptor';
+import { shopRetryInterceptor } from './shop/interceptors/shop-retry.interceptor';
 import Aura from '@primeuix/themes/aura';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
@@ -37,7 +38,10 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
     provideAnimations(),
-    provideHttpClient(withInterceptors([AuthInterceptor]), withFetch()),
+    provideHttpClient(
+      withInterceptors([AuthInterceptor, shopRetryInterceptor]),
+      withFetch(),
+    ),
     providePrimeNG({
       theme: {
         preset: Aura,
