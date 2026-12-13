@@ -3,11 +3,12 @@ import { RouterOutlet } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ShopHeaderComponent } from '../components/shop-header/shop-header.component';
 import { ShopFooterComponent } from '../components/shop-footer/shop-footer.component';
+import { ShopBagDrawerComponent } from '../components/shop-bag-drawer/shop-bag-drawer.component';
 
 @Component({
   selector: 'app-shop-layout',
   standalone: true,
-  imports: [RouterOutlet, TranslateModule, ShopHeaderComponent, ShopFooterComponent],
+  imports: [RouterOutlet, TranslateModule, ShopHeaderComponent, ShopFooterComponent, ShopBagDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="shop-layout">
@@ -19,6 +20,8 @@ import { ShopFooterComponent } from '../components/shop-footer/shop-footer.compo
         <router-outlet />
       </main>
       <app-shop-footer />
+      <!-- Bag drawer: rendered at layout level so it overlays all pages -->
+      <app-shop-bag-drawer />
     </div>
   `,
   styleUrls: ['./shop-layout.component.scss'],

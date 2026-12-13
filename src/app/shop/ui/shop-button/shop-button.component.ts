@@ -3,7 +3,8 @@ import { ChangeDetectionStrategy, Component, HostBinding, input } from '@angular
 /**
  * Button primitive for the shop. Use as attribute on a native <button>:
  *
- *   <button appShopBtn variant="primary">Add to cart</button>
+ *   <button appShopBtn>Add to cart</button>
+ *   <button appShopBtn variant="secondary">Cancel</button>
  */
 @Component({
   selector: 'button[appShopBtn]',
@@ -16,53 +17,68 @@ import { ChangeDetectionStrategy, Component, HostBinding, input } from '@angular
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        height: var(--btn-h, 54px);
+        padding: 0 var(--btn-px, 28px);
         border: none;
         cursor: pointer;
-        font-family: 'Inter Tight', 'Noto Sans', sans-serif;
-        font-weight: 500;
+        font-family: var(--font-stack);
+        font-size: var(--btn-fs, 15px);
+        font-weight: var(--btn-fw, 500);
+        border-radius: var(--btn-radius, 2px);
         transition:
-          background var(--shop-transition),
-          color var(--shop-transition),
-          transform 160ms var(--shop-ease-out);
-        border-radius: 0;
-        padding: 13px 28px;
-        font-size: 15px;
+          background 160ms var(--ease-out),
+          color 160ms var(--ease-out),
+          transform 160ms var(--ease-out);
+        white-space: nowrap;
+        text-decoration: none;
       }
+
+      /* Primary (default): ink bg, bg-color text */
+      :host,
       :host([variant='primary']) {
-        background: var(--shop-tuf);
-        color: var(--shop-on-tuf);
-      }
-      :host([variant='dark']) {
-        background: var(--shop-ink);
-        color: #fff;
-      }
-      :host([variant='outline']) {
-        background: transparent;
-        color: var(--shop-ink);
-        border: 1.5px solid var(--shop-ink);
+        background: var(--c-ink);
+        color: var(--c-bg);
+        border: none;
       }
       @media (hover: hover) and (pointer: fine) {
+        :host:hover,
         :host([variant='primary']):hover {
-          background: var(--shop-tuf-dark);
-        }
-        :host([variant='dark']):hover {
-          background: #333;
+          background: var(--c-accent);
         }
       }
-      :host(:active) {
-        transform: scale(0.97);
+
+      /* Secondary: transparent, 1px ink border */
+      :host([variant='secondary']) {
+        background: transparent;
+        color: var(--c-ink);
+        border: 1px solid var(--c-ink);
       }
+      @media (hover: hover) and (pointer: fine) {
+        :host([variant='secondary']):hover {
+          background: var(--c-ink);
+          color: var(--c-bg);
+        }
+      }
+
+      :host(:active) { transform: scale(.97); }
+
       :host(:focus-visible) {
-        outline: var(--shop-focus);
+        outline: var(--focus-ring);
         outline-offset: 2px;
+      }
+
+      :host([disabled]),
+      :host(:disabled) {
+        opacity: .45;
+        cursor: not-allowed;
+        pointer-events: none;
       }
     `,
   ],
 })
 export class ShopButtonComponent {
-  readonly variant = input<'primary' | 'dark' | 'outline'>('primary');
+  readonly variant = input<'primary' | 'secondary'>('primary');
 
-  /** Mirror the signal input onto the host attribute so CSS selectors can target it. */
   @HostBinding('attr.variant') get variantAttr(): string {
     return this.variant();
   }

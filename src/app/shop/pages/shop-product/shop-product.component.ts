@@ -32,6 +32,7 @@ import { ShopProductCardComponent } from '../../components/shop-product-card/sho
 import { ShopLangSlugService } from '../../services/shop-lang-slug.service';
 import { loc } from '../../utils/localize';
 import { addToCart } from '../../store/cart.store';
+import { BagDrawerService } from '../../services/bag-drawer.service';
 
 type Availability = 'in_stock' | 'few' | 'made_to_order' | 'sold_out';
 
@@ -66,6 +67,7 @@ export class ShopProductComponent implements OnInit, OnDestroy {
   private doc = inject(DOCUMENT);
   private platformId = inject(PLATFORM_ID);
   private langSlugs = inject(ShopLangSlugService);
+  private bagDrawer = inject(BagDrawerService);
 
   @ViewChild('cartConfirmLink') cartConfirmLink?: ElementRef<HTMLAnchorElement>;
 
@@ -426,6 +428,7 @@ export class ShopProductComponent implements OnInit, OnDestroy {
 
     this.sizeHintVisible.set(false);
     this.addedToCart.set(true);
+    this.bagDrawer.open();
     if (isPlatformBrowser(this.platformId)) {
       // Move focus onto the confirmation link so screen-reader users and
       // keyboard users know the add succeeded (Issue 26).

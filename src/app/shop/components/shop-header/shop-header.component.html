@@ -1,101 +1,115 @@
 <header class="shop-header">
+
   <!-- Announcement bar -->
-  <div class="shop-announcement">
-    <span>{{ 'shop.announcement' | translate }}</span>
+  <div class="shop-announcement" role="banner">
+    <span>{{ 'shop.announcement' | translate: { amount: '30 000 ֏', days: 14 } }}</span>
   </div>
 
-  <!-- Main header -->
+  <!-- Main header row -->
   <div class="shop-header-main">
     <div class="shop-header-inner">
-      <!-- Logo -->
-      <a [routerLink]="'/' + lang() + '/shop'" class="shop-logo" aria-label="Clozzet Shop">
-        <span class="shop-logo-text"><em>Clozzet</em></span>
+
+      <!-- LEFT: category nav (desktop) / hamburger (mobile) -->
+      <div class="shop-left">
+        <!-- Hamburger — mobile / tablet -->
+        <button
+          class="shop-hamburger"
+          [attr.aria-label]="'shop.nav.menu' | translate"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          aria-controls="shop-mobile-drawer"
+          (click)="toggleMobileMenu()"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <line x1="3" y1="6"  x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+
+        <!-- Category nav — desktop -->
+        @if (categories().length > 0) {
+          <nav class="shop-cat-nav" [attr.aria-label]="'shop.nav.categories' | translate">
+            @for (cat of categories(); track cat._id) {
+              <a class="shop-cat-nav-link"
+                 [routerLink]="'/' + lang() + '/shop/' + cat.slug">
+                {{ cat.name }}
+              </a>
+            }
+            <a class="shop-cat-nav-link shop-cat-nav-link--new"
+               [routerLink]="'/' + lang() + '/shop/catalog'"
+               [queryParams]="{ isNew: 'true' }">
+              {{ 'shop.nav.newArrivals' | translate }}
+            </a>
+          </nav>
+        }
+      </div>
+
+      <!-- CENTER: wordmark -->
+      <a [routerLink]="'/' + lang() + '/shop'"
+         class="shop-wordmark"
+         aria-label="Clozzet Shop">
+        CLOZZET
       </a>
 
-      <!-- Shop / Corporate switch -->
-      <div
-        class="shop-switch"
-        role="tablist"
-        aria-label="Site section"
-        (keydown)="onSwitchKeydown($event)"
-      >
-        <a
-          #shopSwitchTab
-          [routerLink]="'/' + lang() + '/shop'"
-          class="shop-switch-pill shop-switch-pill--active"
-          role="tab"
-          aria-selected="true"
-          tabindex="0"
-        >
-          {{ 'shop.switch.shop' | translate }}
-        </a>
-        <a
-          #corporateSwitchTab
-          routerLink="/"
-          class="shop-switch-pill"
-          role="tab"
-          aria-selected="false"
-          tabindex="-1"
-        >
-          {{ 'shop.switch.corporate' | translate }}
-        </a>
-      </div>
+      <!-- RIGHT: switch + lang + icons -->
+      <div class="shop-right">
 
-      <!-- Category nav (desktop) -->
-      @if (categories().length > 0) {
-        <nav class="shop-cat-nav" aria-label="{{ 'shop.nav.categories' | translate }}">
-          @for (cat of categories(); track cat._id) {
-            <a class="shop-cat-nav-link"
-               [routerLink]="'/' + lang() + '/shop/' + cat.slug">
-              {{ cat.name }}
-            </a>
-          }
-          <a class="shop-cat-nav-link shop-cat-nav-link--new"
-             [routerLink]="'/' + lang() + '/shop/catalog'"
-             [queryParams]="{ isNew: 'true' }">
-            {{ 'shop.nav.newArrivals' | translate }}
+        <!-- Shop/Corporate switch — desktop -->
+        <div class="shop-switch"
+             role="tablist"
+             aria-label="Site section"
+             (keydown)="onSwitchKeydown($event)">
+          <a #shopSwitchTab
+             [routerLink]="'/' + lang() + '/shop'"
+             class="shop-switch-link shop-switch-link--active"
+             role="tab"
+             aria-selected="true"
+             tabindex="0">
+            {{ 'shop.switch.shop' | translate }}
           </a>
-        </nav>
-      }
+          <span class="shop-switch-sep" aria-hidden="true">/</span>
+          <a #corporateSwitchTab
+             routerLink="/"
+             class="shop-switch-link"
+             role="tab"
+             aria-selected="false"
+             tabindex="-1">
+            {{ 'shop.switch.corporate' | translate }}
+          </a>
+        </div>
 
-      <!-- Lang switcher -->
-      <div class="shop-lang" aria-label="Language">
-        <a
-          [routerLink]="langUrl('hy')"
-          class="shop-lang-btn"
-          [class.active]="lang() === 'hy'"
-          lang="hy"
-          hreflang="hy"
-          [attr.aria-current]="lang() === 'hy' ? 'true' : null"
-        >ՀԱՅ</a>
-        <span class="shop-lang-sep" aria-hidden="true">·</span>
-        <a
-          [routerLink]="langUrl('en')"
-          class="shop-lang-btn"
-          [class.active]="lang() === 'en'"
-          lang="en"
-          hreflang="en"
-          [attr.aria-current]="lang() === 'en' ? 'true' : null"
-        >ENG</a>
-        <span class="shop-lang-sep" aria-hidden="true">·</span>
-        <a
-          [routerLink]="langUrl('ru')"
-          class="shop-lang-btn"
-          [class.active]="lang() === 'ru'"
-          lang="ru"
-          hreflang="ru"
-          [attr.aria-current]="lang() === 'ru' ? 'true' : null"
-        >РУС</a>
-      </div>
+        <!-- Language switcher — desktop -->
+        <div class="shop-lang" aria-label="Language">
+          <a [routerLink]="langUrl('hy')"
+             class="shop-lang-btn"
+             [class.active]="lang() === 'hy'"
+             lang="hy" hreflang="hy"
+             [attr.aria-current]="lang() === 'hy' ? 'true' : null">ՀԱՅ</a>
+          <span class="shop-lang-sep" aria-hidden="true">·</span>
+          <a [routerLink]="langUrl('en')"
+             class="shop-lang-btn"
+             [class.active]="lang() === 'en'"
+             lang="en" hreflang="en"
+             [attr.aria-current]="lang() === 'en' ? 'true' : null">ENG</a>
+          <span class="shop-lang-sep" aria-hidden="true">·</span>
+          <a [routerLink]="langUrl('ru')"
+             class="shop-lang-btn"
+             [class.active]="lang() === 'ru'"
+             lang="ru" hreflang="ru"
+             [attr.aria-current]="lang() === 'ru' ? 'true' : null">РУС</a>
+        </div>
 
-      <!-- Icons -->
-      <div class="shop-icons">
-        <button class="shop-icon-btn" [attr.aria-label]="'shop.nav.search' | translate" (click)="openSearch()">
+        <!-- Search icon -->
+        <button class="shop-icon-btn"
+                [attr.aria-label]="'shop.nav.search' | translate"
+                (click)="openSearch()">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
         </button>
+
+        <!-- Account icon -->
         <a class="shop-icon-btn"
            [routerLink]="'/' + lang() + '/shop/account'"
            [attr.aria-label]="'shop.nav.account' | translate">
@@ -104,6 +118,8 @@
             <circle cx="12" cy="7" r="4" />
           </svg>
         </a>
+
+        <!-- Cart icon -->
         <a class="shop-icon-btn shop-cart-btn"
            [routerLink]="'/' + lang() + '/shop/cart'"
            [attr.aria-label]="'shop.cart.cartLabel' | translate: { count: cartCount() }">
@@ -116,21 +132,10 @@
             <span class="shop-cart-count" aria-hidden="true">{{ cartCount() }}</span>
           }
         </a>
-        <!-- Mobile hamburger -->
-        <button class="shop-icon-btn shop-hamburger"
-                [attr.aria-label]="'shop.nav.menu' | translate"
-                [attr.aria-expanded]="mobileMenuOpen()"
-                aria-controls="shop-mobile-drawer"
-                (click)="toggleMobileMenu()">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-        </button>
-      </div>
-    </div>
-  </div>
+
+      </div><!-- /shop-right -->
+    </div><!-- /shop-header-inner -->
+  </div><!-- /shop-header-main -->
 
   <!-- Search overlay -->
   @if (searchOpen()) {
@@ -145,16 +150,16 @@
              (input)="searchQuery.set($any($event.target).value)"
              (keydown.enter)="submitSearch()"
              (keydown)="onSearchKeydown($event)" />
-      <button class="shop-search-submit shop-icon-btn" [attr.aria-label]="'shop.nav.search' | translate" (click)="submitSearch()">
+      <button class="shop-icon-btn" [attr.aria-label]="'shop.nav.search' | translate" (click)="submitSearch()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <circle cx="11" cy="11" r="8" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
       </button>
-      <button class="shop-search-close shop-icon-btn" [attr.aria-label]="'common.close' | translate" (click)="closeSearch()">
+      <button class="shop-icon-btn" [attr.aria-label]="'common.close' | translate" (click)="closeSearch()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="6"  y1="6" x2="18" y2="18" />
         </svg>
       </button>
     </div>
@@ -162,40 +167,33 @@
 
   <!-- Mobile drawer -->
   @if (mobileMenuOpen()) {
-    <div class="shop-mobile-overlay" (click)="closeMobileMenu()" aria-hidden="true"></div>
-    <nav class="shop-mobile-drawer" id="shop-mobile-drawer" role="dialog" aria-modal="true" [attr.aria-label]="'shop.nav.menu' | translate">
+    <div class="shop-mobile-overlay"
+         (click)="closeMobileMenu()"
+         aria-hidden="true"></div>
+    <nav class="shop-mobile-drawer"
+         id="shop-mobile-drawer"
+         role="dialog"
+         aria-modal="true"
+         [attr.aria-label]="'shop.nav.menu' | translate">
+
       <div class="shop-mobile-header">
-        <span class="shop-logo-text"><em>Clozzet</em></span>
-        <button class="shop-icon-btn" [attr.aria-label]="'common.close' | translate" (click)="closeMobileMenu()">
+        <a [routerLink]="'/' + lang() + '/shop'"
+           class="shop-mobile-wordmark"
+           (click)="closeMobileMenu()">CLOZZET</a>
+        <button class="shop-icon-btn"
+                [attr.aria-label]="'common.close' | translate"
+                (click)="closeMobileMenu()">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6"  y2="18" />
+            <line x1="6"  y1="6" x2="18" y2="18" />
           </svg>
         </button>
       </div>
 
-      <!-- Shop / Corporate switch (mobile) -->
-      <div class="shop-mobile-switch" role="tablist" aria-label="Site section">
-        <a [routerLink]="'/' + lang() + '/shop'"
-           class="shop-mobile-switch-pill shop-mobile-switch-pill--active"
-           role="tab"
-           aria-selected="true"
-           tabindex="0"
-           (click)="closeMobileMenu()">
-          {{ 'shop.switch.shop' | translate }}
-        </a>
-        <a routerLink="/"
-           class="shop-mobile-switch-pill"
-           role="tab"
-           aria-selected="false"
-           tabindex="-1"
-           (click)="closeMobileMenu()">
-          {{ 'shop.switch.corporate' | translate }}
-        </a>
-      </div>
-
+      <!-- Category links -->
       @if (categories().length > 0) {
-        <nav class="shop-mobile-cats" aria-label="{{ 'shop.nav.categories' | translate }}">
+        <nav class="shop-mobile-cats"
+             [attr.aria-label]="'shop.nav.categories' | translate">
           @for (cat of categories(); track cat._id) {
             <a class="shop-mobile-cat-link"
                [routerLink]="'/' + lang() + '/shop/' + cat.slug"
@@ -212,28 +210,46 @@
         </nav>
       }
 
+      <!-- Shop/Corporate switch -->
+      <div class="shop-mobile-switch"
+           role="tablist"
+           aria-label="Site section">
+        <a [routerLink]="'/' + lang() + '/shop'"
+           class="shop-mobile-switch-link shop-mobile-switch-link--active"
+           role="tab" aria-selected="true"
+           (click)="closeMobileMenu()">
+          {{ 'shop.switch.shop' | translate }}
+        </a>
+        <a routerLink="/"
+           class="shop-mobile-switch-link"
+           role="tab" aria-selected="false"
+           (click)="closeMobileMenu()">
+          {{ 'shop.switch.corporate' | translate }}
+        </a>
+      </div>
+
+      <!-- Language -->
       <div class="shop-mobile-lang">
         <a [routerLink]="langUrl('hy')"
            (click)="closeMobileMenu()"
            [class.active]="lang() === 'hy'"
-           lang="hy"
-           hreflang="hy"
+           lang="hy" hreflang="hy"
            [attr.aria-current]="lang() === 'hy' ? 'true' : null">ՀԱՅ</a>
-        <span aria-hidden="true">·</span>
+        <span class="sep" aria-hidden="true">·</span>
         <a [routerLink]="langUrl('en')"
            (click)="closeMobileMenu()"
            [class.active]="lang() === 'en'"
-           lang="en"
-           hreflang="en"
+           lang="en" hreflang="en"
            [attr.aria-current]="lang() === 'en' ? 'true' : null">ENG</a>
-        <span aria-hidden="true">·</span>
+        <span class="sep" aria-hidden="true">·</span>
         <a [routerLink]="langUrl('ru')"
            (click)="closeMobileMenu()"
            [class.active]="lang() === 'ru'"
-           lang="ru"
-           hreflang="ru"
+           lang="ru" hreflang="ru"
            [attr.aria-current]="lang() === 'ru' ? 'true' : null">РУС</a>
       </div>
+
     </nav>
   }
+
 </header>

@@ -4,33 +4,25 @@
 }
 
 .shop-footer {
-  background: var(--shop-bg);
-  color: var(--shop-ink);
-  border-top: 1px solid var(--shop-line);
-  padding: 72px 40px 40px;
-  // Belt-and-suspenders: nothing in the footer should ever cause the page
-  // to scroll horizontally. The newsletter / wordmark are the two usual
-  // suspects and are both constrained, but this is a cheap safety net.
+  background: var(--c-ink);
+  color: var(--c-footer-muted, #A8A298);
   overflow-x: hidden;
-
-  @media (max-width: 768px) {
-    padding: 48px 24px 32px;
-  }
 }
 
 .shop-footer-inner {
-  max-width: 1440px;
+  max-width: var(--max-w);
   margin: 0 auto;
+  padding: clamp(56px, 7vw, 96px) var(--pad-x) 40px;
   display: flex;
   flex-direction: column;
-  gap: 56px;
+  gap: 48px;
 }
 
-// --- Top row: left brand block + right link columns ---
+// ── Top: brand (left) + columns (right) ──────────────────────────────────────
 .shop-footer-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 56px;
 
   @media (max-width: 900px) {
     grid-template-columns: minmax(0, 1fr);
@@ -38,40 +30,43 @@
   }
 }
 
+// ── Brand block ───────────────────────────────────────────────────────────────
 .shop-footer-brand {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 16px;
   min-width: 0;
 }
 
-.shop-footer-cols {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  min-width: 0;
+.shop-footer-wordmark {
+  font-size: var(--text-wordmark-footer, 22px);
+  font-weight: 500;
+  letter-spacing: var(--ls-wordmark, .32em);
+  color: var(--c-bg);
+  text-decoration: none;
+  display: block;
+  margin-bottom: 4px;
 
-  @media (max-width: 600px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { color: var(--c-surface); }
   }
 }
 
-// Newsletter
-.shop-footer-newsletter-title {
-  font-family: var(--shop-font-display);
-  font-size: 20px;
-  font-weight: 400;
-  margin: 0 0 16px;
+.shop-footer-blurb {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--c-footer-muted, #A8A298);
+  max-width: 320px;
+  margin: 0;
 }
 
+// Newsletter form
 .shop-footer-newsletter-form {
   display: flex;
   gap: 0;
-  max-width: 360px;
+  max-width: 340px;
+  margin-top: 4px;
 
-  // Critical for mobile: on viewports ≤ 480px the side-by-side
-  // input+button overflows past 320px. Stack them instead.
   @media (max-width: 480px) {
     flex-direction: column;
     max-width: 100%;
@@ -82,74 +77,82 @@
 .shop-footer-newsletter-input {
   flex: 1;
   min-width: 0;
-  border: 1px solid var(--shop-line);
-  background: var(--shop-surface);
-  color: var(--shop-ink);
-  padding: 12px 16px;
-  font-size: 14px;
-  // Keyboard focus ring handled by `.shop-layout *:focus-visible`.
-  border-radius: 0;
-  width: 100%;
+  border: 1px solid var(--c-line-dark, #3A3835);
+  background: transparent;
+  color: var(--c-bg);
+  padding: 0 14px;
+  height: 44px;
+  font-size: 13px;
+  font-family: var(--font-stack);
+  border-radius: 2px 0 0 2px;
 
-  &::placeholder {
-    color: var(--shop-muted);
+  &::placeholder { color: var(--c-footer-muted, #A8A298); }
+  &:focus {
+    outline: none;
+    border-color: var(--c-bg);
   }
 
-  &:focus {
-    border-color: var(--shop-tuf);
+  @media (max-width: 480px) {
+    border-radius: 2px;
   }
 }
 
 .shop-footer-newsletter-btn {
-  background: var(--shop-tuf);
-  color: var(--shop-on-tuf);
+  background: var(--c-surface);
+  color: var(--c-ink);
   border: none;
-  padding: 12px 20px;
-  font-size: 14px;
+  padding: 0 18px;
+  height: 44px;
+  font-size: 13px;
   font-weight: 500;
+  font-family: var(--font-stack);
   cursor: pointer;
-  border-radius: 0;
-  transition: background 150ms;
+  border-radius: 0 2px 2px 0;
   white-space: nowrap;
+  transition: background 160ms var(--ease-out);
 
   @media (max-width: 480px) {
+    border-radius: 2px;
     width: 100%;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: var(--shop-tuf-dark);
-    }
+    &:hover { background: var(--c-bg); }
   }
 
-  &:active {
-    transform: scale(0.97);
-  }
+  &:active { transform: scale(.97); }
 
   &:focus-visible {
-    outline: var(--shop-focus);
+    outline: 2px solid var(--c-bg);
     outline-offset: 2px;
   }
 }
 
-// Contact list (phone / email / instagram)
-.shop-footer-contact-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+// ── 3 link columns ────────────────────────────────────────────────────────────
+.shop-footer-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  min-width: 0;
+
+  @media (max-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-// Link columns
+.shop-footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
 .shop-footer-col-title {
-  font-size: var(--shop-text-label);
-  font-weight: var(--shop-fw-label);
-  letter-spacing: var(--shop-ls-label);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
   text-transform: uppercase;
-  color: var(--shop-muted);
-  margin: 0 0 16px;
+  color: var(--c-footer-muted, #A8A298);
+  margin: 0 0 14px;
 }
 
 .shop-footer-links {
@@ -159,37 +162,35 @@
 }
 
 .shop-footer-link {
-  color: var(--shop-ink);
+  font-size: 13px;
+  color: rgba(251, 249, 245, .65);  // --c-surface at 65%
   text-decoration: none;
-  font-size: var(--shop-text-sm);
-  transition: color var(--shop-transition);
+  transition: color 160ms var(--ease-out);
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      color: var(--shop-tuf);
-    }
+    &:hover { color: var(--c-bg); }
   }
 
   &:focus-visible {
-    outline: var(--shop-focus);
+    outline: 2px solid var(--c-bg);
     outline-offset: 2px;
+    border-radius: 2px;
   }
 }
 
-// --- Bottom: wordmark + legal + ACBA ---
-.shop-footer-bottom {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  border-top: 1px solid var(--shop-line);
-  padding-top: 32px;
+// ── Divider ───────────────────────────────────────────────────────────────────
+.shop-footer-divider {
+  height: 1px;
+  background: var(--c-line-dark, #3A3835);
 }
 
-.shop-footer-bottom-row {
+// ── Bottom row ────────────────────────────────────────────────────────────────
+.shop-footer-bottom {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
+  padding-bottom: 8px;
 
   @media (max-width: 600px) {
     flex-direction: column;
@@ -197,62 +198,9 @@
   }
 }
 
-.shop-footer-wordmark-wrap {
-  overflow: hidden;
-  // 40–48px lockup in muted color — decorative only, capped height
-  max-height: clamp(40px, 6vw, 56px);
-  pointer-events: none;
-}
-
-.shop-footer-wordmark {
-  font-family: var(--shop-font-display);
-  font-size: clamp(48px, 10vw, 120px);
-  font-weight: 400;
-  color: var(--shop-ink);
-  opacity: 0.09;
-  line-height: 0.85;
-  letter-spacing: -0.04em;
-  user-select: none;
-  white-space: nowrap;
-  transform: translateY(-10%);
-
-  em {
-    font-style: italic;
-  }
-}
-
-.shop-footer-legal {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: flex-end;
-
-  @media (max-width: 600px) {
-    align-items: flex-start;
-  }
-}
-
-.shop-footer-copy {
-  font-size: 13px;
-  color: var(--shop-muted);
+.shop-footer-copy,
+.shop-footer-payment {
+  font-size: 12px;
+  color: var(--c-footer-muted, #A8A298);
   margin: 0;
-}
-
-.shop-footer-acba {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--shop-muted);
-}
-
-.shop-footer-acba-badge {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  background: var(--shop-line);
-  color: var(--shop-ink);
-  padding: 2px 7px;
-  border-radius: 3px;
 }

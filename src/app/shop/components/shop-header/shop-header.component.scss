@@ -1,356 +1,225 @@
-:host {
-  display: block;
+@use '../../styles/shared' as s;
+
+:host { display: block; }
+
+// ── Announcement bar ─────────────────────────────────────────────────────────
+.shop-announcement {
+  background: var(--c-ink);
+  color: var(--c-surface);
+  text-align: center;
+  padding: 10px 16px;
+  font-size: var(--text-announce, 13px);
+  letter-spacing: .01em;
 }
 
+// ── Sticky header shell ───────────────────────────────────────────────────────
 .shop-header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--shop-bg);
-  border-bottom: 1px solid var(--shop-line);
-}
-
-.shop-announcement {
-  background: var(--shop-ink);
-  color: var(--shop-on-tuf);
-  text-align: center;
-  padding: 7px 16px;
-  font-size: var(--shop-text-announce);
-  font-family: var(--shop-font-ui);
-  letter-spacing: 0.01em;
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-line);
 }
 
 .shop-header-main {
-  padding: 0 24px;
+  padding: 0 var(--pad-x);
+}
 
-  @media (max-width: 767px) {
-    padding: 0 12px;
+// ── 3-zone inner row ──────────────────────────────────────────────────────────
+// Desktop:  [left-nav]  [wordmark]  [right-zone]
+// Mobile:   [hamburger] [wordmark]  [cart-icon]
+.shop-header-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 64px;
+
+  @media (max-width: 768px) {
+    height: 56px;
   }
 }
 
-.shop-header-inner {
-  max-width: 1440px;
-  margin: 0 auto;
+// ── Left zone — category nav ──────────────────────────────────────────────────
+.shop-left {
   display: flex;
   align-items: center;
-  gap: 24px;
-  height: 60px;
+  gap: 0;
 
-  @media (max-width: 767px) {
-    gap: 8px;
-    justify-content: space-between;
-  }
-}
-
-.shop-logo {
-  text-decoration: none;
-  color: var(--shop-ink);
-  flex-shrink: 0;
-}
-
-.shop-logo-text {
-  font-family: var(--shop-font-display);
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-
-  em {
-    font-style: italic;
-    font-weight: 300;
-  }
-}
-
-.shop-switch {
-  display: flex;
-  background: var(--shop-surface-2);
-  border-radius: 999px;
-  padding: 3px;
-  gap: 2px;
-  flex-shrink: 0;
-
-  // At mobile widths the switch pushes icons off-screen. The same links
-  // are exposed via the drawer (.shop-mobile-switch).
-  @media (max-width: 767px) {
-    display: none;
-  }
-}
-
-.shop-mobile-switch {
-  display: flex;
-  background: var(--shop-surface-2);
-  border-radius: 999px;
-  padding: 3px;
-  gap: 2px;
-  align-self: flex-start;
-}
-
-.shop-mobile-switch-pill {
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  color: var(--shop-muted);
-
-  &--active {
-    background: var(--shop-ink);
-    color: #fff;
-  }
-}
-
-.shop-switch-pill {
-  padding: 5px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  color: var(--shop-muted);
-  transition: background 150ms, color 150ms;
-
-  &--active {
-    background: var(--shop-ink);
-    color: #fff;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:not(&--active):hover {
-      background: var(--shop-line);
-      color: var(--shop-ink);
-    }
+  @media (max-width: 1024px) {
+    // Hamburger takes over below 1024px
+    gap: 0;
   }
 }
 
 .shop-cat-nav {
-  flex: 1;
   display: flex;
-  gap: 4px;
   align-items: center;
+  gap: 2px;
 
-  @media (max-width: 1024px) {
-    display: none;
-  }
+  @media (max-width: 1024px) { display: none; }
 }
 
 .shop-cat-nav-link {
   padding: 6px 10px;
-  font-size: var(--shop-text-nav);
-  font-weight: var(--shop-fw-nav);
-  letter-spacing: var(--shop-ls-nav);
-  color: var(--shop-ink);
+  font-size: var(--text-nav, 14px);
+  font-weight: 400;
+  color: var(--c-ink);
   text-decoration: none;
-  border-radius: 4px;
-  transition: background var(--shop-transition);
+  border-radius: 2px;
+  transition: color 160ms var(--ease-out);
   white-space: nowrap;
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: var(--shop-surface-2);
-    }
+    &:hover { color: var(--c-accent); }
   }
 
-  &.active, &.router-link-active {
-    color: var(--shop-tuf);
-  }
+  &.router-link-active { color: var(--c-accent); }
 
-  &--new {
-    color: var(--shop-tuf);
+  &--new { color: var(--c-accent); }
+}
+
+// Hamburger — only visible < 1024px
+.shop-hamburger {
+  @include s.icon-btn;
+  display: none;
+
+  @media (max-width: 1024px) { display: inline-flex; }
+}
+
+// ── Center — wordmark ─────────────────────────────────────────────────────────
+.shop-wordmark {
+  text-decoration: none;
+  color: var(--c-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-wordmark-header, 18px);
+  font-weight: 500;
+  letter-spacing: var(--ls-wordmark, .32em);
+  white-space: nowrap;
+  padding: 0 16px;
+  // Uppercase via CSS so the i18n value stays as "Clozzet" in source
+  text-transform: uppercase;
+}
+
+// ── Right zone ────────────────────────────────────────────────────────────────
+.shop-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+// Shop/Corporate text-links — right zone on desktop, drawer on mobile
+.shop-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: 8px;
+
+  @media (max-width: 1024px) { display: none; }
+}
+
+.shop-switch-link {
+  font-size: 13px;
+  color: var(--c-muted);
+  text-decoration: none;
+  transition: color 160ms;
+  white-space: nowrap;
+
+  &--active {
+    color: var(--c-ink);
     font-weight: 500;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { color: var(--c-ink); }
   }
 }
 
+.shop-switch-sep {
+  color: var(--c-line);
+  font-size: 13px;
+  user-select: none;
+}
+
+// Language switcher
 .shop-lang {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 500;
+  gap: 2px;
 
-  @media (max-width: 768px) {
-    display: none;
-  }
+  @media (max-width: 1024px) { display: none; }
 }
 
 .shop-lang-btn {
-  color: var(--shop-muted);
+  font-size: 13px;
+  color: var(--c-muted);
   text-decoration: none;
-  transition: color 150ms;
-  // Ensure 44×44 minimum tap target
-  min-width: 44px;
+  transition: color 160ms;
+  min-width: 36px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  position: relative;
 
-  // Active language stands out visually: terracotta ink, bold,
-  // and an underline so it reads even if the color is overlooked.
   &.active {
-    color: var(--shop-tuf);
-    font-weight: 700;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
+    color: var(--c-ink);
+    font-weight: 500;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      color: var(--shop-ink);
-    }
+    &:hover { color: var(--c-ink); }
   }
 
   &:focus-visible {
-    outline: var(--shop-focus);
+    outline: var(--focus-ring);
     outline-offset: 2px;
     border-radius: 2px;
   }
 }
 
 .shop-lang-sep {
-  color: var(--shop-line);
+  color: var(--c-line);
+  font-size: 11px;
+  user-select: none;
 }
 
-.shop-icons {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
+// Icon buttons
 .shop-icon-btn {
-  width: 44px;
-  height: 44px;
-  border: none;
-  background: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--shop-ink);
-  position: relative;
-  border-radius: 2px;
-  transition: background 150ms;
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: var(--shop-surface-2);
-    }
-  }
-
-  &:focus-visible {
-    outline: var(--shop-focus);
-    outline-offset: 2px;
-  }
-
-  &:active {
-    transform: scale(0.97);
-  }
+  @include s.icon-btn;
 }
+
+// Cart badge
+.shop-cart-btn { position: relative; }
 
 .shop-cart-count {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  background: var(--shop-tuf);
-  color: var(--shop-on-tuf);
+  top: 5px;
+  right: 5px;
+  background: var(--c-accent);
+  color: var(--c-surface);
   font-size: 10px;
   font-weight: 700;
-  min-width: 18px;
-  height: 18px;
+  min-width: 16px;
+  height: 16px;
   border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 4px;
-  // White ring keeps the badge legible against any header background.
-  box-shadow: 0 0 0 2px var(--shop-bg);
+  padding: 0 3px;
+  box-shadow: 0 0 0 2px var(--c-bg);
   line-height: 1;
+  pointer-events: none;
 }
 
-.shop-hamburger {
-  display: none;
-
-  @media (max-width: 768px) {
-    display: flex;
-  }
-}
-
-.shop-mobile-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(26, 23, 20, 0.5);
-  z-index: 199;
-}
-
-.shop-mobile-drawer {
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: min(320px, 85vw);
-  background: var(--shop-bg);
-  z-index: 200;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.shop-mobile-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.shop-mobile-cats {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.shop-mobile-cat-link {
-  display: block;
-  padding: 10px 8px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--shop-ink);
-  text-decoration: none;
-  border-radius: 4px;
-  transition: background 150ms;
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: var(--shop-surface-2);
-    }
-  }
-}
-
-.shop-mobile-lang {
-  display: flex;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 500;
-
-  a {
-    color: var(--shop-muted);
-    text-decoration: none;
-
-    &.active {
-      color: var(--shop-tuf);
-      font-weight: 700;
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
-      text-underline-offset: 4px;
-    }
-  }
-
-  span {
-    color: var(--shop-line);
-  }
-}
-
-// Search overlay
+// ── Search overlay ────────────────────────────────────────────────────────────
 .shop-search-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(26, 23, 20, 0.35);
+  background: rgba(29, 28, 26, .4);
   z-index: 149;
 }
 
@@ -360,37 +229,143 @@
   left: 0;
   right: 0;
   z-index: 150;
-  background: var(--shop-bg);
-  border-bottom: 1px solid var(--shop-line);
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-line);
   display: flex;
   align-items: center;
-  padding: 12px 24px;
+  padding: 12px var(--pad-x);
   gap: 8px;
 }
 
 .shop-search-input {
   flex: 1;
   border: none;
-  // Global `.shop-layout *:focus-visible` rule handles the keyboard focus
-  // ring — don't suppress it here.
+  outline: none;
   font-size: 16px;
   background: transparent;
-  color: var(--shop-ink);
-  font-family: inherit;
+  color: var(--c-ink);
+  font-family: var(--font-stack);
 
-  &::placeholder {
-    color: var(--shop-muted);
-  }
+  &::placeholder { color: var(--c-muted); }
+  &::-webkit-search-cancel-button { display: none; }
 
-  &::-webkit-search-cancel-button {
-    display: none;
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 }
 
-.shop-search-submit {
-  color: var(--shop-ink);
+// ── Mobile drawer ─────────────────────────────────────────────────────────────
+.shop-mobile-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(29, 28, 26, .4);
+  z-index: 199;
 }
 
-.shop-search-close {
-  color: var(--shop-muted);
+.shop-mobile-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(320px, 85vw);
+  background: var(--c-bg);
+  z-index: 200;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+  // Slide in from right
+  animation: drawer-in 240ms var(--ease-out) both;
+}
+
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-mobile-drawer { animation: none; }
+}
+
+.shop-mobile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.shop-mobile-wordmark {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+.shop-mobile-cats {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.shop-mobile-cat-link {
+  display: block;
+  padding: 13px 0;
+  font-size: 15px;
+  color: var(--c-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--c-line);
+  transition: color 160ms;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { color: var(--c-accent); }
+  }
+
+  &--new { color: var(--c-accent); }
+}
+
+// Switch links in drawer
+.shop-mobile-switch {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  margin-bottom: 16px;
+}
+
+.shop-mobile-switch-link {
+  font-size: 13px;
+  color: var(--c-muted);
+  text-decoration: none;
+
+  &--active {
+    color: var(--c-ink);
+    font-weight: 500;
+  }
+}
+
+// Language in drawer
+.shop-mobile-lang {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+
+  a {
+    font-size: 13px;
+    color: var(--c-muted);
+    text-decoration: none;
+
+    &.active {
+      color: var(--c-ink);
+      font-weight: 500;
+    }
+  }
+
+  .sep {
+    color: var(--c-line);
+    font-size: 11px;
+    user-select: none;
+  }
 }

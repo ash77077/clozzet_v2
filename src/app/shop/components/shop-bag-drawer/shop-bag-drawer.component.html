@@ -1,0 +1,127 @@
+@if (isOpen()) {
+  <!-- Scrim -->
+  <div class="bag-scrim"
+       aria-hidden="true"
+       (click)="close()"></div>
+
+  <!-- Drawer panel -->
+  <aside #drawerPanel
+         class="bag-drawer"
+         role="dialog"
+         aria-modal="true"
+         [attr.aria-label]="'shop.bag.title' | translate"
+         tabindex="-1">
+
+    <!-- Header -->
+    <div class="bag-header">
+      <h2 class="bag-title">{{ 'shop.bag.title' | translate }}</h2>
+      <button class="bag-close"
+              [attr.aria-label]="'shop.bag.close' | translate"
+              (click)="close()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <line x1="18" y1="6"  x2="6"  y2="18"/>
+          <line x1="6"  y1="6"  x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Free-delivery progress bar -->
+    <div class="bag-delivery-bar">
+      @if (freeDeliveryUnlocked()) {
+        <p class="bag-delivery-msg bag-delivery-msg--ok">
+          {{ 'shop.bag.freeDeliveryUnlocked' | translate }}
+        </p>
+      } @else {
+        <p class="bag-delivery-msg">
+          {{ 'shop.bag.freeDeliveryProgress' | translate: { amount: remaining() + ' ֏' } }}
+        </p>
+      }
+      <div class="bag-delivery-track" role="progressbar"
+           [attr.aria-valuenow]="progressPct()"
+           aria-valuemin="0" aria-valuemax="100">
+        <div class="bag-delivery-fill"
+             [style.width.%]="progressPct()"></div>
+      </div>
+    </div>
+
+    <!-- Line items -->
+    <div class="bag-items">
+      @if (items().length === 0) {
+        <p class="bag-empty">{{ 'shop.cart.empty' | translate }}</p>
+      }
+      @for (item of items(); track item.sku) {
+        <div class="bag-item">
+          <!-- Thumbnail -->
+          <a class="bag-item-img-wrap"
+             [routerLink]="'/' + lang + '/shop/' + item.categorySlug + '/' + item.productSlug"
+             (click)="close()"
+             tabindex="-1"
+             aria-hidden="true">
+            @if (item.image?.url) {
+              <img [src]="item.image!.url"
+                   [alt]="item.productName"
+                   class="bag-item-img"
+                   width="88" height="110"
+                   loading="lazy" />
+            } @else {
+              <div class="bag-item-img-placeholder"></div>
+            }
+          </a>
+
+          <!-- Info -->
+          <div class="bag-item-info">
+            <a class="bag-item-name"
+               [routerLink]="'/' + lang + '/shop/' + item.categorySlug + '/' + item.productSlug"
+               (click)="close()">
+              {{ item.productName }}
+            </a>
+            <p class="bag-item-variant">{{ item.colorName }} · {{ item.size }}</p>
+
+            <!-- Qty controls -->
+            <div class="bag-item-row">
+              <div class="bag-item-qty">
+                <button class="bag-qty-btn"
+                        [attr.aria-label]="'shop.bag.qty' | translate"
+                        (click)="decrease(item.sku, item.quantity)"
+                        [disabled]="item.quantity <= 1">−</button>
+                <span class="bag-qty-val" aria-live="polite">{{ item.quantity }}</span>
+                <button class="bag-qty-btn"
+                        [attr.aria-label]="'shop.bag.qty' | translate"
+                        (click)="increase(item.sku, item.quantity)">+</button>
+              </div>
+              <app-shop-price class="bag-item-price"
+                              [amount]="item.price * item.quantity" />
+            </div>
+
+            <button class="bag-item-remove"
+                    [attr.aria-label]="('shop.bag.remove' | translate) + ' ' + item.productName"
+                    (click)="remove(item.sku)">
+              {{ 'shop.bag.remove' | translate }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Footer (sticky) -->
+    @if (items().length > 0) {
+      <div class="bag-footer">
+        <div class="bag-subtotal-row">
+          <span>{{ 'shop.bag.subtotal' | translate }}</span>
+          <app-shop-price [amount]="total()" />
+        </div>
+        <p class="bag-shipping-note">{{ 'shop.bag.shippingNote' | translate }}</p>
+        <a class="bag-checkout-btn"
+           [routerLink]="'/' + lang + '/shop/checkout'"
+           (click)="close()">
+          {{ 'shop.bag.checkout' | translate }}
+        </a>
+        <button class="bag-continue-btn" (click)="close()">
+          {{ 'shop.bag.continueShopping' | translate }}
+        </button>
+      </div>
+    }
+
+  </aside>
+}

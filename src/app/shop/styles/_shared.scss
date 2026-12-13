@@ -1,0 +1,151 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// SHOP SHARED PRIMITIVES
+// Mixins and placeholders used by multiple shop components.
+// Import with @use '../styles/shared' as s; then @include s.btn-primary;
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── Primary button ────────────────────────────────────────────────────────────
+@mixin btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--btn-h, 54px);
+  padding: 0 var(--btn-px, 28px);
+  background: var(--c-ink);
+  color: var(--c-bg);
+  border: none;
+  border-radius: var(--btn-radius, 2px);
+  font-family: var(--font-stack);
+  font-size: var(--btn-fs, 15px);
+  font-weight: var(--btn-fw, 500);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 160ms var(--ease-out);
+  white-space: nowrap;
+
+  &:active { transform: scale(.97); }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { background: var(--c-accent); }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+// ── Secondary button ──────────────────────────────────────────────────────────
+@mixin btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--btn-h, 54px);
+  padding: 0 var(--btn-px, 28px);
+  background: transparent;
+  color: var(--c-ink);
+  border: 1px solid var(--c-ink);
+  border-radius: var(--btn-radius, 2px);
+  font-family: var(--font-stack);
+  font-size: var(--btn-fs, 15px);
+  font-weight: var(--btn-fw, 500);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 160ms var(--ease-out), color 160ms var(--ease-out);
+  white-space: nowrap;
+
+  &:active { transform: scale(.97); }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--c-ink);
+      color: var(--c-bg);
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+// ── Text input ────────────────────────────────────────────────────────────────
+@mixin input-base {
+  height: 52px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--btn-radius, 2px);
+  padding: 0 16px;
+  font-family: var(--font-stack);
+  font-size: 15px;
+  color: var(--c-ink);
+  width: 100%;
+
+  &::placeholder { color: var(--c-muted); }
+
+  &:focus {
+    outline: none;
+    border-color: var(--c-ink);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 0;
+  }
+}
+
+// ── Icon button (44×44 tap target) ───────────────────────────────────────────
+@mixin icon-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--c-ink);
+  border-radius: var(--btn-radius, 2px);
+  transition: background 160ms var(--ease-out);
+  flex-shrink: 0;
+  text-decoration: none;
+
+  &:active { transform: scale(.97); }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { background: color-mix(in srgb, var(--c-ink) 8%, transparent); }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+// ── Display heading ───────────────────────────────────────────────────────────
+@mixin display {
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: .92;
+}
+
+// ── Breadcrumb ────────────────────────────────────────────────────────────────
+@mixin breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--c-muted);
+  flex-wrap: wrap;
+
+  a {
+    color: var(--c-muted);
+    text-decoration: none;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover { color: var(--c-ink); }
+    }
+  }
+
+  .sep { color: var(--c-line); user-select: none; }
+}
