@@ -10,19 +10,26 @@
       novalidate
       autocomplete="on"
     >
-      <!-- ---------- Sign-in section (wired in prompt 08) ---------- -->
-      <section class="checkout-section">
-        <h2>{{ 'shop.checkout.account' | translate }}</h2>
-        <div class="social-btns">
-          <button type="button" class="btn-social btn-google" disabled>
-            Google
-          </button>
-          <button type="button" class="btn-social btn-apple" disabled>
-            Apple
-          </button>
-        </div>
-        <p class="or-divider">{{ 'shop.checkout.orGuest' | translate }}</p>
-      </section>
+      <!--
+        Sign-in section. Google / Apple OAuth isn't live yet — hidden behind
+        a feature flag (`googleSignInEnabled`) instead of showing greyed-out
+        "disabled" buttons. Section will be restored once ACBA / OAuth
+        credentials are ready.
+      -->
+      @if (googleSignInEnabled()) {
+        <section class="checkout-section">
+          <h2>{{ 'shop.checkout.account' | translate }}</h2>
+          <div class="social-btns">
+            <button type="button" class="btn-social btn-google">
+              Google
+            </button>
+            <button type="button" class="btn-social btn-apple">
+              Apple
+            </button>
+          </div>
+          <p class="or-divider">{{ 'shop.checkout.orGuest' | translate }}</p>
+        </section>
+      }
 
       <!-- ---------- Contact ---------- -->
       <section class="checkout-section">
@@ -73,15 +80,25 @@
           [class.invalid]="fieldInvalid('phone')"
         >
           <label for="phone">{{ 'shop.checkout.phone' | translate }}</label>
-          <input
-            id="phone"
-            formControlName="phone"
-            type="tel"
-            autocomplete="tel"
-            placeholder="+374XXXXXXXX"
-            [attr.aria-invalid]="fieldInvalid('phone') || null"
-            [attr.aria-describedby]="fieldInvalid('phone') ? 'err-phone' : null"
-          />
+          <div class="phone-input-group">
+            <span class="phone-prefix" aria-hidden="true">
+              {{ 'shop.checkout.phonePrefix' | translate }}
+            </span>
+            <input
+              id="phone"
+              formControlName="phone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel-national"
+              maxlength="8"
+              placeholder="XXXXXXXX"
+              [attr.aria-invalid]="fieldInvalid('phone') || null"
+              [attr.aria-describedby]="fieldInvalid('phone') ? 'err-phone phone-hint' : 'phone-hint'"
+            />
+          </div>
+          <span id="phone-hint" class="field-hint">
+            {{ 'shop.checkout.phonePrefix' | translate }} + 8 digits
+          </span>
           @if (fieldInvalid('phone')) {
             <span id="err-phone" class="field-error" role="alert">
               {{ 'shop.checkout.invalidPhone' | translate }}
@@ -98,6 +115,7 @@
             id="email"
             formControlName="email"
             type="email"
+            inputmode="email"
             autocomplete="email"
             [attr.aria-invalid]="fieldInvalid('email') || null"
             [attr.aria-describedby]="fieldInvalid('email') ? 'err-email' : null"
@@ -178,7 +196,7 @@
               id="address"
               formControlName="address"
               type="text"
-              autocomplete="street-address"
+              autocomplete="address-line1"
             />
           </div>
         }
@@ -192,7 +210,7 @@
               id="address"
               formControlName="address"
               type="text"
-              autocomplete="street-address"
+              autocomplete="address-line1"
             />
           </div>
         }
@@ -202,8 +220,12 @@
       <section class="checkout-section">
         <h2>{{ 'shop.checkout.payment' | translate }}</h2>
         <div class="payment-card selected">
-          <span>{{ 'shop.checkout.bankCard' | translate }}</span>
+          <span class="payment-card-label">{{ 'shop.checkout.bankCard' | translate }}</span>
+          <span class="payment-card-methods" aria-hidden="true">
+            {{ 'shop.checkout.paymentMethods' | translate }}
+          </span>
         </div>
+        <p class="payment-note">{{ 'shop.checkout.paymentRedirectNote' | translate }}</p>
       </section>
     </form>
 
@@ -260,33 +282,52 @@
         </p>
       }
 
-      <!-- Totals -->
+      <!--
+        Totals. We only paint real numbers after the cart has been
+        rehydrated from localStorage; otherwise a hard refresh briefly
+        renders "0 ֏" everywhere, which looks like a broken state.
+      -->
       <div class="summary-totals">
-        <div class="total-row">
-          <span>{{ 'shop.cart.subtotal' | translate }}</span>
-          <app-shop-price [amount]="quote()?.subtotal ?? 0" />
-        </div>
-        <div class="total-row">
-          <span>{{ 'shop.checkout.delivery' | translate }}</span>
-          @if ((quote()?.deliveryPrice ?? 0) === 0) {
-            <span>{{ 'shop.checkout.free' | translate }}</span>
-          } @else {
-            <app-shop-price [amount]="quote()!.deliveryPrice" />
+        @if (hydrated()) {
+          <div class="total-row">
+            <span>{{ 'shop.cart.subtotal' | translate }}</span>
+            <app-shop-price [amount]="quote()?.subtotal ?? 0" />
+          </div>
+          <div class="total-row">
+            <span>{{ 'shop.checkout.delivery' | translate }}</span>
+            @if ((quote()?.deliveryPrice ?? 0) === 0) {
+              <span>{{ 'shop.checkout.free' | translate }}</span>
+            } @else {
+              <app-shop-price [amount]="quote()!.deliveryPrice" />
+            }
+          </div>
+          @if ((quote()?.discountAmount ?? 0) > 0) {
+            <div class="total-row discount">
+              <span>{{ 'shop.checkout.discount' | translate }}</span>
+              <span>
+                −
+                <app-shop-price [amount]="quote()!.discountAmount" />
+              </span>
+            </div>
           }
-        </div>
-        @if ((quote()?.discountAmount ?? 0) > 0) {
-          <div class="total-row discount">
-            <span>{{ 'shop.checkout.discount' | translate }}</span>
-            <span>
-              −
-              <app-shop-price [amount]="quote()!.discountAmount" />
-            </span>
+          <div class="total-row grand">
+            <span>{{ 'shop.checkout.total' | translate }}</span>
+            <app-shop-price [amount]="quote()?.total ?? 0" />
+          </div>
+        } @else {
+          <div class="total-row">
+            <span class="skeleton skeleton--label" aria-hidden="true"></span>
+            <span class="skeleton skeleton--amount" aria-hidden="true"></span>
+          </div>
+          <div class="total-row">
+            <span class="skeleton skeleton--label" aria-hidden="true"></span>
+            <span class="skeleton skeleton--amount" aria-hidden="true"></span>
+          </div>
+          <div class="total-row grand">
+            <span class="skeleton skeleton--label" aria-hidden="true"></span>
+            <span class="skeleton skeleton--amount" aria-hidden="true"></span>
           </div>
         }
-        <div class="total-row grand">
-          <span>{{ 'shop.checkout.total' | translate }}</span>
-          <app-shop-price [amount]="quote()?.total ?? 0" />
-        </div>
       </div>
 
       @if (hasMadeToOrder()) {
@@ -316,10 +357,14 @@
       <button
         type="button"
         (click)="submit()"
-        [disabled]="submitting() || !cartItems().length || hasQuoteErrors()"
+        [disabled]="!hydrated() || submitting() || !cartItems().length || hasQuoteErrors()"
         class="btn-pay"
       >
-        @if (submitting()) {
+        @if (!hydrated()) {
+          <span class="btn-pay-spinner" aria-hidden="true"></span>
+          <span class="sr-only">{{ 'common.loading' | translate }}</span>
+        } @else if (submitting()) {
+          <span class="btn-pay-spinner" aria-hidden="true"></span>
           {{ 'shop.checkout.processing' | translate }}
         } @else {
           {{ 'shop.checkout.payBtn' | translate: { amount: formatAmt(quote()?.total ?? 0) } }}

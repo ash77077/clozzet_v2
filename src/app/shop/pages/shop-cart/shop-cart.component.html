@@ -75,7 +75,28 @@
           <span>{{ 'shop.cart.subtotal' | translate }}</span>
           <app-shop-price [amount]="total()" />
         </div>
-        <p class="delivery-note">{{ 'shop.cart.deliveryNote' | translate }}</p>
+
+        <!--
+          Free-shipping progress. Falls back to a rolling default threshold
+          (15 000 ֏) until the public settings arrive, so the bar never
+          disappears or jumps.
+        -->
+        @if (freeDeliveryReached()) {
+          <p class="free-delivery free-delivery--reached" role="status">
+            {{ 'shop.cart.freeDeliveryReached' | translate }}
+          </p>
+        } @else {
+          <p class="free-delivery" role="status">
+            {{ 'shop.cart.freeDeliveryProgress' | translate: { remaining: freeDeliveryRemaining() } }}
+          </p>
+          <div class="free-delivery-track" aria-hidden="true">
+            <div
+              class="free-delivery-fill"
+              [style.width.%]="(total() / freeDeliveryThreshold()) * 100"
+            ></div>
+          </div>
+        }
+
         <a [routerLink]="['/', lang, 'shop', 'checkout']" class="btn-checkout">
           {{ 'shop.cart.checkout' | translate }}
         </a>

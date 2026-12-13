@@ -24,6 +24,7 @@ import {
   cartItems,
   CartItem,
   cartCount,
+  cartHydrated,
   loadCartFromStorage,
 } from '../../store/cart.store';
 import { loc } from '../../utils/localize';
@@ -96,12 +97,17 @@ export class ShopCheckoutComponent implements OnInit {
     { value: 'vayots_dzor', label: 'shop.marzes.vayots_dzor' },
   ];
 
+  /**
+   * The phone control stores only the 8 digits that follow the fixed `+374`
+   * prefix. We rebuild the full `+374XXXXXXXX` value in `submit()` before
+   * sending it to the backend.
+   */
   readonly form = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.minLength(1)]],
     lastName: ['', [Validators.required, Validators.minLength(1)]],
     phone: [
       '',
-      [Validators.required, Validators.pattern(/^\+374\d{8}$/)],
+      [Validators.required, Validators.pattern(/^\d{8}$/)],
     ],
     email: ['', [Validators.required, Validators.email]],
     deliveryMethod: ['courier_yerevan' as DeliveryMethod, Validators.required],
@@ -109,6 +115,13 @@ export class ShopCheckoutComponent implements OnInit {
     address: [''],
     city: [''],
   });
+
+  /**
+   * Google / Apple OAuth isn't live yet (ACBA + OAuth credentials pending).
+   * Keeping this as a signal lets us flip it on without touching the
+   * template once the integration is ready.
+   */
+  readonly googleSignInEnabled = signal(false);
 
   readonly settings = toSignal<ShopPublicSettings | null, ShopPublicSettings | null>(
     this.api.getPublicSettings(),
@@ -123,7 +136,7 @@ export class ShopCheckoutComponent implements OnInit {
   readonly lineErrors = signal<Record<string, string>>({});
   readonly submitError = signal<string>('');
   /** `true` once we've attempted to rehydrate the cart from localStorage. */
-  readonly hydrated = signal(false);
+  readonly hydrated = cartHydrated;
 
   readonly hasMadeToOrder = computed(() => {
     const q = this.quote();
@@ -150,7 +163,6 @@ export class ShopCheckoutComponent implements OnInit {
     // bounce to /cart with a still-empty in-memory signal.
     afterNextRender(() => {
       loadCartFromStorage();
-      this.hydrated.set(true);
     });
 
     // Redirect only after hydration finishes AND the cart is still empty.
@@ -244,7 +256,8 @@ export class ShopCheckoutComponent implements OnInit {
         contact: {
           firstName: v.firstName.trim(),
           lastName: v.lastName.trim(),
-          phone: v.phone.trim(),
+          // Phone input stores just the 8 local digits; prepend +374 here.
+          phone: `+374${v.phone.trim()}`,
           email: v.email.trim(),
         },
         delivery: {

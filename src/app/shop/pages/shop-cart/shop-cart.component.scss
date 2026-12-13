@@ -214,6 +214,32 @@
     margin: 0;
   }
 
+  // Free-shipping progress block
+  .free-delivery {
+    font-size: 13px;
+    color: var(--shop-ink);
+    margin: 0;
+
+    &--reached {
+      color: var(--shop-ok, var(--shop-tuf));
+      font-weight: 600;
+    }
+  }
+
+  .free-delivery-track {
+    height: 4px;
+    background: var(--shop-line);
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  .free-delivery-fill {
+    height: 100%;
+    background: var(--shop-tuf);
+    transition: width 220ms ease;
+    max-width: 100%;
+  }
+
   .btn-checkout {
     display: inline-flex;
     align-items: center;

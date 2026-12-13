@@ -43,6 +43,13 @@ export const cartTotal = computed(() =>
   cartItems().reduce((n, i) => n + i.price * i.quantity, 0),
 );
 
+/**
+ * Becomes `true` after `loadCartFromStorage()` has run (or has decided there
+ * is no browser storage to read from). Components use this to avoid
+ * flashing "0 ֏" totals during the first paint on checkout/cart.
+ */
+export const cartHydrated = signal(false);
+
 // --------------------------------------------------------------------------
 // Persistence
 // --------------------------------------------------------------------------
@@ -70,6 +77,7 @@ function persist(): void {
 export function loadCartFromStorage(): void {
   if (!hasBrowserStorage()) {
     hydrated = true;
+    cartHydrated.set(true);
     return;
   }
   try {
@@ -84,6 +92,7 @@ export function loadCartFromStorage(): void {
     // Corrupt JSON — start empty rather than crash the shell.
   }
   hydrated = true;
+  cartHydrated.set(true);
 }
 
 function isValidCartItem(v: unknown): v is CartItem {
