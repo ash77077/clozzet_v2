@@ -16,7 +16,11 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export class ShopPriceComponent {
   readonly amount = input.required<number>();
 
-  readonly formatted = computed(() =>
-    `${new Intl.NumberFormat('hy-AM').format(this.amount())} ֏`
-  );
+  readonly formatted = computed(() => {
+    // Normalize thousand-separator to narrow no-break space (U+202F) so the
+    // price reads consistently as «18 900 ֏» across environments.
+    const num = new Intl.NumberFormat('hy-AM').format(this.amount())
+      .replace(/[    ]/g, ' ');
+    return `${num} ֏`;
+  });
 }

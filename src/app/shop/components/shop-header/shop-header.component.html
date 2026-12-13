@@ -31,6 +31,11 @@
               {{ cat.name }}
             </a>
           }
+          <a class="shop-cat-nav-link shop-cat-nav-link--new"
+             [routerLink]="'/' + lang() + '/shop'"
+             [queryParams]="{ isNew: 'true' }">
+            {{ 'shop.nav.newArrivals' | translate }}
+          </a>
         </nav>
       }
 
@@ -146,6 +151,12 @@
               {{ cat.name }}
             </a>
           }
+          <a class="shop-mobile-cat-link shop-mobile-cat-link--new"
+             [routerLink]="'/' + lang() + '/shop'"
+             [queryParams]="{ isNew: 'true' }"
+             (click)="closeMobileMenu()">
+            {{ 'shop.nav.newArrivals' | translate }}
+          </a>
         </nav>
       }
 

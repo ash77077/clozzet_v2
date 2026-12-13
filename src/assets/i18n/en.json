@@ -1778,7 +1778,8 @@
       "account": "Account",
       "cart": "Cart",
       "categories": "Categories",
-      "menu": "Menu"
+      "menu": "Menu",
+      "newArrivals": "New arrivals"
     },
     "footer": {
       "newsletter": {
@@ -1793,7 +1794,13 @@
         "sizeGuide": "Size Guide",
         "contact": "Contact",
         "privacy": "Privacy"
-      }
+      },
+      "cols": {
+        "shop": "Shop",
+        "company": "Company",
+        "legal": "Legal"
+      },
+      "payment": "Secure payments via"
     },
     "home": {
       "title": "Shop",
@@ -1810,7 +1817,8 @@
         "title": "Crafted with care",
         "text": "We produce high-quality custom apparel for brands of all sizes. Every item is made to order — your logo, your colors, your story.",
         "cta": "Learn more"
-      }
+      },
+      "shopByTypeDesc": "Explore our full range of custom apparel by category."
     },
     "catalog": {
       "title": "Catalog",

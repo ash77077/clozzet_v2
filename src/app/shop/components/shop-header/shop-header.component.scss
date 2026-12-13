@@ -149,6 +149,11 @@
   &.active, &.router-link-active {
     color: var(--shop-tuf);
   }
+
+  &--new {
+    color: var(--shop-tuf);
+    font-weight: 600;
+  }
 }
 
 .shop-lang {

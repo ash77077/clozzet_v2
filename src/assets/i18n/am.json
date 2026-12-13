@@ -1709,7 +1709,8 @@
       "account": "Հաշիվ",
       "cart": "Զամբյուղ",
       "categories": "Կատեգորիաներ",
-      "menu": "Ցանկ"
+      "menu": "Ցանկ",
+      "newArrivals": "Նoruytnere"
     },
     "footer": {
       "newsletter": {
@@ -1724,7 +1725,13 @@
         "sizeGuide": "Չափսերի աղյուսակ",
         "contact": "Կապ",
         "privacy": "Գաղտնիություն"
-      }
+      },
+      "cols": {
+        "shop": "Khanuyt",
+        "company": "Entrirutyun",
+        "legal": "Iravakan"
+      },
+      "payment": "Anvtang vecharumner"
     },
     "home": {
       "title": "Խանութ",
@@ -1741,7 +1748,8 @@
         "title": "Մեր արտադրամասից՝ քո պահարան",
         "text": "Կտորը ընտրում և կարում ենք Երևանում։ Եթե չափսը կամ գույնը պահեստում չէ, կկարենք քեզ համար։",
         "cta": "Մեր մասին"
-      }
+      },
+      "shopByTypeDesc": "Ուսումնասիրեք մեր ամբողջ տեսականին ըստ կատեգորիայի:"
     },
     "catalog": {
       "title": "Կատալոգ",

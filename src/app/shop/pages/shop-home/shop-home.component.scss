@@ -1,38 +1,59 @@
 // HERO
 .shop-hero {
   position: relative;
-  min-height: 80vh;
-  background-color: var(--shop-ink);
+  min-height: 820px;
+  background-color: var(--shop-line); // #CDBDA6 stone fallback
   background-size: cover;
   background-position: center;
-  display: flex;
-  align-items: flex-end;
-  padding: 60px 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
 
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+    min-height: 560px;
+  }
   @media (max-width: 768px) {
-    padding: 40px 24px;
-    min-height: 60vh;
+    min-height: 480px;
   }
 }
 
 .shop-hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(26, 23, 20, 0.7) 0%, transparent 60%);
+  background: linear-gradient(to top, rgba(26, 23, 20, 0.6) 0%, rgba(26, 23, 20, 0.15) 55%, transparent 80%);
 }
 
 .shop-hero-inner {
   position: relative;
-  max-width: 800px;
+  padding: 72px 48px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 20px;
+  gap: 24px;
+
+  @media (max-width: 1024px) {
+    // Single column: take the full row
+    grid-column: 1 / -1;
+    padding: 60px 40px;
+  }
+  @media (max-width: 768px) {
+    padding: 48px 24px;
+  }
+}
+
+// Right column spacer (empty on mobile / single-col breakpoint)
+.shop-hero-spacer {
+  display: block;
+
+  @media (max-width: 1024px) {
+    display: none;
+  }
 }
 
 .shop-hero-headline {
   font-family: var(--shop-font-display);
-  font-size: clamp(40px, 7vw, 88px);
+  font-size: clamp(40px, 6vw, 80px);
   font-weight: 400;
   letter-spacing: -0.03em;
   color: #fff;
@@ -70,6 +91,53 @@
 // SHOP BY TYPE
 .shop-by-type {
   border-top: 1px solid var(--shop-line);
+  padding: 80px 40px;
+
+  @media (max-width: 768px) {
+    padding: 60px 24px;
+  }
+}
+
+.shop-by-type-grid {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 4fr 8fr;
+  gap: 48px;
+  align-items: start;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+.shop-by-type-intro {
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  @media (max-width: 1024px) {
+    position: static;
+  }
+}
+
+.shop-by-type-h2 {
+  font-family: var(--shop-font-display);
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.shop-by-type-desc {
+  font-size: 16px;
+  color: var(--shop-muted);
+  margin: 0;
+  max-width: 320px;
 }
 
 .shop-by-type-list {
@@ -80,30 +148,28 @@
 
 .shop-by-type-item {
   border-bottom: 1px solid var(--shop-line);
+
+  &:first-child { border-top: 1px solid var(--shop-line); }
 }
 
 .shop-by-type-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 40px;
+  padding: 20px 0;
   text-decoration: none;
   color: var(--shop-ink);
-  transition: background 150ms, color 150ms;
-
-  @media (max-width: 768px) {
-    padding: 16px 24px;
-  }
+  transition: color 150ms;
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover { background: var(--shop-surface-2); }
     &:hover .shop-by-type-name { color: var(--shop-tuf); }
+    &:hover .shop-by-type-arrow { color: var(--shop-tuf); }
   }
 }
 
 .shop-by-type-name {
   font-family: var(--shop-font-display);
-  font-size: clamp(32px, 5vw, 72px);
+  font-size: clamp(28px, 4vw, 56px);
   font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -114,6 +180,7 @@
   font-size: 28px;
   color: var(--shop-muted);
   flex-shrink: 0;
+  transition: color 150ms;
 }
 
 // NEW ARRIVALS
@@ -169,8 +236,8 @@
   background: var(--shop-tuf);
   color: var(--shop-on-tuf);
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: 500px;
+  grid-template-columns: 5fr 7fr; // image left ~4:5, content right
+  min-height: 560px;
 
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
@@ -179,6 +246,7 @@
 
 .shop-story-image {
   overflow: hidden;
+  aspect-ratio: 4 / 5;
 
   img {
     width: 100%;
@@ -189,12 +257,15 @@
 }
 
 .shop-story-content {
-  padding: 60px 48px;
+  padding: 72px 60px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 20px;
+  gap: 24px;
 
+  @media (max-width: 1024px) {
+    padding: 60px 40px;
+  }
   @media (max-width: 768px) {
     padding: 40px 24px;
   }
@@ -202,12 +273,13 @@
 
 .shop-story-headline {
   font-family: var(--shop-font-display);
-  font-size: clamp(32px, 4vw, 52px);
+  font-size: clamp(40px, 5vw, 64px);
   font-weight: 400;
   font-style: italic;
   letter-spacing: -0.02em;
   margin: 0;
   text-wrap: balance;
+  line-height: 1.08;
 }
 
 .shop-story-text {

@@ -33,22 +33,29 @@
       </a>
     }
   </div>
+  <span class="shop-hero-spacer" aria-hidden="true"></span>
 </section>
 
 <!-- SHOP BY TYPE -->
 @if (categories().length > 0) {
   <section class="shop-by-type" aria-label="{{ 'shop.home.shopByType' | translate }}">
-    <ul class="shop-by-type-list">
-      @for (cat of categories(); track cat._id) {
-        <li class="shop-by-type-item">
-          <a class="shop-by-type-link"
-             [routerLink]="'/' + lang + '/shop/' + cat.slug">
-            <span class="shop-by-type-name">{{ cat.name }}</span>
-            <span class="shop-by-type-arrow" aria-hidden="true">&rarr;</span>
-          </a>
-        </li>
-      }
-    </ul>
+    <div class="shop-by-type-grid">
+      <div class="shop-by-type-intro">
+        <h2 class="shop-by-type-h2">{{ 'shop.home.shopByType' | translate }}</h2>
+        <p class="shop-by-type-desc">{{ 'shop.home.shopByTypeDesc' | translate }}</p>
+      </div>
+      <ul class="shop-by-type-list">
+        @for (cat of categories(); track cat._id) {
+          <li class="shop-by-type-item">
+            <a class="shop-by-type-link"
+               [routerLink]="'/' + lang + '/shop/' + cat.slug">
+              <span class="shop-by-type-name">{{ cat.name }}</span>
+              <span class="shop-by-type-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
   </section>
 }
 

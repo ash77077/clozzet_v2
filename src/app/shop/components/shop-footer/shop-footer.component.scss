@@ -4,9 +4,14 @@
 }
 
 .shop-footer {
-  background: var(--shop-ink);
-  color: var(--shop-surface);
-  padding: 60px 24px 40px;
+  background: var(--shop-bg);
+  color: var(--shop-ink);
+  border-top: 1px solid var(--shop-line);
+  padding: 72px 40px 40px;
+
+  @media (max-width: 768px) {
+    padding: 48px 24px 32px;
+  }
 }
 
 .shop-footer-inner {
@@ -14,34 +19,50 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 56px;
 }
 
+// --- Top row: newsletter + 3 link columns ---
+.shop-footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+// Newsletter
 .shop-footer-newsletter-title {
   font-family: var(--shop-font-display);
   font-size: 20px;
   font-weight: 400;
-  margin-bottom: 16px;
+  margin: 0 0 16px;
 }
 
 .shop-footer-newsletter-form {
   display: flex;
   gap: 0;
-  max-width: 400px;
+  max-width: 360px;
 }
 
 .shop-footer-newsletter-input {
   flex: 1;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: transparent;
-  color: #fff;
+  border: 1px solid var(--shop-line);
+  background: var(--shop-surface);
+  color: var(--shop-ink);
   padding: 12px 16px;
   font-size: 14px;
   outline: none;
   border-radius: 0;
 
   &::placeholder {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--shop-muted);
   }
 
   &:focus {
@@ -59,6 +80,7 @@
   cursor: pointer;
   border-radius: 0;
   transition: background 150ms;
+  white-space: nowrap;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -76,21 +98,31 @@
   }
 }
 
+// Link columns
+.shop-footer-col-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--shop-muted);
+  margin: 0 0 16px;
+}
+
 .shop-footer-links {
   display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .shop-footer-link {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--shop-ink);
   text-decoration: none;
   font-size: 14px;
   transition: color 150ms;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      color: #fff;
+      color: var(--shop-tuf);
     }
   }
 
@@ -100,32 +132,73 @@
   }
 }
 
+// --- Bottom: wordmark + legal + ACBA ---
 .shop-footer-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border-top: 1px solid var(--shop-line);
+  padding-top: 32px;
+}
+
+.shop-footer-bottom-row {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  padding-top: 24px;
-}
+  gap: 24px;
 
-.shop-footer-copy {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.4);
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 .shop-footer-wordmark {
   font-family: var(--shop-font-display);
-  font-size: 80px;
+  font-size: clamp(80px, 22vw, 320px);
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.08);
-  line-height: 1;
-  letter-spacing: -0.03em;
+  color: var(--shop-line);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  user-select: none;
 
   em {
     font-style: italic;
   }
+}
 
-  @media (max-width: 768px) {
-    font-size: 48px;
+.shop-footer-legal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+
+  @media (max-width: 600px) {
+    align-items: flex-start;
   }
+}
+
+.shop-footer-copy {
+  font-size: 13px;
+  color: var(--shop-muted);
+  margin: 0;
+}
+
+.shop-footer-acba {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--shop-muted);
+}
+
+.shop-footer-acba-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: var(--shop-line);
+  color: var(--shop-ink);
+  padding: 2px 7px;
+  border-radius: 3px;
 }
