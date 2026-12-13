@@ -76,7 +76,7 @@
   <p-dialog
     [(visible)]="dialogOpen"
     [modal]="true"
-    [style]="{ width: '680px', maxWidth: '95vw' }"
+    [style]="{ width: '720px', maxWidth: '95vw' }"
     [draggable]="false"
     [resizable]="false"
     [header]="'shopAdmin.banners.title' | translate"
@@ -112,6 +112,63 @@
         <div class="field inline-field">
           <label>{{ 'shopAdmin.banners.active' | translate }}</label>
           <p-toggleswitch formControlName="isActive"></p-toggleswitch>
+        </div>
+      </div>
+
+      <!-- Image field -->
+      <div class="field image-field">
+        <label>{{ 'shopAdmin.banners.image' | translate }}</label>
+
+        @if (stagedImage()) {
+          <div class="image-preview">
+            <img [src]="stagedImage()!.url" alt="Banner image preview" />
+            <button type="button" class="image-clear-btn" (click)="clearImage()" [title]="'common.delete' | translate">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+        }
+
+        <div class="image-input-row">
+          <div class="image-mode-tabs">
+            <button type="button"
+                    class="image-mode-tab"
+                    [class.active]="imageInputMode() === 'upload'"
+                    (click)="imageInputMode.set('upload')">
+              {{ 'shopAdmin.banners.uploadFile' | translate }}
+            </button>
+            <button type="button"
+                    class="image-mode-tab"
+                    [class.active]="imageInputMode() === 'url'"
+                    (click)="imageInputMode.set('url')">
+              {{ 'shopAdmin.banners.pasteUrl' | translate }}
+            </button>
+          </div>
+
+          @if (imageInputMode() === 'upload') {
+            <label class="file-upload-label">
+              <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+              <span class="file-upload-btn" [class.loading]="uploading()">
+                @if (uploading()) {
+                  <i class="pi pi-spin pi-spinner"></i>
+                } @else {
+                  <i class="pi pi-upload"></i>
+                }
+                {{ (uploading() ? 'shopAdmin.banners.uploading' : 'shopAdmin.banners.chooseFile') | translate }}
+              </span>
+            </label>
+          } @else {
+            <div class="url-input-row">
+              <input pInputText
+                     formControlName="imageUrl"
+                     [placeholder]="'shopAdmin.banners.imageUrlPlaceholder' | translate" />
+              <p-button
+                icon="pi pi-check"
+                severity="secondary"
+                size="small"
+                (onClick)="applyPastedUrl()"
+              ></p-button>
+            </div>
+          }
         </div>
       </div>
 

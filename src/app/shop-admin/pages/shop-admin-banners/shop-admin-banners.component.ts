@@ -26,6 +26,7 @@ import {
   ShopAdminService,
   AdminBanner,
   BannerPlacement,
+  ShopImage,
 } from '../../services/shop-admin.service';
 
 @Component({
@@ -64,8 +65,13 @@ export class ShopAdminBannersComponent implements OnInit {
   readonly loading = signal(false);
   readonly dialogOpen = signal(false);
   readonly saving = signal(false);
+  readonly uploading = signal(false);
   readonly editingId = signal<string | null>(null);
   readonly activeTab = signal<string>('hy');
+
+  /** Staged image — set by upload or paste-URL mode */
+  readonly stagedImage = signal<ShopImage | null>(null);
+  readonly imageInputMode = signal<'upload' | 'url'>('upload');
 
   readonly placementOptions: { label: string; value: BannerPlacement }[] = [
     { label: 'shopAdmin.banners.placements.home_hero', value: 'home_hero' },
@@ -91,6 +97,7 @@ export class ShopAdminBannersComponent implements OnInit {
       ctaUrl: [''],
       sortOrder: [0],
       isActive: [true],
+      imageUrl: [''],
       hy: this.fb.group({
         title: ['', [Validators.required]],
         text: [''],
@@ -131,11 +138,14 @@ export class ShopAdminBannersComponent implements OnInit {
 
   openCreate(): void {
     this.editingId.set(null);
+    this.stagedImage.set(null);
+    this.imageInputMode.set('upload');
     this.form.reset({
       placement: 'home_hero',
       ctaUrl: '',
       sortOrder: 0,
       isActive: true,
+      imageUrl: '',
       hy: { title: '', text: '', ctaLabel: '' },
       en: { title: '', text: '', ctaLabel: '' },
       ru: { title: '', text: '', ctaLabel: '' },
@@ -146,11 +156,14 @@ export class ShopAdminBannersComponent implements OnInit {
 
   openEdit(b: AdminBanner): void {
     this.editingId.set(b._id);
+    this.stagedImage.set(b.image ?? null);
+    this.imageInputMode.set('upload');
     this.form.reset({
       placement: b.placement,
       ctaUrl: b.ctaUrl || '',
       sortOrder: b.sortOrder ?? 0,
       isActive: b.isActive,
+      imageUrl: '',
       hy: {
         title: b.title?.hy ?? '',
         text: b.text?.hy ?? '',
@@ -175,6 +188,39 @@ export class ShopAdminBannersComponent implements OnInit {
     this.dialogOpen.set(false);
   }
 
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.uploading.set(true);
+    this.api.uploadBannerImage(file).subscribe({
+      next: (res) => {
+        this.stagedImage.set({ url: res.url, publicId: res.publicId, width: res.width, height: res.height });
+        this.uploading.set(false);
+      },
+      error: (err) => {
+        this.uploading.set(false);
+        this.toast.add({
+          severity: 'error',
+          summary: this.translate.instant('common.error'),
+          detail: err?.error?.message ?? 'Upload failed',
+        });
+      },
+    });
+    input.value = '';
+  }
+
+  applyPastedUrl(): void {
+    const url = (this.form.get('imageUrl')?.value ?? '').trim();
+    if (!url) return;
+    this.stagedImage.set({ url, publicId: '', width: 0, height: 0 });
+    this.form.patchValue({ imageUrl: '' });
+  }
+
+  clearImage(): void {
+    this.stagedImage.set(null);
+  }
+
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -191,6 +237,7 @@ export class ShopAdminBannersComponent implements OnInit {
 
     const hasText = v.hy.text || v.en.text || v.ru.text;
     const hasCta = v.hy.ctaLabel || v.en.ctaLabel || v.ru.ctaLabel;
+    const img = this.stagedImage();
 
     const dto: Partial<AdminBanner> = {
       placement: v.placement,
@@ -200,6 +247,7 @@ export class ShopAdminBannersComponent implements OnInit {
       ctaUrl: v.ctaUrl || undefined,
       sortOrder: Number(v.sortOrder) || 0,
       isActive: !!v.isActive,
+      image: img ? { url: img.url, publicId: img.publicId ?? '', width: img.width ?? 0, height: img.height ?? 0 } : undefined,
     };
 
     this.saving.set(true);

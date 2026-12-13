@@ -596,6 +596,12 @@
       "deleted": "Deleted",
       "confirmDelete": "Delete this banner?",
       "noBanners": "No banners yet",
+      "image": "Banner image",
+      "uploadFile": "Upload file",
+      "pasteUrl": "Paste URL",
+      "chooseFile": "Choose image…",
+      "uploading": "Uploading…",
+      "imageUrlPlaceholder": "https://…",
       "placements": {
         "home_hero": "Home hero",
         "home_story": "Home story",
@@ -1769,7 +1775,9 @@
     "nav": {
       "search": "Search",
       "account": "Account",
-      "cart": "Cart"
+      "cart": "Cart",
+      "categories": "Categories",
+      "menu": "Menu"
     },
     "footer": {
       "newsletter": {
@@ -1790,11 +1798,17 @@
       "title": "Shop",
       "hero": {
         "title": "Clothing for your brand",
-        "cta": "Browse catalog"
+        "cta": "Browse catalog",
+        "subtitle": "Custom apparel made for your brand"
       },
       "newArrivals": "New arrivals",
       "shopByType": "Shop by type",
-      "seeAll": "See all"
+      "seeAll": "See all",
+      "story": {
+        "title": "Crafted with care",
+        "text": "We produce high-quality custom apparel for brands of all sizes. Every item is made to order — your logo, your colors, your story.",
+        "cta": "Learn more"
+      }
     },
     "catalog": {
       "title": "Catalog",

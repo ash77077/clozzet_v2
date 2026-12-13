@@ -4,16 +4,22 @@
   <div class="shop-hero-overlay"></div>
   <div class="shop-hero-inner">
     <h1 class="shop-hero-headline">
-      @for (part of heroHeadline(); track $index) {
-        @if (part.italic) {
-          <em>{{ part.text }}</em>
-        } @else {
-          <span>{{ part.text }}</span>
+      @if (showDefaultHero()) {
+        <span>{{ 'shop.home.hero.title' | translate }}</span>
+      } @else {
+        @for (part of heroHeadline(); track $index) {
+          @if (part.italic) {
+            <em>{{ part.text }}</em>
+          } @else {
+            <span>{{ part.text }}</span>
+          }
         }
       }
     </h1>
     @if (heroBanner()?.text) {
       <p class="shop-hero-sub">{{ loc(heroBanner()!.text, lang) }}</p>
+    } @else if (showDefaultHero()) {
+      <p class="shop-hero-sub">{{ 'shop.home.hero.subtitle' | translate }}</p>
     }
     @if (firstCategorySlug()) {
       <a class="shop-hero-cta"
@@ -68,18 +74,18 @@
 }
 
 <!-- STORY BLOCK -->
-@if (storyBanner()) {
-  <section class="shop-story">
-    @if (storyBanner()!.image) {
-      <div class="shop-story-image">
-        <img [src]="storyBanner()!.image!.url"
-             [alt]="loc(storyBanner()!.title, lang)"
-             loading="lazy"
-             width="800"
-             height="1000" />
-      </div>
-    }
-    <div class="shop-story-content">
+<section class="shop-story">
+  @if (storyBanner()?.image) {
+    <div class="shop-story-image">
+      <img [src]="storyBanner()!.image!.url"
+           [alt]="loc(storyBanner()!.title, lang)"
+           loading="lazy"
+           width="800"
+           height="1000" />
+    </div>
+  }
+  <div class="shop-story-content">
+    @if (storyBanner()) {
       <h2 class="shop-story-headline">{{ loc(storyBanner()!.title, lang) }}</h2>
       @if (storyBanner()!.text) {
         <p class="shop-story-text">{{ loc(storyBanner()!.text!, lang) }}</p>
@@ -89,9 +95,15 @@
           {{ loc(storyBanner()!.ctaLabel!, lang) }}
         </a>
       }
-    </div>
-  </section>
-}
+    } @else {
+      <h2 class="shop-story-headline">{{ 'shop.home.story.title' | translate }}</h2>
+      <p class="shop-story-text">{{ 'shop.home.story.text' | translate }}</p>
+      <a class="shop-story-cta" [routerLink]="'/' + lang + '/shop/about'">
+        {{ 'shop.home.story.cta' | translate }}
+      </a>
+    }
+  </div>
+</section>
 
 <!-- SERVICE POINTS -->
 <section class="shop-services">

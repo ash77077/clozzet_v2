@@ -57,13 +57,17 @@ export interface ShopColor {
   key: string;
   name: string;
   hex: string;
-  images: ShopImage[];
+  /** Singular — first image per color; returned by list/card API */
+  image?: ShopImage;
+  /** Full gallery array — returned only by product detail API */
+  images?: ShopImage[];
 }
 
 export interface ShopProductCard {
   _id: string;
   name: string;
   slug: string;
+  previewImage?: ShopImage;
   categoryId: string;
   categorySlug?: string;
   price: number;

@@ -74,6 +74,7 @@ export class ShopHomeComponent implements OnInit {
 
   readonly heroHeadline = computed<HeadlineSegment[]>(() => {
     const raw = this.heroBanner()?.title || '';
+    if (!raw) return [];
     const parts: HeadlineSegment[] = [];
     const re = /\*([^*]+)\*/g;
     let last = 0;
@@ -90,6 +91,9 @@ export class ShopHomeComponent implements OnInit {
     }
     return parts.length ? parts : [{ text: raw, italic: false }];
   });
+
+  readonly showDefaultHero = computed(() => !this.heroBanner()?.title);
+  readonly showDefaultStory = computed(() => !this.storyBanner());
 
   ngOnInit(): void {
     this.titleSvc.setTitle('Shop | Clozzet');

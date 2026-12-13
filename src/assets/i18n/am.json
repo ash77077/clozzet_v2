@@ -601,7 +601,13 @@
         "home_story": "Գլխավոր էջի պատմություն",
         "announcement": "Հայտարարություն",
         "catalog_top": "Կատալոգի վերև"
-      }
+      },
+      "image": "Բաննևրի պաթկևր",
+      "uploadFile": "Բևռնկել փայլ",
+      "pasteUrl": "Կպցել URL",
+      "chooseFile": "Ընտրել նկարագլիչ...",
+      "uploading": "Բևռնկվում է...",
+      "imageUrlPlaceholder": "https://…"
     },
     "pages": {
       "title": "Էջեր",
@@ -1700,7 +1706,9 @@
     "nav": {
       "search": "Որոնել",
       "account": "Հաշիվ",
-      "cart": "Զամբյուղ"
+      "cart": "Զամբյուղ",
+      "categories": "Կատegорian",
+      "menu": "Avagor"
     },
     "footer": {
       "newsletter": {
@@ -1721,11 +1729,17 @@
       "title": "Խանութ",
       "hero": {
         "title": "Հագուստ ձեր բրենդի համար",
-        "cta": "Տեսնել կատալոգ"
+        "cta": "Տեսնել կատալոգ",
+        "subtitle": "Ձեր ապրանքանишному հատuк հагuст"
       },
       "newArrivals": "Նոր ժամանումներ",
       "shopByType": "Ըստ տեսակի",
-      "seeAll": "Տեսնել բոլորը"
+      "seeAll": "Տեսնել բոլորը",
+      "story": {
+        "title": "Պatrazвакum",
+        "text": "Mеnk kavarkum enk barzrkutyunic hazuст брендновым.",
+        "cta": "Ajlnum"
+      }
     },
     "catalog": {
       "title": "Կատալոգ",

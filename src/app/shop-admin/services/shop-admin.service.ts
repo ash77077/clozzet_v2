@@ -431,6 +431,12 @@ export class ShopAdminService {
     });
   }
 
+  uploadBannerImage(file: File): Observable<MediaUploadResponse> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<MediaUploadResponse>(`${this.mediaUrl}/upload`, form);
+  }
+
   deleteImage(publicId: string): Observable<void> {
     return this.http.delete<void>(`${this.mediaUrl}/${encodeURIComponent(publicId)}`);
   }

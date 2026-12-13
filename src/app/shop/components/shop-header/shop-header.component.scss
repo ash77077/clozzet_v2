@@ -83,6 +83,34 @@
 
 .shop-cat-nav {
   flex: 1;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+
+  @media (max-width: 1024px) {
+    display: none;
+  }
+}
+
+.shop-cat-nav-link {
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--shop-ink);
+  text-decoration: none;
+  border-radius: 4px;
+  transition: background 150ms;
+  white-space: nowrap;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--shop-surface-2);
+    }
+  }
+
+  &.active, &.router-link-active {
+    color: var(--shop-tuf);
+  }
 }
 
 .shop-lang {
@@ -101,6 +129,11 @@
   color: var(--shop-muted);
   text-decoration: none;
   transition: color 150ms;
+
+  &.active {
+    color: var(--shop-ink);
+    font-weight: 700;
+  }
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -206,6 +239,29 @@
   justify-content: space-between;
 }
 
+.shop-mobile-cats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shop-mobile-cat-link {
+  display: block;
+  padding: 10px 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--shop-ink);
+  text-decoration: none;
+  border-radius: 4px;
+  transition: background 150ms;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--shop-surface-2);
+    }
+  }
+}
+
 .shop-mobile-lang {
   display: flex;
   gap: 10px;
@@ -213,11 +269,64 @@
   font-weight: 500;
 
   a {
-    color: var(--shop-ink);
+    color: var(--shop-muted);
     text-decoration: none;
+
+    &.active {
+      color: var(--shop-ink);
+      font-weight: 700;
+    }
   }
 
   span {
     color: var(--shop-line);
   }
+}
+
+// Search overlay
+.shop-search-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 23, 20, 0.35);
+  z-index: 149;
+}
+
+.shop-search-bar {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 150;
+  background: var(--shop-bg);
+  border-bottom: 1px solid var(--shop-line);
+  display: flex;
+  align-items: center;
+  padding: 12px 24px;
+  gap: 8px;
+}
+
+.shop-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  background: transparent;
+  color: var(--shop-ink);
+  font-family: inherit;
+
+  &::placeholder {
+    color: var(--shop-muted);
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.shop-search-submit {
+  color: var(--shop-ink);
+}
+
+.shop-search-close {
+  color: var(--shop-muted);
 }

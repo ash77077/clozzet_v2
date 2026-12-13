@@ -8,13 +8,13 @@
   <div class="shop-header-main">
     <div class="shop-header-inner">
       <!-- Logo -->
-      <a routerLink="/hy/shop" class="shop-logo" aria-label="Clozzet Shop">
+      <a [routerLink]="'/' + lang() + '/shop'" class="shop-logo" aria-label="Clozzet Shop">
         <span class="shop-logo-text"><em>Clozzet</em></span>
       </a>
 
       <!-- Shop / Corporate switch -->
       <div class="shop-switch" role="group" aria-label="Site section">
-        <a routerLink="/hy/shop" class="shop-switch-pill shop-switch-pill--active">
+        <a [routerLink]="'/' + lang() + '/shop'" class="shop-switch-pill shop-switch-pill--active">
           {{ 'shop.switch.shop' | translate }}
         </a>
         <a routerLink="/" class="shop-switch-pill">
@@ -23,34 +23,45 @@
       </div>
 
       <!-- Category nav (desktop) -->
-      <nav class="shop-cat-nav" aria-label="Shop categories">
-        <!-- populated from API in future prompt -->
-      </nav>
+      @if (categories().length > 0) {
+        <nav class="shop-cat-nav" aria-label="{{ 'shop.nav.categories' | translate }}">
+          @for (cat of categories(); track cat._id) {
+            <a class="shop-cat-nav-link"
+               [routerLink]="'/' + lang() + '/shop/' + cat.slug">
+              {{ cat.name }}
+            </a>
+          }
+        </nav>
+      }
 
       <!-- Lang switcher -->
       <div class="shop-lang" aria-label="Language">
-        <a routerLink="/hy/shop" class="shop-lang-btn">ՀԱՅ</a>
+        <a [routerLink]="'/hy/shop'" class="shop-lang-btn" [class.active]="lang() === 'hy'">ՀԱՅ</a>
         <span class="shop-lang-sep">·</span>
-        <a routerLink="/en/shop" class="shop-lang-btn">ENG</a>
+        <a [routerLink]="'/en/shop'" class="shop-lang-btn" [class.active]="lang() === 'en'">ENG</a>
         <span class="shop-lang-sep">·</span>
-        <a routerLink="/ru/shop" class="shop-lang-btn">РУС</a>
+        <a [routerLink]="'/ru/shop'" class="shop-lang-btn" [class.active]="lang() === 'ru'">РУС</a>
       </div>
 
       <!-- Icons -->
       <div class="shop-icons">
-        <button class="shop-icon-btn" [attr.aria-label]="'shop.nav.search' | translate">
+        <button class="shop-icon-btn" [attr.aria-label]="'shop.nav.search' | translate" (click)="openSearch()">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
         </button>
-        <button class="shop-icon-btn" [attr.aria-label]="'shop.nav.account' | translate">
+        <a class="shop-icon-btn"
+           [routerLink]="'/' + lang() + '/shop/account'"
+           [attr.aria-label]="'shop.nav.account' | translate">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
             <circle cx="12" cy="7" r="4" />
           </svg>
-        </button>
-        <button class="shop-icon-btn shop-cart-btn" [attr.aria-label]="'shop.nav.cart' | translate">
+        </a>
+        <a class="shop-icon-btn shop-cart-btn"
+           [routerLink]="'/' + lang() + '/shop/cart'"
+           [attr.aria-label]="'shop.nav.cart' | translate">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
             <line x1="3" y1="6" x2="21" y2="6" />
@@ -59,9 +70,9 @@
           @if (cartCount() > 0) {
             <span class="shop-cart-count" aria-live="polite">{{ cartCount() }}</span>
           }
-        </button>
+        </a>
         <!-- Mobile hamburger -->
-        <button class="shop-icon-btn shop-hamburger" aria-label="Open menu" (click)="toggleMobileMenu()">
+        <button class="shop-icon-btn shop-hamburger" [attr.aria-label]="'shop.nav.menu' | translate" (click)="toggleMobileMenu()">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <line x1="3" y1="6" x2="21" y2="6" />
             <line x1="3" y1="12" x2="21" y2="12" />
@@ -72,25 +83,64 @@
     </div>
   </div>
 
+  <!-- Search overlay -->
+  @if (searchOpen()) {
+    <div class="shop-search-overlay" (click)="closeSearch()" aria-hidden="true"></div>
+    <div class="shop-search-bar" role="search">
+      <input class="shop-search-input"
+             type="search"
+             [placeholder]="'shop.nav.search' | translate"
+             [value]="searchQuery()"
+             (input)="searchQuery.set($any($event.target).value)"
+             (keydown.enter)="submitSearch()"
+             autofocus />
+      <button class="shop-search-submit shop-icon-btn" [attr.aria-label]="'shop.nav.search' | translate" (click)="submitSearch()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </button>
+      <button class="shop-search-close shop-icon-btn" [attr.aria-label]="'common.close' | translate" (click)="closeSearch()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+  }
+
   <!-- Mobile drawer -->
   @if (mobileMenuOpen()) {
     <div class="shop-mobile-overlay" (click)="closeMobileMenu()" aria-hidden="true"></div>
-    <nav class="shop-mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
+    <nav class="shop-mobile-drawer" role="dialog" aria-modal="true" [attr.aria-label]="'shop.nav.menu' | translate">
       <div class="shop-mobile-header">
         <span class="shop-logo-text"><em>Clozzet</em></span>
-        <button class="shop-icon-btn" aria-label="Close menu" (click)="closeMobileMenu()">
+        <button class="shop-icon-btn" [attr.aria-label]="'common.close' | translate" (click)="closeMobileMenu()">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
       </div>
+
+      @if (categories().length > 0) {
+        <nav class="shop-mobile-cats" aria-label="{{ 'shop.nav.categories' | translate }}">
+          @for (cat of categories(); track cat._id) {
+            <a class="shop-mobile-cat-link"
+               [routerLink]="'/' + lang() + '/shop/' + cat.slug"
+               (click)="closeMobileMenu()">
+              {{ cat.name }}
+            </a>
+          }
+        </nav>
+      }
+
       <div class="shop-mobile-lang">
-        <a routerLink="/hy/shop" (click)="closeMobileMenu()">ՀԱՅ</a>
+        <a [routerLink]="'/hy/shop'" (click)="closeMobileMenu()" [class.active]="lang() === 'hy'">ՀԱՅ</a>
         <span>·</span>
-        <a routerLink="/en/shop" (click)="closeMobileMenu()">ENG</a>
+        <a [routerLink]="'/en/shop'" (click)="closeMobileMenu()" [class.active]="lang() === 'en'">ENG</a>
         <span>·</span>
-        <a routerLink="/ru/shop" (click)="closeMobileMenu()">РУС</a>
+        <a [routerLink]="'/ru/shop'" (click)="closeMobileMenu()" [class.active]="lang() === 'ru'">РУС</a>
       </div>
     </nav>
   }

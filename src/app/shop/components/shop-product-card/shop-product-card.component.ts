@@ -28,8 +28,8 @@ export class ShopProductCardComponent {
 
   readonly productName = computed(() => this.product().name);
   readonly productSlug = computed(() => this.product().slug);
-  readonly primaryImage = computed(() => this.product().colors?.[0]?.images[0]);
-  readonly secondImage = computed(() => this.product().colors[0]?.images[1]);
+  readonly primaryImage = computed(() => this.product().previewImage);
+  readonly secondImage = computed(() => this.product().colors[1]?.image);
   readonly swatches = computed(() => this.product().colors.slice(0, 5));
   readonly extraSwatches = computed(() =>
     Math.max(0, this.product().colors.length - 5),

@@ -1,7 +1,7 @@
 <a class="product-card"
    [routerLink]="['/' + lang() + '/shop/' + categorySlug() + '/' + productSlug()]">
   <div class="product-card-image-wrap">
-    @if (false) {
+    @if (primaryImage()) {
       <img class="product-card-img product-card-img--primary"
            [ngSrc]="primaryImage()!.url"
            [width]="primaryImage()!.width || 800"

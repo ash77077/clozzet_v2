@@ -107,7 +107,7 @@ export class ShopProductComponent implements OnInit {
     return c ? loc(c.name, this.lang) : '';
   });
 
-  readonly selectedColorImages = computed(() => this.selectedColor()?.images ?? []);
+  readonly selectedColorImages = computed(() => this.selectedColor()?.images ?? (this.selectedColor()?.image ? [this.selectedColor()!.image!] : []));
 
   readonly mainImage = computed(() => this.selectedColorImages()[this.galleryIndex()] ?? null);
 
@@ -360,7 +360,7 @@ export class ShopProductComponent implements OnInit {
       size: variant.size,
       sku: variant.sku,
       price: p.price,
-      image: color.images?.[0],
+      image: color.images?.[0] ?? color.image,
       quantity: this.qty(),
     });
 
@@ -411,7 +411,7 @@ export class ShopProductComponent implements OnInit {
       loc(p.description, this.lang) ||
       '';
     const images: string[] = (p.colors ?? [])
-      .flatMap((c) => c.images.map((i) => i.url))
+      .flatMap((c) => (c.images ?? (c.image ? [c.image] : [])).map((i) => i.url))
       .filter((u) => !!u);
 
     this.titleSvc.setTitle(
