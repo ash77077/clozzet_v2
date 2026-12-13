@@ -1,3 +1,7 @@
+// Design tokens — CSS custom properties scoped under .shop-layout.
+// Must be the first import so all var(--shop-*) are defined before use.
+@use '../styles/tokens';
+
 // Self-hosted shop fonts — scoped to the shop bundle; does NOT touch
 // the global src/styles.scss.
 @use '../styles/shop-fonts';
