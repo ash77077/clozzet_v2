@@ -21,6 +21,10 @@
 
 .shop-header-main {
   padding: 0 24px;
+
+  @media (max-width: 767px) {
+    padding: 0 12px;
+  }
 }
 
 .shop-header-inner {
@@ -30,6 +34,11 @@
   align-items: center;
   gap: 24px;
   height: 60px;
+
+  @media (max-width: 767px) {
+    gap: 8px;
+    justify-content: space-between;
+  }
 }
 
 .shop-logo {
@@ -57,6 +66,35 @@
   padding: 3px;
   gap: 2px;
   flex-shrink: 0;
+
+  // At mobile widths the switch pushes icons off-screen. The same links
+  // are exposed via the drawer (.shop-mobile-switch).
+  @media (max-width: 767px) {
+    display: none;
+  }
+}
+
+.shop-mobile-switch {
+  display: flex;
+  background: var(--shop-surface-2);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  align-self: flex-start;
+}
+
+.shop-mobile-switch-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--shop-muted);
+
+  &--active {
+    background: var(--shop-ink);
+    color: #fff;
+  }
 }
 
 .shop-switch-pill {

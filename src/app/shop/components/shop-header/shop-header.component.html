@@ -123,6 +123,20 @@
         </button>
       </div>
 
+      <!-- Shop / Corporate switch (mobile) -->
+      <div class="shop-mobile-switch" role="group" aria-label="Site section">
+        <a [routerLink]="'/' + lang() + '/shop'"
+           class="shop-mobile-switch-pill shop-mobile-switch-pill--active"
+           (click)="closeMobileMenu()">
+          {{ 'shop.switch.shop' | translate }}
+        </a>
+        <a routerLink="/"
+           class="shop-mobile-switch-pill"
+           (click)="closeMobileMenu()">
+          {{ 'shop.switch.corporate' | translate }}
+        </a>
+      </div>
+
       @if (categories().length > 0) {
         <nav class="shop-mobile-cats" aria-label="{{ 'shop.nav.categories' | translate }}">
           @for (cat of categories(); track cat._id) {

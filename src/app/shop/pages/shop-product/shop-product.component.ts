@@ -247,13 +247,21 @@ export class ShopProductComponent implements OnInit {
 
     // Category-slug mismatch → canonical redirect (keeps the URL in sync
     // with the backend's current category slug for the active language).
+    // NOTE: the detail API returns `slug` and `category.slug` as Localized
+    // maps (hy/en/ru) — resolve them to plain strings before routing,
+    // otherwise `[object Object]` leaks into the URL.
     effect(() => {
       const p = this.product();
       if (!p || !p.category) return;
-      const expected = p.category.slug;
-      if (expected && expected !== this.categorySlug) {
+      const expectedCategorySlug = loc(p.category.slug, this.lang);
+      const expectedProductSlug = loc(p.slug, this.lang);
+      if (!expectedCategorySlug || !expectedProductSlug) return;
+      if (
+        expectedCategorySlug !== this.categorySlug ||
+        expectedProductSlug !== this.productSlug
+      ) {
         this.router.navigate(
-          ['/', this.lang, 'shop', expected, p.slug],
+          ['/', this.lang, 'shop', expectedCategorySlug, expectedProductSlug],
           { replaceUrl: true },
         );
       }
@@ -349,13 +357,19 @@ export class ShopProductComponent implements OnInit {
     const variant = this.selectedVariant();
     if (!p || !color || !variant) return;
 
+    // The detail API returns name/slug as Localized maps; the cart stores
+    // name as Localized but needs slugs as plain strings for linking.
+    const resolvedProductSlug = loc(p.slug, this.lang) || this.productSlug;
+    const resolvedCategorySlug =
+      (p.category ? loc(p.category.slug, this.lang) : '') || this.categorySlug;
+
     addToCart({
       productId: p._id,
-      productName: p.name,
-      productSlug: p.slug,
-      categorySlug: p.category?.slug ?? this.categorySlug,
+      productName: loc(p.name, this.lang),
+      productSlug: resolvedProductSlug,
+      categorySlug: resolvedCategorySlug,
       colorKey: color.key,
-      colorName: color.name,
+      colorName: loc(color.name, this.lang),
       colorHex: color.hex,
       size: variant.size,
       sku: variant.sku,
@@ -438,8 +452,12 @@ export class ShopProductComponent implements OnInit {
     const head = this.doc?.head;
     if (!head) return;
     const origin = 'https://clozzet.am';
-    const slugFor = (_l: string) => p.slug || this.productSlug;
-    const catSlugFor = (_l: string) => p.category?.slug || this.categorySlug;
+    // `p.slug` and `p.category.slug` are Localized maps on the detail API —
+    // resolve per language for hreflang alternates. Fall back to the active
+    // route segment when a given language is missing.
+    const slugFor = (l: string) => loc(p.slug, l) || this.productSlug;
+    const catSlugFor = (l: string) =>
+      (p.category ? loc(p.category.slug, l) : '') || this.categorySlug;
 
     const canonicalHref = `${origin}/${this.lang}/shop/${catSlugFor(this.lang)}/${slugFor(this.lang)}`;
     let canonical = head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
