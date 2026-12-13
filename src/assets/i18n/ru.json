@@ -343,6 +343,7 @@
       "sizeGuide": "Таблица размеров",
       "addToCart": "Добавить в корзину · {{price}}",
       "orderMadeToOrder": "Заказать пошив · {{price}}",
+      "qty": "Количество",
       "decreaseQty": "Уменьшить количество",
       "increaseQty": "Увеличить количество",
       "details": "Описание",

@@ -203,6 +203,14 @@ export class ShopProductComponent implements OnInit, OnDestroy {
 
   readonly relatedProducts = computed(() => this.product()?.relatedProducts ?? []);
 
+  readonly ctaPrice = computed<string>(() => {
+    const p = this.product();
+    if (!p) return '';
+    const total = p.price * this.qty();
+    const raw = new Intl.NumberFormat('hy-AM').format(total);
+    return `${raw.replace(/[     ⁠]/g, ' ')} ֏`;
+  });
+
   readonly compareAtPrice = computed(() => this.product()?.compareAtPrice ?? null);
 
   readonly breadcrumb = computed<BreadcrumbNode[]>(() => {

@@ -2042,6 +2042,7 @@
       "sizeGuide": "Չափսերի աղյուսակ",
       "addToCart": "Ավելացնել զամբյուղ · {{price}}",
       "orderMadeToOrder": "Պատվիրել կարելու համար · {{price}}",
+      "qty": "Քանակ",
       "decreaseQty": "Պակասեցնել քանակը",
       "increaseQty": "Ավելացնել քանակը",
       "details": "Մանրամասներ",

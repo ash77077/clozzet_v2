@@ -2111,6 +2111,7 @@
       "sizeGuide": "Size guide",
       "addToCart": "Add to bag · {{price}}",
       "orderMadeToOrder": "Order to make · {{price}}",
+      "qty": "Quantity",
       "decreaseQty": "Decrease quantity",
       "increaseQty": "Increase quantity",
       "details": "Details",

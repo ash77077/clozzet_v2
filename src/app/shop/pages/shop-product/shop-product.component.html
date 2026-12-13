@@ -1,296 +1,280 @@
 @if (product(); as p) {
   <article class="product-page">
     <div class="product-layout">
-      <!-- ================= GALLERY ================= -->
+
+      <!-- ═══════════════════════ GALLERY ═══════════════════════ -->
       <section class="product-gallery"
                [class.product-gallery--single]="selectedColorImages().length <= 1"
                aria-label="Product images">
-        <!-- Desktop thumbnail strip + main image. Hidden for single-image
-             products (Issue 28). -->
+
+        <!-- Desktop: thumbnail strip (hidden for single-image) -->
         @if (selectedColorImages().length > 1) {
           <div class="gallery-thumbs" role="tablist" aria-label="Gallery thumbnails">
             @for (img of selectedColorImages(); track img.url; let i = $index) {
-              <button
-                type="button"
-                class="gallery-thumb"
-                role="tab"
-                [class.is-active]="galleryIndex() === i"
-                [attr.aria-selected]="galleryIndex() === i"
-                [attr.aria-label]="'Image ' + (i + 1)"
-                (click)="changeGallery(i)"
-              >
-                <img
-                  [src]="img.url"
-                  [alt]="loc(img.alt) || productName()"
-                  [width]="img.width || 80"
-                  [height]="img.height || 100"
-                  loading="lazy"
-                />
+              <button type="button"
+                      class="gallery-thumb"
+                      role="tab"
+                      [class.is-active]="galleryIndex() === i"
+                      [attr.aria-selected]="galleryIndex() === i"
+                      [attr.aria-label]="'Image ' + (i + 1)"
+                      (click)="changeGallery(i)">
+                <img [src]="img.url"
+                     [alt]="loc(img.alt) || productName()"
+                     [width]="img.width || 72"
+                     [height]="img.height || 90"
+                     loading="lazy" />
               </button>
             }
           </div>
         }
 
+        <!-- Desktop: main image -->
         @if (mainImage(); as img) {
           <div class="gallery-main">
-            <button
-              type="button"
-              class="gallery-main-btn"
-              (click)="openZoom(galleryIndex())"
-              [attr.aria-label]="loc(img.alt) || productName()"
-            >
-              <img
-                class="gallery-main-img"
-                [src]="img.url"
-                [alt]="loc(img.alt) || productName()"
-                [width]="img.width || 800"
-                [height]="img.height || 1000"
-              />
+            <button type="button"
+                    class="gallery-main-btn"
+                    (click)="openZoom(galleryIndex())"
+                    [attr.aria-label]="loc(img.alt) || productName()">
+              <img class="gallery-main-img"
+                   [src]="img.url"
+                   [alt]="loc(img.alt) || productName()"
+                   [width]="img.width || 800"
+                   [height]="img.height || 1000" />
             </button>
           </div>
         } @else {
-          <div class="gallery-main gallery-main--empty" aria-hidden="true"></div>
+          <div class="gallery-main gallery-main--empty" aria-hidden="true">
+            <span class="no-photo-label">{{ 'shop.pdp.noPhoto' | translate }}</span>
+          </div>
         }
 
-        <!-- Mobile carousel (hidden on desktop) -->
-        <div class="gallery-mobile" aria-hidden="false">
-          <div class="gallery-mobile-track">
-            @for (img of selectedColorImages(); track img.url; let i = $index) {
-              <img
-                class="gallery-mobile-img"
-                [src]="img.url"
-                [alt]="loc(img.alt) || productName()"
-                [width]="img.width || 800"
-                [height]="img.height || 1000"
-                loading="lazy"
-              />
-            }
-          </div>
-          @if (selectedColorImages().length > 1) {
-            <div class="gallery-mobile-dots" aria-hidden="true">
+        <!-- Mobile: swipeable carousel -->
+        <div class="gallery-mobile">
+          @if (selectedColorImages().length > 0) {
+            <div class="gallery-mobile-track">
               @for (img of selectedColorImages(); track img.url; let i = $index) {
-                <span
-                  class="gallery-mobile-dot"
-                  [class.is-active]="galleryIndex() === i"
-                ></span>
+                <img class="gallery-mobile-img"
+                     [src]="img.url"
+                     [alt]="loc(img.alt) || productName()"
+                     [width]="img.width || 800"
+                     [height]="img.height || 1000"
+                     loading="lazy" />
+              }
+            </div>
+          } @else {
+            <div class="gallery-mobile-empty" aria-hidden="true">
+              <span class="no-photo-label">{{ 'shop.pdp.noPhoto' | translate }}</span>
+            </div>
+          }
+
+          <!-- Progress dash indicators (2px height per spec) -->
+          @if (selectedColorImages().length > 1) {
+            <div class="gallery-mobile-dashes" aria-hidden="true">
+              @for (img of selectedColorImages(); track img.url; let i = $index) {
+                <span class="gallery-dash"
+                      [class.is-active]="galleryIndex() === i"></span>
               }
             </div>
           }
         </div>
       </section>
 
-      <!-- ================= INFO ================= -->
+      <!-- ═══════════════════════ INFO ═══════════════════════ -->
       <aside class="product-info">
-        <nav class="product-breadcrumb" aria-label="Breadcrumb">
-          <ol>
-            @for (node of breadcrumb(); track node.label; let last = $last) {
-              <li>
-                @if (node.url) {
-                  <a [routerLink]="node.url">{{ node.label }}</a>
-                } @else {
-                  <span aria-current="page">{{ node.label }}</span>
-                }
-                @if (!last) {
-                  <span class="breadcrumb-sep" aria-hidden="true">/</span>
-                }
-              </li>
+
+        <!-- Breadcrumb -->
+        <nav class="pdp-breadcrumb" aria-label="Breadcrumb">
+          @for (node of breadcrumb(); track node.label; let last = $last) {
+            @if (node.url) {
+              <a [routerLink]="node.url">{{ node.label }}</a>
+            } @else {
+              <span aria-current="page">{{ node.label }}</span>
             }
-          </ol>
+            @if (!last) {
+              <span class="sep" aria-hidden="true">/</span>
+            }
+          }
         </nav>
 
-        <h1 class="product-name">{{ productName() }}</h1>
+        <!-- Product name -->
+        <h1 class="pdp-name">{{ productName() }}</h1>
 
-        <div class="product-pricing">
-          <app-shop-price class="product-price" [amount]="p.price" />
+        <!-- Pricing -->
+        <div class="pdp-pricing">
+          <app-shop-price class="pdp-price" [amount]="p.price" />
           @if (compareAtPrice(); as cmp) {
-            <s class="product-compare">
-              <app-shop-price [amount]="cmp" />
-            </s>
+            <s class="pdp-compare"><app-shop-price [amount]="cmp" /></s>
           }
         </div>
 
-        <!-- COLORS -->
+        <!-- Color fieldset -->
         @if (p.colors.length) {
           <fieldset class="color-picker">
             <legend>
-              <span class="color-picker-label">{{ 'shop.product.colorLabel' | translate }}:</span>
-              <span class="color-picker-value">{{ selectedColorName() }}</span>
+              <span class="fp-label">{{ 'shop.pdp.color' | translate }}</span>
+              <span class="fp-value">{{ selectedColorName() }}</span>
             </legend>
-            <div class="color-picker-grid" role="radiogroup">
+            <div class="color-swatch-row">
               @for (c of p.colors; track c.key) {
-                <button
-                  type="button"
-                  class="color-swatch"
-                  role="radio"
-                  [attr.aria-checked]="selectedColorKey() === c.key"
-                  [attr.aria-pressed]="selectedColorKey() === c.key"
-                  [class.is-active]="selectedColorKey() === c.key"
-                  [attr.aria-label]="loc(c.name)"
-                  [title]="loc(c.name)"
-                  (click)="selectColor(c.key)"
-                >
-                  <span class="color-swatch-dot" [style.background]="c.hex"></span>
+                <button type="button"
+                        class="color-swatch"
+                        [class.is-active]="selectedColorKey() === c.key"
+                        [attr.aria-pressed]="selectedColorKey() === c.key"
+                        [attr.aria-label]="loc(c.name)"
+                        (click)="selectColor(c.key)">
+                  <span class="swatch-dot" [style.background]="c.hex"></span>
                 </button>
               }
             </div>
           </fieldset>
         }
 
-        <!-- SIZES -->
+        <!-- Size fieldset -->
         @if (p.sizes.length) {
           <fieldset class="size-picker">
-            <div class="size-picker-header">
-              <legend>{{ 'shop.product.sizeLabel' | translate }}</legend>
-              <button
-                type="button"
-                class="size-picker-guide"
-                (click)="toggleSizeGuide()"
-              >
-                {{ 'shop.product.sizeGuide' | translate }}
+            <div class="size-picker-head">
+              <legend>{{ 'shop.pdp.size' | translate }}</legend>
+              <button type="button"
+                      class="size-guide-link"
+                      (click)="toggleSizeGuide()">
+                {{ 'shop.pdp.sizeGuide' | translate }}
               </button>
             </div>
-            <div class="size-picker-grid" role="radiogroup">
+            <div class="size-grid">
               @for (size of p.sizes; track size) {
-                <button
-                  type="button"
-                  class="size-chip"
-                  role="radio"
-                  [attr.aria-checked]="selectedSize() === size"
-                  [class.is-active]="selectedSize() === size"
-                  [class.is-out]="stockForSize(size) === 0"
-                  (click)="selectSize(size)"
-                >
-                  {{ size }}
+                <button type="button"
+                        class="size-chip"
+                        [class.is-active]="selectedSize() === size"
+                        [class.is-mto]="stockForSize(size) === 0 && variantForSize(size)?.whenOutOfStock === 'made_to_order'"
+                        [class.is-out]="!variantForSize(size)"
+                        [attr.aria-pressed]="selectedSize() === size"
+                        [disabled]="!variantForSize(size)"
+                        (click)="selectSize(size)">
+                  <span class="chip-label">{{ size }}</span>
+                  @if (stockForSize(size) === 0 && variantForSize(size)?.whenOutOfStock === 'made_to_order') {
+                    <span class="chip-mto" aria-hidden="true">{{ 'shop.pdp.mtoChipLabel' | translate }}</span>
+                  }
                 </button>
               }
             </div>
           </fieldset>
+
+          @if (sizeHintVisible()) {
+            <p class="size-hint" role="status" aria-live="polite">
+              {{ 'shop.product.selectSizeHint' | translate }}
+            </p>
+          }
         }
 
-        <!-- AVAILABILITY -->
-        <div class="availability-box" [attr.data-state]="availability()">
+        <!-- Availability status line -->
+        <p class="availability-line" [attr.data-state]="availability()">
           @switch (availability()) {
-            @case ('in_stock') {
-              <span>{{ 'shop.product.inStock' | translate }}</span>
-            }
-            @case ('few') {
-              <span>
-                {{ 'shop.product.fewLeft' | translate: { count: availableCount() } }}
-              </span>
-            }
-            @case ('made_to_order') {
-              <span>
-                {{ 'shop.product.madeToOrder' | translate: { days: madeToOrderDays() } }}
-              </span>
-            }
-            @case ('sold_out') {
-              <span>{{ 'shop.product.soldOut' | translate }}</span>
-            }
-          }
-        </div>
-
-        <!-- QTY + CTA -->
-        <div class="product-cta">
-          <div class="qty-selector" role="group" [attr.aria-label]="'shop.product.qty' | translate">
-            <button
-              type="button"
-              class="qty-btn"
-              (click)="changeQty(-1)"
-              [disabled]="qty() <= 1"
-              [attr.aria-label]="'shop.product.decreaseQty' | translate"
-            >−</button>
-            <span class="qty-value" aria-live="polite">{{ qty() }}</span>
-            <button
-              type="button"
-              class="qty-btn"
-              (click)="changeQty(1)"
-              [disabled]="qty() >= 99"
-              [attr.aria-label]="'shop.product.increaseQty' | translate"
-            >+</button>
-          </div>
-          <!-- The button is NEVER disabled when a size is simply missing —
-               a click must still fire so we can surface the hint below.
-               It only disables when the product is sold out. -->
-          <button
-            type="button"
-            class="cta-btn"
-            [class.is-pending]="!canAddToCart() && availability() !== 'sold_out'"
-            [disabled]="availability() === 'sold_out'"
-            [attr.aria-disabled]="!canAddToCart() && availability() !== 'sold_out'"
-            (click)="addToCart()"
-          >
-            {{ ctaLabelKey() | translate }}
-          </button>
-        </div>
-
-        <p class="size-hint"
-           [class.is-visible]="sizeHintVisible()"
-           role="status"
-           aria-live="polite">
-          @if (sizeHintVisible()) {
-            {{ 'shop.product.selectSizeHint' | translate }}
+            @case ('in_stock') { {{ 'shop.pdp.inStock' | translate }} }
+            @case ('few') { {{ 'shop.pdp.onlyLeft' | translate: { n: availableCount() } }} }
+            @case ('made_to_order') { {{ 'shop.product.madeToOrder' | translate: { days: madeToOrderDays() } }} }
+            @case ('sold_out') { {{ 'shop.product.soldOut' | translate }} }
           }
         </p>
 
+        <!-- Qty + CTA -->
+        <div class="pdp-cta">
+          <div class="qty-stepper"
+               role="group"
+               [attr.aria-label]="'shop.pdp.qty' | translate">
+            <button type="button"
+                    class="qty-btn"
+                    (click)="changeQty(-1)"
+                    [disabled]="qty() <= 1"
+                    [attr.aria-label]="'shop.pdp.decreaseQty' | translate">−</button>
+            <span class="qty-value" aria-live="polite">{{ qty() }}</span>
+            <button type="button"
+                    class="qty-btn"
+                    (click)="changeQty(1)"
+                    [disabled]="qty() >= 99"
+                    [attr.aria-label]="'shop.pdp.increaseQty' | translate">+</button>
+          </div>
+
+          <button type="button"
+                  class="add-btn"
+                  [class.is-pending]="!canAddToCart() && availability() !== 'sold_out'"
+                  [disabled]="availability() === 'sold_out'"
+                  [attr.aria-disabled]="!canAddToCart() && availability() !== 'sold_out'"
+                  (click)="addToCart()">
+            @if (availability() === 'made_to_order') {
+              {{ 'shop.pdp.orderMadeToOrder' | translate: { price: ctaPrice() } }}
+            } @else if (availability() === 'sold_out') {
+              {{ 'shop.product.notifyMe' | translate }}
+            } @else {
+              {{ 'shop.pdp.addToCart' | translate: { price: ctaPrice() } }}
+            }
+          </button>
+        </div>
+
+        <!-- Added-to-cart feedback -->
         @if (addedToCart()) {
           <div class="cart-confirm" role="status" aria-live="polite">
             <span>{{ 'shop.product.addedFeedback' | translate }}</span>
-            <a #cartConfirmLink
-               [routerLink]="['/', lang, 'shop', 'cart']"
-               tabindex="0">
+            <a #cartConfirmLink [routerLink]="['/', lang, 'shop', 'cart']" tabindex="0">
               {{ 'shop.product.viewCart' | translate }}
             </a>
           </div>
         }
 
-        <!-- ACCORDIONS — native <details> keeps state SSR-friendly. -->
-        <div class="product-accordions">
+        <!-- Delivery line -->
+        <p class="delivery-line">
+          <svg class="delivery-icon" width="16" height="16" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="1" y="3" width="15" height="13" rx="1"/>
+            <path d="M16 8h4l3 5v3h-7V8z"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/>
+            <circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+          {{ 'shop.pdp.deliveryLine' | translate: { a: '1–2', b: '2–4' } }}
+        </p>
+
+        <!-- Accordions (native <details> for SSR + no JS) -->
+        <div class="pdp-accordions">
           @if (loc(p.description)) {
-            <details #accDesc class="product-accordion" open (toggle)="syncAria(accDesc)">
+            <details #accDesc class="pdp-accordion" open (toggle)="syncAria(accDesc)">
               <summary [attr.aria-expanded]="accDesc.open">
-                <span>{{ 'shop.product.descriptionTitle' | translate }}</span>
-                <span class="accordion-icon" aria-hidden="true">{{ accDesc.open ? '−' : '+' }}</span>
+                <span>{{ 'shop.pdp.details' | translate }}</span>
+                <span class="acc-icon" aria-hidden="true"></span>
               </summary>
-              <div class="product-accordion-body">
-                <p>{{ loc(p.description) }}</p>
-              </div>
+              <div class="acc-body"><p>{{ loc(p.description) }}</p></div>
             </details>
           }
 
           @if (loc(p.composition) || loc(p.care)) {
-            <details #accComp class="product-accordion" (toggle)="syncAria(accComp)">
+            <details #accComp class="pdp-accordion" (toggle)="syncAria(accComp)">
               <summary [attr.aria-expanded]="accComp.open">
-                <span>{{ 'shop.product.compositionTitle' | translate }}</span>
-                <span class="accordion-icon" aria-hidden="true">{{ accComp.open ? '−' : '+' }}</span>
+                <span>{{ 'shop.pdp.compositionCare' | translate }}</span>
+                <span class="acc-icon" aria-hidden="true"></span>
               </summary>
-              <div class="product-accordion-body">
-                @if (loc(p.composition)) {
-                  <p>{{ loc(p.composition) }}</p>
-                }
-                @if (loc(p.care)) {
-                  <p>{{ loc(p.care) }}</p>
-                }
+              <div class="acc-body">
+                @if (loc(p.composition)) { <p>{{ loc(p.composition) }}</p> }
+                @if (loc(p.care)) { <p>{{ loc(p.care) }}</p> }
               </div>
             </details>
           }
 
-          <details #accDelivery class="product-accordion" (toggle)="syncAria(accDelivery)">
+          <details #accDelivery class="pdp-accordion" (toggle)="syncAria(accDelivery)">
             <summary [attr.aria-expanded]="accDelivery.open">
-              <span>{{ 'shop.product.deliveryTitle' | translate }}</span>
-              <span class="accordion-icon" aria-hidden="true">{{ accDelivery.open ? '−' : '+' }}</span>
+              <span>{{ 'shop.pdp.deliveryReturns' | translate }}</span>
+              <span class="acc-icon" aria-hidden="true"></span>
             </summary>
-            <div class="product-accordion-body">
+            <div class="acc-body">
               <p>{{ 'shop.services.courier.desc' | translate }}</p>
               <p>{{ 'shop.services.haypost.desc' | translate }}</p>
             </div>
           </details>
         </div>
+
       </aside>
     </div>
 
-    <!-- COMPLETE THE LOOK -->
+    <!-- Related products -->
     @if (relatedProducts().length) {
-      <section class="related-products" aria-labelledby="related-title">
+      <section class="related-section" aria-labelledby="related-title">
         <h2 id="related-title" class="related-title">
           {{ 'shop.product.relatedTitle' | translate }}
         </h2>
@@ -299,8 +283,7 @@
             <app-shop-product-card
               [product]="rp"
               [lang]="lang"
-              [categorySlug]="loc(rp.categorySlug) || categorySlug"
-            />
+              [categorySlug]="loc(rp.categorySlug) || categorySlug" />
           }
         </div>
       </section>
@@ -309,65 +292,49 @@
 
   <!-- Mobile sticky CTA bar -->
   <div class="mobile-cta-bar" role="region" aria-label="Add to cart">
-    <span class="mobile-cta-price">
-      <app-shop-price [amount]="p.price" />
-    </span>
-    <button
-      type="button"
-      class="mobile-cta-btn"
-      [disabled]="!canAddToCart()"
-      (click)="addToCart()"
-    >
-      {{ ctaLabelKey() | translate }}
+    <span class="mobile-cta-price"><app-shop-price [amount]="p.price * qty()" /></span>
+    <button type="button"
+            class="mobile-cta-btn"
+            [disabled]="availability() === 'sold_out'"
+            (click)="addToCart()">
+      @if (availability() === 'made_to_order') {
+        {{ 'shop.product.orderMade' | translate }}
+      } @else if (availability() === 'sold_out') {
+        {{ 'shop.product.notifyMe' | translate }}
+      } @else {
+        {{ 'shop.product.addToCart' | translate }}
+      }
     </button>
   </div>
 
-  <!-- Full-screen image zoom overlay -->
+  <!-- Full-screen zoom -->
   @if (isZoomed()) {
     <div class="zoom-overlay" role="dialog" aria-modal="true" aria-label="Image zoom">
-      <button
-        type="button"
-        class="zoom-close"
-        (click)="closeZoom()"
-        aria-label="Close zoom"
-      >×</button>
+      <button type="button" class="zoom-close" (click)="closeZoom()"
+              [attr.aria-label]="'shop.nav.close' | translate">×</button>
       @if (selectedColorImages().length > 1) {
-        <button
-          type="button"
-          class="zoom-nav zoom-nav--prev"
-          (click)="prevImage()"
-          aria-label="Previous image"
-        >‹</button>
-        <button
-          type="button"
-          class="zoom-nav zoom-nav--next"
-          (click)="nextImage()"
-          aria-label="Next image"
-        >›</button>
+        <button type="button" class="zoom-nav zoom-nav--prev"
+                (click)="prevImage()" aria-label="Previous image">‹</button>
+        <button type="button" class="zoom-nav zoom-nav--next"
+                (click)="nextImage()" aria-label="Next image">›</button>
       }
       @if (mainImage(); as img) {
-        <img
-          class="zoom-img"
-          [src]="img.url"
-          [alt]="loc(img.alt) || productName()"
-        />
+        <img class="zoom-img" [src]="img.url" [alt]="loc(img.alt) || productName()" />
       }
     </div>
   }
 
-  <!-- Size guide side drawer -->
+  <!-- Size guide drawer -->
   @if (sizeDrawerOpen()) {
-    <div class="size-guide-drawer" role="dialog" aria-modal="true" aria-label="Size guide">
-      <div class="size-guide-backdrop" (click)="toggleSizeGuide()"></div>
+    <div class="size-guide-drawer" role="dialog" aria-modal="true"
+         [attr.aria-label]="'shop.pdp.sizeGuide' | translate">
+      <div class="size-guide-scrim" (click)="toggleSizeGuide()"></div>
       <div class="size-guide-panel">
-        <div class="size-guide-header">
-          <h2>{{ 'shop.product.sizeGuide' | translate }}</h2>
-          <button
-            type="button"
-            class="size-guide-close"
-            (click)="toggleSizeGuide()"
-            aria-label="Close"
-          >×</button>
+        <div class="size-guide-head">
+          <h2>{{ 'shop.pdp.sizeGuide' | translate }}</h2>
+          <button type="button" class="size-guide-close"
+                  (click)="toggleSizeGuide()"
+                  [attr.aria-label]="'shop.nav.close' | translate">×</button>
         </div>
         <div class="size-guide-body">
           @if (sizeGuideContent(); as safe) {
@@ -379,10 +346,12 @@
       </div>
     </div>
   }
+
 } @else {
-  <div class="product-skeleton" aria-busy="true" aria-live="polite">
-    <div class="product-skeleton-gallery"></div>
-    <div class="product-skeleton-info">
+  <!-- Loading skeleton -->
+  <div class="pdp-skeleton" aria-busy="true" aria-live="polite">
+    <div class="pdp-skeleton-gallery"></div>
+    <div class="pdp-skeleton-info">
       <div class="skel skel-title"></div>
       <div class="skel skel-price"></div>
       <div class="skel skel-row"></div>
