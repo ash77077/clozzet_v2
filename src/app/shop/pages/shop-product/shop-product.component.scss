@@ -39,6 +39,14 @@
     position: sticky;
     top: 100px;
   }
+
+  /* Issue 28: single-image products don't render the thumbnail strip, so
+     collapse the grid to a single column on desktop. */
+  &--single {
+    @media (min-width: 1024px) {
+      grid-template-columns: 1fr;
+    }
+  }
 }
 
 .gallery-thumbs {
@@ -160,17 +168,14 @@
 }
 
 /* ================= Info ================= */
+/* Issue 25: no nested scrollbar — long product descriptions let the page
+   scroll naturally. The gallery stays sticky on wide screens; the info
+   column scrolls with the document. */
 .product-info {
   padding-top: 20px;
 
   @media (min-width: 1024px) {
     padding-top: 0;
-    position: sticky;
-    top: 100px;
-    max-height: calc(100vh - 120px);
-    overflow-y: auto;
-    padding-right: 4px;
-    scrollbar-width: thin;
   }
 }
 
@@ -358,10 +363,12 @@
     background: var(--shop-ok-bg);
     color: var(--shop-ok);
   }
+  /* Issue 30: "few left" uses amber/warning shop tokens — no green. */
   &[data-state='few'] {
-    background: var(--shop-ok-bg);
-    color: var(--shop-tuf);
+    background: #FFF3CD;
+    color: var(--shop-ink);
     font-weight: 500;
+    border-left: 3px solid var(--shop-tuf);
   }
   &[data-state='made_to_order'] {
     background: var(--shop-mto-bg);
@@ -429,11 +436,19 @@
   letter-spacing: 0.02em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background 150ms, border-color 150ms;
+  transition: background 150ms, border-color 150ms, opacity 150ms;
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled):not(.is-pending) {
     background: var(--shop-tuf-dark);
     border-color: var(--shop-tuf-dark);
+  }
+
+  /* Issue 26: "pending" = size not yet selected. Visually muted but the
+     button must still receive a click so we can surface the hint. Keep
+     cursor: not-allowed to signal state. */
+  &.is-pending {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   &:disabled {
@@ -441,12 +456,24 @@
     border-color: var(--shop-line);
     color: var(--shop-muted);
     cursor: not-allowed;
+    opacity: 1;
   }
 
   &:focus-visible {
     outline: var(--shop-focus);
     outline-offset: 2px;
   }
+}
+
+.size-hint {
+  margin: 0 0 16px;
+  min-height: 1.2em;
+  font-size: 13px;
+  color: var(--shop-tuf);
+  opacity: 0;
+  transition: opacity 150ms var(--shop-ease-out);
+
+  &.is-visible { opacity: 1; }
 }
 
 .cart-confirm {
@@ -477,8 +504,6 @@
   border-bottom: 1px solid var(--shop-line);
   padding: 0;
 
-  &[open] summary::after { transform: rotate(45deg); }
-
   summary {
     list-style: none;
     cursor: pointer;
@@ -492,13 +517,20 @@
 
     &::-webkit-details-marker { display: none; }
 
-    &::after {
-      content: '+';
-      font-size: 20px;
-      color: var(--shop-muted);
-      transition: transform 200ms var(--shop-ease-out);
-      line-height: 1;
+    &:focus-visible {
+      outline: var(--shop-focus);
+      outline-offset: 2px;
     }
+  }
+
+  /* Issue 29: show "−" when open, "+" when closed (no rotation trick). */
+  .accordion-icon {
+    font-size: 20px;
+    color: var(--shop-muted);
+    line-height: 1;
+    width: 16px;
+    text-align: center;
+    display: inline-block;
   }
 }
 

@@ -2,29 +2,34 @@
   <article class="product-page">
     <div class="product-layout">
       <!-- ================= GALLERY ================= -->
-      <section class="product-gallery" aria-label="Product images">
-        <!-- Desktop thumbnail strip + main image -->
-        <div class="gallery-thumbs" role="tablist" aria-label="Gallery thumbnails">
-          @for (img of selectedColorImages(); track img.url; let i = $index) {
-            <button
-              type="button"
-              class="gallery-thumb"
-              role="tab"
-              [class.is-active]="galleryIndex() === i"
-              [attr.aria-selected]="galleryIndex() === i"
-              [attr.aria-label]="'Image ' + (i + 1)"
-              (click)="changeGallery(i)"
-            >
-              <img
-                [src]="img.url"
-                [alt]="loc(img.alt) || productName()"
-                [width]="img.width || 80"
-                [height]="img.height || 100"
-                loading="lazy"
-              />
-            </button>
-          }
-        </div>
+      <section class="product-gallery"
+               [class.product-gallery--single]="selectedColorImages().length <= 1"
+               aria-label="Product images">
+        <!-- Desktop thumbnail strip + main image. Hidden for single-image
+             products (Issue 28). -->
+        @if (selectedColorImages().length > 1) {
+          <div class="gallery-thumbs" role="tablist" aria-label="Gallery thumbnails">
+            @for (img of selectedColorImages(); track img.url; let i = $index) {
+              <button
+                type="button"
+                class="gallery-thumb"
+                role="tab"
+                [class.is-active]="galleryIndex() === i"
+                [attr.aria-selected]="galleryIndex() === i"
+                [attr.aria-label]="'Image ' + (i + 1)"
+                (click)="changeGallery(i)"
+              >
+                <img
+                  [src]="img.url"
+                  [alt]="loc(img.alt) || productName()"
+                  [width]="img.width || 80"
+                  [height]="img.height || 100"
+                  loading="lazy"
+                />
+              </button>
+            }
+          </div>
+        }
 
         @if (mainImage(); as img) {
           <div class="gallery-main">
@@ -118,6 +123,7 @@
                   class="color-swatch"
                   role="radio"
                   [attr.aria-checked]="selectedColorKey() === c.key"
+                  [attr.aria-pressed]="selectedColorKey() === c.key"
                   [class.is-active]="selectedColorKey() === c.key"
                   [attr.aria-label]="loc(c.name)"
                   [title]="loc(c.name)"
@@ -202,20 +208,36 @@
               [attr.aria-label]="'shop.product.increaseQty' | translate"
             >+</button>
           </div>
+          <!-- The button is NEVER disabled when a size is simply missing —
+               a click must still fire so we can surface the hint below.
+               It only disables when the product is sold out. -->
           <button
             type="button"
             class="cta-btn"
-            [disabled]="!canAddToCart()"
+            [class.is-pending]="!canAddToCart() && availability() !== 'sold_out'"
+            [disabled]="availability() === 'sold_out'"
+            [attr.aria-disabled]="!canAddToCart() && availability() !== 'sold_out'"
             (click)="addToCart()"
           >
             {{ ctaLabelKey() | translate }}
           </button>
         </div>
 
+        <p class="size-hint"
+           [class.is-visible]="sizeHintVisible()"
+           role="status"
+           aria-live="polite">
+          @if (sizeHintVisible()) {
+            {{ 'shop.product.selectSizeHint' | translate }}
+          }
+        </p>
+
         @if (addedToCart()) {
           <div class="cart-confirm" role="status" aria-live="polite">
-            <span>{{ 'shop.product.addedToCart' | translate }}</span>
-            <a [routerLink]="['/', lang, 'shop', 'cart']">
+            <span>{{ 'shop.product.addedFeedback' | translate }}</span>
+            <a #cartConfirmLink
+               [routerLink]="['/', lang, 'shop', 'cart']"
+               tabindex="0">
               {{ 'shop.product.viewCart' | translate }}
             </a>
           </div>
@@ -224,8 +246,11 @@
         <!-- ACCORDIONS — native <details> keeps state SSR-friendly. -->
         <div class="product-accordions">
           @if (loc(p.description)) {
-            <details class="product-accordion" open>
-              <summary>{{ 'shop.product.descriptionTitle' | translate }}</summary>
+            <details #accDesc class="product-accordion" open (toggle)="syncAria(accDesc)">
+              <summary [attr.aria-expanded]="accDesc.open">
+                <span>{{ 'shop.product.descriptionTitle' | translate }}</span>
+                <span class="accordion-icon" aria-hidden="true">{{ accDesc.open ? '−' : '+' }}</span>
+              </summary>
               <div class="product-accordion-body">
                 <p>{{ loc(p.description) }}</p>
               </div>
@@ -233,8 +258,11 @@
           }
 
           @if (loc(p.composition) || loc(p.care)) {
-            <details class="product-accordion">
-              <summary>{{ 'shop.product.compositionTitle' | translate }}</summary>
+            <details #accComp class="product-accordion" (toggle)="syncAria(accComp)">
+              <summary [attr.aria-expanded]="accComp.open">
+                <span>{{ 'shop.product.compositionTitle' | translate }}</span>
+                <span class="accordion-icon" aria-hidden="true">{{ accComp.open ? '−' : '+' }}</span>
+              </summary>
               <div class="product-accordion-body">
                 @if (loc(p.composition)) {
                   <p>{{ loc(p.composition) }}</p>
@@ -246,8 +274,11 @@
             </details>
           }
 
-          <details class="product-accordion">
-            <summary>{{ 'shop.product.deliveryTitle' | translate }}</summary>
+          <details #accDelivery class="product-accordion" (toggle)="syncAria(accDelivery)">
+            <summary [attr.aria-expanded]="accDelivery.open">
+              <span>{{ 'shop.product.deliveryTitle' | translate }}</span>
+              <span class="accordion-icon" aria-hidden="true">{{ accDelivery.open ? '−' : '+' }}</span>
+            </summary>
             <div class="product-accordion-body">
               <p>{{ 'shop.services.courier.desc' | translate }}</p>
               <p>{{ 'shop.services.haypost.desc' | translate }}</p>

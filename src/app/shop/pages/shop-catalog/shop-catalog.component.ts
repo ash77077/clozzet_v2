@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Title, Meta } from '@angular/platform-browser';
 import {
   ShopApiService,
@@ -48,10 +48,17 @@ export class ShopCatalogComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private titleSvc = inject(Title);
   private metaSvc = inject(Meta);
+  private translate = inject(TranslateService);
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
   readonly categorySlug = this.route.snapshot.paramMap.get('categorySlug') ?? '';
   readonly searchQuery = signal<string>('');
+  /**
+   * `true` when this instance is serving `/:lang/shop/search` (even with no
+   * `?q=` yet). Used to decide between "empty query" messaging and the
+   * normal catalog view.
+   */
+  readonly isSearchPage = this.router.url.split('?')[0].endsWith('/shop/search');
 
   // Filter state (signals)
   readonly selectedSizes = signal<string[]>([]);
@@ -105,8 +112,14 @@ export class ShopCatalogComponent implements OnInit {
       });
     }
     if (this.selectedAvailability()) {
+      const key =
+        this.selectedAvailability() === 'in_stock'
+          ? 'shop.catalog.filters.inStock'
+          : this.selectedAvailability() === 'made_to_order'
+            ? 'shop.catalog.filters.madeToOrder'
+            : null;
       chips.push({
-        label: this.selectedAvailability(),
+        label: key ? this.translate.instant(key) : this.selectedAvailability(),
         remove: () => this.setAvailability(this.selectedAvailability()),
       });
     }
@@ -120,6 +133,27 @@ export class ShopCatalogComponent implements OnInit {
   ];
   readonly skeletonKeys = [1, 2, 3, 4, 5, 6, 7, 8];
   readonly loc = loc;
+
+  /**
+   * Translation key selector for product-count pluralisation. Uses CLDR-ish
+   * rules just for the three languages we support:
+   *   - EN / HY: 1 → one, everything else → other
+   *   - RU: 1 (not 11) → one, 2-4 (not 12-14) → few, otherwise → other
+   */
+  readonly productsCountKey = computed<string>(() => {
+    const n = this.total();
+    const abs = Math.abs(n) % 100;
+    const lastDigit = abs % 10;
+    if (this.lang === 'ru') {
+      if (abs >= 11 && abs <= 14) return 'shop.catalog.productsCount_other';
+      if (lastDigit === 1) return 'shop.catalog.productsCount_one';
+      if (lastDigit >= 2 && lastDigit <= 4) return 'shop.catalog.productsCount_few';
+      return 'shop.catalog.productsCount_other';
+    }
+    return n === 1
+      ? 'shop.catalog.productsCount_one'
+      : 'shop.catalog.productsCount_other';
+  });
 
   constructor() {
     // When a category slug is in the URL but it doesn't match any real
@@ -155,6 +189,13 @@ export class ShopCatalogComponent implements OnInit {
 
     const q = qp.get('q');
     if (q) this.searchQuery.set(q);
+
+    // On /search with no `q`, don't hit the API — show the empty-query
+    // state instead. The user gets prompted to enter a term.
+    if (this.isSearchPage && !this.searchQuery()) {
+      this.updateSeo();
+      return;
+    }
 
     this.loadProducts();
   }
@@ -192,7 +233,16 @@ export class ShopCatalogComponent implements OnInit {
   private updateSeo(): void {
     const q = this.searchQuery();
     if (q) {
-      this.titleSvc.setTitle(`"${q}" | Clozzet Shop`);
+      // Localized "{{q}} — Clozzet Shop" title — no trailing space.
+      this.titleSvc.setTitle(
+        this.translate.instant('shop.search.tabTitle', { q }),
+      );
+      return;
+    }
+    if (this.isSearchPage) {
+      this.titleSvc.setTitle(
+        this.translate.instant('shop.search.emptyQuery') + ' — Clozzet Shop',
+      );
       return;
     }
     const cat = this.category();

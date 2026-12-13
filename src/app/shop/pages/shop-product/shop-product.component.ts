@@ -2,8 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   HostListener,
+  OnDestroy,
   OnInit,
+  ViewChild,
   computed,
   effect,
   inject,
@@ -26,6 +29,7 @@ import {
 } from '../../services/shop-api.service';
 import { ShopPriceComponent } from '../../ui/shop-price/shop-price.component';
 import { ShopProductCardComponent } from '../../components/shop-product-card/shop-product-card.component';
+import { ShopLangSlugService } from '../../services/shop-lang-slug.service';
 import { loc } from '../../utils/localize';
 import { addToCart } from '../../store/cart.store';
 
@@ -50,7 +54,7 @@ interface BreadcrumbNode {
   templateUrl: './shop-product.component.html',
   styleUrls: ['./shop-product.component.scss'],
 })
-export class ShopProductComponent implements OnInit {
+export class ShopProductComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private api = inject(ShopApiService);
@@ -61,6 +65,9 @@ export class ShopProductComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private doc = inject(DOCUMENT);
   private platformId = inject(PLATFORM_ID);
+  private langSlugs = inject(ShopLangSlugService);
+
+  @ViewChild('cartConfirmLink') cartConfirmLink?: ElementRef<HTMLAnchorElement>;
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
   readonly categorySlug = this.route.snapshot.paramMap.get('categorySlug') ?? '';
@@ -90,6 +97,7 @@ export class ShopProductComponent implements OnInit {
   readonly isZoomed = signal<boolean>(false);
   readonly sizeDrawerOpen = signal<boolean>(false);
   readonly addedToCart = signal<boolean>(false);
+  readonly sizeHintVisible = signal<boolean>(false);
   readonly sizeGuideContent = signal<SafeHtml | null>(null);
   private sizeGuideLoaded = false;
 
@@ -245,6 +253,41 @@ export class ShopProductComponent implements OnInit {
       { allowSignalWrites: true },
     );
 
+    // Auto-select the only available size for the current color (Issue 26).
+    effect(
+      () => {
+        if (this.selectedSize()) return;
+        const variants = this.variantsForColor();
+        if (!variants.length) return;
+        const inStock = variants.filter((v) => v.stock > 0);
+        if (inStock.length === 1) {
+          this.selectedSize.set(inStock[0].size);
+        }
+      },
+      { allowSignalWrites: true },
+    );
+
+    // Publish the product's localized slugs so the header can build a correct
+    // cross-language URL (Issue 31). Clear in ngOnDestroy.
+    effect(() => {
+      const p = this.product();
+      if (!p) return;
+      const prodSlug = (typeof p.slug === 'string' ? { hy: p.slug } : (p.slug as unknown as Record<string, string>)) ?? {};
+      const catSlug = p.category
+        ? (typeof p.category.slug === 'string'
+            ? { hy: p.category.slug }
+            : (p.category.slug as unknown as Record<string, string>)) ?? {}
+        : { hy: this.categorySlug };
+      this.langSlugs.set({ product: prodSlug, category: catSlug });
+    });
+
+    // Hide the "select a size" hint as soon as the user picks a size.
+    effect(() => {
+      if (this.selectedSize() && this.sizeHintVisible()) {
+        this.sizeHintVisible.set(false);
+      }
+    }, { allowSignalWrites: true });
+
     // Category-slug mismatch → canonical redirect (keeps the URL in sync
     // with the backend's current category slug for the active language).
     // NOTE: the detail API returns `slug` and `category.slug` as Localized
@@ -351,7 +394,14 @@ export class ShopProductComponent implements OnInit {
   }
 
   addToCart(): void {
-    if (!this.canAddToCart()) return;
+    // If the button is disabled because no size has been selected, surface
+    // an inline hint (and stop) instead of silently failing (Issue 26).
+    if (!this.canAddToCart()) {
+      if (!this.selectedSize() && this.availability() !== 'sold_out') {
+        this.sizeHintVisible.set(true);
+      }
+      return;
+    }
     const p = this.product();
     const color = this.selectedColor();
     const variant = this.selectedVariant();
@@ -378,10 +428,33 @@ export class ShopProductComponent implements OnInit {
       quantity: this.qty(),
     });
 
+    this.sizeHintVisible.set(false);
     this.addedToCart.set(true);
     if (isPlatformBrowser(this.platformId)) {
-      setTimeout(() => this.addedToCart.set(false), 2000);
+      // Move focus onto the confirmation link so screen-reader users and
+      // keyboard users know the add succeeded (Issue 26).
+      setTimeout(() => {
+        try {
+          this.cartConfirmLink?.nativeElement?.focus();
+        } catch {
+          /* no-op in tests */
+        }
+      }, 0);
+      setTimeout(() => this.addedToCart.set(false), 3000);
     }
+  }
+
+  ngOnDestroy(): void {
+    // Clear the published localized slugs so the header falls back to the
+    // generic URL swap on the next page (Issue 31).
+    this.langSlugs.clear();
+  }
+
+  // No-op click handler on <details> — needed so OnPush change detection
+  // picks up the native open/close toggle and re-renders the `+/−` icon
+  // and aria-expanded attribute (Issue 29).
+  syncAria(_el: HTMLDetailsElement): void {
+    /* re-render only */
   }
 
   toggleSizeGuide(): void {
