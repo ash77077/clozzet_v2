@@ -1,5 +1,5 @@
 import { computed, signal } from '@angular/core';
-import { Localized, ShopImage } from '../services/shop-api.service';
+import { ShopImage } from '../services/shop-api.service';
 
 /**
  * Pure signals-based cart store (singleton). All reads are reactive; writes
@@ -14,11 +14,11 @@ import { Localized, ShopImage } from '../services/shop-api.service';
 
 export interface CartItem {
   productId: string;
-  productName: Localized;
-  productSlug: Localized;
-  categorySlug: Localized;
+  productName: string;
+  productSlug: string;
+  categorySlug: string;
   colorKey: string;
-  colorName: Localized;
+  colorName: string;
   colorHex: string;
   size: string;
   sku: string;

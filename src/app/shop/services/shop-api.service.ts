@@ -15,15 +15,17 @@ export interface ShopImage {
   publicId: string;
   width: number;
   height: number;
-  alt?: Localized;
+  alt?: string;
 }
 
+// The public API pre-resolves localized fields to plain strings for the
+// requested lang before sending — so text fields here are string, not Localized.
 export interface ShopBanner {
   _id: string;
   placement: string;
-  title: Localized;
-  text?: Localized;
-  ctaLabel?: Localized;
+  title: string;
+  text?: string;
+  ctaLabel?: string;
   ctaUrl?: string;
   image?: ShopImage;
   isActive: boolean;
@@ -32,13 +34,13 @@ export interface ShopBanner {
 
 export interface ShopCategory {
   _id: string;
-  name: Localized;
-  slug: Localized;
-  description?: Localized;
+  name: string;
+  slug: string;
+  description?: string;
   heroImage?: ShopImage;
   sortOrder: number;
   isActive: boolean;
-  seo?: { title?: Localized; description?: Localized };
+  seo?: { title?: string; description?: string };
 }
 
 export interface ShopVariant {
@@ -53,17 +55,17 @@ export interface ShopVariant {
 
 export interface ShopColor {
   key: string;
-  name: Localized;
+  name: string;
   hex: string;
   images: ShopImage[];
 }
 
 export interface ShopProductCard {
   _id: string;
-  name: Localized;
-  slug: Localized;
+  name: string;
+  slug: string;
   categoryId: string;
-  categorySlug?: Localized;
+  categorySlug?: string;
   price: number;
   compareAtPrice?: number;
   status: string;
@@ -84,14 +86,14 @@ export interface ShopProductList {
 }
 
 export interface ShopProductDetail extends ShopProductCard {
-  description?: Localized;
-  composition?: Localized;
-  care?: Localized;
+  description?: string;
+  composition?: string;
+  care?: string;
   madeToOrderDays?: number;
   tags?: string[];
   relatedProducts?: ShopProductCard[];
-  category?: { _id: string; name: Localized; slug: Localized };
-  seo?: { title?: Localized; description?: Localized };
+  category?: { _id: string; name: string; slug: string };
+  seo?: { title?: string; description?: string };
 }
 
 export interface ShopPageContent {

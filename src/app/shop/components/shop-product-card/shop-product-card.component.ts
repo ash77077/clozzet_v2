@@ -26,9 +26,9 @@ export class ShopProductCardComponent {
   readonly categorySlug = input<string>('');
   readonly priority = input<boolean>(false);
 
-  readonly productName = computed(() => loc(this.product().name, this.lang()));
-  readonly productSlug = computed(() => loc(this.product().slug, this.lang()));
-  readonly primaryImage = computed(() => this.product().colors[0]?.images[0]);
+  readonly productName = computed(() => this.product().name);
+  readonly productSlug = computed(() => this.product().slug);
+  readonly primaryImage = computed(() => this.product().colors?.[0]?.images[0]);
   readonly secondImage = computed(() => this.product().colors[0]?.images[1]);
   readonly swatches = computed(() => this.product().colors.slice(0, 5));
   readonly extraSwatches = computed(() =>

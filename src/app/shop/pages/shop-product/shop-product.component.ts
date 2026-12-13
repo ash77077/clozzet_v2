@@ -250,10 +250,10 @@ export class ShopProductComponent implements OnInit {
     effect(() => {
       const p = this.product();
       if (!p || !p.category) return;
-      const expected = loc(p.category.slug, this.lang) || p.category.slug.hy;
+      const expected = p.category.slug;
       if (expected && expected !== this.categorySlug) {
         this.router.navigate(
-          ['/', this.lang, 'shop', expected, loc(p.slug, this.lang) || p.slug.hy],
+          ['/', this.lang, 'shop', expected, p.slug],
           { replaceUrl: true },
         );
       }
@@ -353,7 +353,7 @@ export class ShopProductComponent implements OnInit {
       productId: p._id,
       productName: p.name,
       productSlug: p.slug,
-      categorySlug: p.category?.slug ?? { hy: this.categorySlug },
+      categorySlug: p.category?.slug ?? this.categorySlug,
       colorKey: color.key,
       colorName: color.name,
       colorHex: color.hex,
@@ -438,10 +438,8 @@ export class ShopProductComponent implements OnInit {
     const head = this.doc?.head;
     if (!head) return;
     const origin = 'https://clozzet.am';
-    const slugFor = (l: string) =>
-      loc(p.slug, l) || loc(p.slug, 'hy') || this.productSlug;
-    const catSlugFor = (l: string) =>
-      loc(p.category?.slug, l) || loc(p.category?.slug, 'hy') || this.categorySlug;
+    const slugFor = (_l: string) => p.slug || this.productSlug;
+    const catSlugFor = (_l: string) => p.category?.slug || this.categorySlug;
 
     const canonicalHref = `${origin}/${this.lang}/shop/${catSlugFor(this.lang)}/${slugFor(this.lang)}`;
     let canonical = head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
@@ -549,7 +547,7 @@ export class ShopProductComponent implements OnInit {
   }
 
   // --- Template helpers ---------------------------------------------------
-  loc(obj: Localized | undefined | null): string {
+  loc(obj: Localized | string | undefined | null): string {
     return loc(obj, this.lang);
   }
 }

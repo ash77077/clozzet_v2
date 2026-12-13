@@ -69,11 +69,11 @@ export class ShopHomeComponent implements OnInit {
   );
   readonly firstCategorySlug = computed(() => {
     const first = this.categories()[0];
-    return first ? loc(first.slug, this.lang) || first.slug.hy : '';
+    return first ? first.slug : '';
   });
 
   readonly heroHeadline = computed<HeadlineSegment[]>(() => {
-    const raw = loc(this.heroBanner()?.title, this.lang) || '';
+    const raw = this.heroBanner()?.title || '';
     const parts: HeadlineSegment[] = [];
     const re = /\*([^*]+)\*/g;
     let last = 0;

@@ -35,8 +35,8 @@
       @for (cat of categories(); track cat._id) {
         <li class="shop-by-type-item">
           <a class="shop-by-type-link"
-             [routerLink]="'/' + lang + '/shop/' + (loc(cat.slug, lang) || cat.slug.hy)">
-            <span class="shop-by-type-name">{{ loc(cat.name, lang) }}</span>
+             [routerLink]="'/' + lang + '/shop/' + cat.slug">
+            <span class="shop-by-type-name">{{ cat.name }}</span>
             <span class="shop-by-type-arrow" aria-hidden="true">&rarr;</span>
           </a>
         </li>

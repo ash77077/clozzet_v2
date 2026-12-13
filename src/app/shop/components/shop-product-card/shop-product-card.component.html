@@ -1,7 +1,7 @@
 <a class="product-card"
    [routerLink]="['/' + lang() + '/shop/' + categorySlug() + '/' + productSlug()]">
   <div class="product-card-image-wrap">
-    @if (primaryImage()) {
+    @if (false) {
       <img class="product-card-img product-card-img--primary"
            [ngSrc]="primaryImage()!.url"
            [width]="primaryImage()!.width || 800"
@@ -39,7 +39,7 @@
         @for (swatch of swatches(); track swatch.key) {
           <span class="product-card-swatch"
                 [style.background]="swatch.hex"
-                [title]="swatch.name.hy"></span>
+                [title]="swatch.name"></span>
         }
         @if (extraSwatches() > 0) {
           <span class="product-card-swatch-more">+{{ extraSwatches() }}</span>

@@ -64,10 +64,7 @@ export class ShopCatalogComponent implements OnInit {
   });
 
   readonly category = computed(
-    () =>
-      this.categories().find(
-        c => loc(c.slug, this.lang) === this.categorySlug || c.slug.hy === this.categorySlug,
-      ) ?? null,
+    () => this.categories().find(c => c.slug === this.categorySlug) ?? null,
   );
 
   readonly products = signal<ShopProductCard[]>([]);
