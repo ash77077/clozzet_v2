@@ -1,0 +1,10 @@
+<div class="shop-page-wrap">
+  @if (loading()) {
+    <div class="shop-page-skeleton" aria-hidden="true"></div>
+  } @else if (page()) {
+    <article class="shop-page-content">
+      <h1 class="shop-page-title">{{ title() }}</h1>
+      <div class="shop-page-body" [innerHTML]="safeBody()"></div>
+    </article>
+  }
+</div>

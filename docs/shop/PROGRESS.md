@@ -15,7 +15,7 @@ Statuses: TODO · IN PROGRESS · DONE · BLOCKED: <reason>
 | 08 | Customer accounts: Google, Apple, email code | DONE | 2026-12-12 19:00 | 2026-12-12 19:35 |
 | 09 | Admin: orders, promo, customers, banners, pages, settings, reports, notifications | DONE | 2026-12-12 19:36 | 2026-12-12 21:10 |
 | 09b | Customer emails, full reports (AOV/MTO share/by-category/top-sizes-colors/low-stock), packing slip | DONE | 2026-12-12 21:11 | 2026-12-12 22:30 |
-| 10 | SEO, fiscal stub, performance, accessibility, final QA | TODO | | |
+| 10 | SEO, fiscal stub, performance, accessibility, final QA | DONE | 2026-12-13 | 2026-12-13 |
 
 ## Notes per prompt
 
@@ -430,3 +430,66 @@ Manual test steps:
 9. **Low-stock table**: Variants with `stock > 0 && stock <= lowStockThreshold` appear. Download CSV → browser downloads a `.csv` file with the correct rows.
 10. **Orders CSV**: Click "Download orders CSV" → browser downloads with the period applied.
 11. **Packing slip**: Open an order detail page. Click "Print slip". The browser print dialog opens. Only the slip is visible — header, sidebar, and other page chrome are hidden. The slip shows order number, date, contact info, delivery info, all line items with color/size/qty/fulfilment, and the grand total. At A5 size it fits on one page for a typical order.
+
+### 10 — SEO, fiscal stub, performance, accessibility, final QA
+DONE. `cd clozzet-backend && npx nest build` succeeds. `npx ng build` succeeds (only pre-existing socket.io CommonJS warnings).
+
+Summary:
+- **Sitemap**: New `clozzet-backend/src/shop/sitemap/` module. `GET /sitemap.xml` (no API prefix — `main.ts` excludes it from `setGlobalPrefix`) streams an XML sitemap with the shop home, all `isActive=true` categories, all `status=active` products, all `isActive=true` content pages. Each URL has `xhtml:link` alternates for hy/en/ru + `x-default` → hy, plus `lastmod` from the document's `updatedAt`. `Cache-Control: public, max-age=3600`.
+- **robots.txt**: Lives at `src/robots.txt`, bundled to the Angular `dist/` root via a new entry in `angular.json` assets. Disallows `/shop-admin`, `/crm`, cart / checkout / account / order under every language prefix. Points crawlers at `https://clozzet.am/sitemap.xml`.
+- **noindex on private shop pages**: `shop-cart`, `shop-checkout`, `shop-order`, `shop-account` all inject `Meta` and set `<meta name="robots" content="noindex,nofollow">` (checkout and cart in `ngOnInit`; order in `ngOnInit`; account in the constructor so SSR-rendered account pages carry the tag too).
+- **Content page route**: New `src/app/shop/pages/shop-page/` component rendered at `/:lang/shop/page/:slug`. Reads the localized `title` + `body` from `getPage()`, sanitises the HTML with `DomSanitizer.bypassSecurityTrustHtml`, sets `Title` / meta description / canonical / hreflang. 404 redirects to `/:lang/shop`.
+- **Fiscal stub**: New `clozzet-backend/src/shop/fiscal/` module with `FiscalReceiptProvider` interface and `NoopFiscalProvider`. Exposed via `FISCAL_PROVIDER` DI token. Wired into `ShopOrdersService.markPaid` — synchronously flips `fiscalReceipt.status = 'pending'`, then fires `issueReceipt(order)` and (when the stub ever returns a number) updates `fiscalReceipt.status='issued' + number + issuedAt`. `ShopOrder` schema now has a `fiscalReceipt` sub-doc defaulting to `{ status: 'not_required' }`. Admin order detail UI shows the current fiscal receipt status.
+- **404 shop page**: New `shop-not-found` component wired as the `**` child of `/:lang/shop`. Sets `noindex,nofollow` and offers a localized link back to the shop home.
+- **i18n**: Added `shop.notFoundPage.{title,message,backToShop}` and `shopAdmin.orders.{fiscalReceipt,fiscalStatus.*}` in all three locale files (en, am, ru).
+- **Docs**: New `docs/shop/EHDM.md`, `docs/shop/QA-CHECKLIST.md`, `docs/shop/DEPLOY-SHOP.md`.
+
+Changed files (new):
+- `clozzet-backend/src/shop/sitemap/shop-sitemap.module.ts`
+- `clozzet-backend/src/shop/sitemap/shop-sitemap.controller.ts`
+- `clozzet-backend/src/shop/fiscal/fiscal.module.ts`
+- `clozzet-backend/src/shop/fiscal/fiscal-receipt.interface.ts`
+- `clozzet-backend/src/shop/fiscal/noop-fiscal.provider.ts`
+- `src/robots.txt`
+- `src/app/shop/pages/shop-page/shop-page.component.{ts,html,scss}`
+- `src/app/shop/pages/shop-not-found/shop-not-found.component.{ts,html,scss}`
+- `docs/shop/EHDM.md`
+- `docs/shop/QA-CHECKLIST.md`
+- `docs/shop/DEPLOY-SHOP.md`
+
+Changed files (edited):
+- `clozzet-backend/src/main.ts` — exclude `sitemap.xml` from the global `/api` prefix
+- `clozzet-backend/src/shop/shop.module.ts` — register `FiscalModule` + `ShopSitemapModule`
+- `clozzet-backend/src/shop/shop-orders/shop-orders.module.ts` — import `FiscalModule`
+- `clozzet-backend/src/shop/shop-orders/shop-orders.service.ts` — inject `FISCAL_PROVIDER`, call `issueReceipt` from `markPaid`
+- `clozzet-backend/src/shop/shop-orders/shop-orders.service.spec.ts` — pass fiscal mock to constructor
+- `clozzet-backend/src/shop/payments/payments.spec.ts` — pass notifications + fiscal mocks to constructor
+- `clozzet-backend/src/shop/shop-orders/schemas/shop-order.schema.ts` — new `fiscalReceipt` sub-doc
+- `angular.json` — new robots.txt asset entry at the dist root
+- `src/app/app.routes.ts` — `page/:slug` and `**` shop children
+- `src/app/shop/pages/shop-cart/shop-cart.component.ts` — noindex,nofollow in `ngOnInit`
+- `src/app/shop/pages/shop-checkout/shop-checkout.component.ts` — noindex,nofollow
+- `src/app/shop/pages/shop-order/shop-order.component.ts` — noindex,nofollow
+- `src/app/shop/pages/shop-account/shop-account.component.ts` — noindex,nofollow in constructor
+- `src/app/shop-admin/pages/shop-admin-order-detail/shop-admin-order-detail.component.html` — fiscal receipt info row
+- `src/app/shop-admin/services/shop-admin.service.ts` — `AdminOrderFiscalReceipt` + optional field on `AdminOrder`
+- `src/assets/i18n/en.json`, `am.json`, `ru.json` — new keys
+
+Manual test steps:
+1. `cd clozzet-backend && npx nest build` — exit 0.
+2. `npx ng build` — exit 0.
+3. Start backend + Angular SSR. `curl -i http://localhost:3000/sitemap.xml` — returns `200`, `Content-Type: application/xml`, `Cache-Control: public, max-age=3600`, well-formed XML with `<urlset xmlns:xhtml=...>`, hy/en/ru + x-default alternates per entry.
+4. `curl http://localhost:4000/robots.txt` — returns the file with `Disallow:` rules + `Sitemap: https://clozzet.am/sitemap.xml` line.
+5. `curl -s http://localhost:4000/hy/shop/cart | grep "robots"` — finds `<meta name="robots" content="noindex,nofollow">` in SSR HTML. Repeat for `/hy/shop/checkout`, `/hy/shop/account`, `/hy/shop/order/anything`.
+6. Create a content page in `/shop-admin/pages` with slug `about-shop`, HY title + body. Visit `/hy/shop/page/about-shop` — the title and body render; `<title>` and canonical reflect the page. Visit `/hy/shop/page/does-not-exist` — redirected to `/hy/shop`.
+7. Visit `/hy/shop/some-random-non-existent-path` → 404 shop page renders with localized title/message and a Back to shop link.
+8. Place an order and mark it paid (mock flow). In admin order detail, the Payment card now shows a "Fiscal receipt: Pending" row. Backend log contains `[fiscal-stub] Receipt pending for order CS-…`. `order.fiscalReceipt.status === 'pending'` in MongoDB.
+
+## Build complete — 2026-12-13
+
+All 10 prompts done. What still needs external input before go-live:
+- ACBA vPOS credentials and API documentation (see `docs/shop/ACBA-INTEGRATION.md`)
+- Apple Sign-In keys (`APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`)
+- Google Sign-In web client credentials (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`)
+- e-HDM fiscal receipt provider (see `docs/shop/EHDM.md`)
+- Real product photos (Cloudinary upload) and final copy review

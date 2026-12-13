@@ -533,6 +533,13 @@
       "deliveryInfo": "Առաքում",
       "paymentInfo": "Վճարում",
       "noOrders": "Պատվերներ դեռ չկան",
+      "fiscalReceipt": "Ֆիսկալ կտրոն",
+      "fiscalStatus": {
+        "not_required": "Պահանջ չկա",
+        "pending": "Սպասման մեջ",
+        "issued": "Տրված",
+        "failed": "Ձախողված"
+      },
       "status": {
         "new": "Նոր",
         "payment_pending": "Վճարումը սպասման մեջ է",
@@ -1917,6 +1924,11 @@
       "noOrders": "Պատվերներ դեռ չկան։",
       "backToOrders": "Վերադառնալ պատվերներ"
     },
-    "notFound": "Էջը չի գտնվել"
+    "notFound": "Էջը չի գտնվել",
+    "notFoundPage": {
+      "title": "Էջը չի գտնվել",
+      "message": "Ձեր փնտրած էջը գոյություն չունի կամ տեղափոխվել է։",
+      "backToShop": "Վերադառնալ խանութ"
+    }
   }
 }

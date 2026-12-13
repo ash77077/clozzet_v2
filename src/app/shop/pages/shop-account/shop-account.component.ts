@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Meta } from '@angular/platform-browser';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import {
@@ -33,6 +34,7 @@ export class ShopAccountComponent {
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly meta = inject(Meta);
 
   readonly isLoggedIn = isShopLoggedIn;
   readonly customer = shopCustomer;
@@ -61,6 +63,10 @@ export class ShopAccountComponent {
   });
 
   constructor() {
+    // Private surface — account pages must never be indexed. Setting the
+    // meta tag in the constructor ensures it is present in SSR output too.
+    this.meta.updateTag({ name: 'robots', content: 'noindex,nofollow' });
+
     afterNextRender(() => {
       this.auth.loadFromStorage();
       if (isShopLoggedIn()) {

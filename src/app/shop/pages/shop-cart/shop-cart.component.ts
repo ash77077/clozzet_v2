@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnInit,
   inject,
 } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Meta } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 
 import {
@@ -32,10 +34,16 @@ import { ShopPriceComponent } from '../../ui/shop-price/shop-price.component';
   templateUrl: './shop-cart.component.html',
   styleUrls: ['./shop-cart.component.scss'],
 })
-export class ShopCartComponent {
+export class ShopCartComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private meta = inject(Meta);
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
+
+  ngOnInit(): void {
+    // Private surface — crawlers should never index a cart page.
+    this.meta.updateTag({ name: 'robots', content: 'noindex,nofollow' });
+  }
 
   readonly items = cartItems;
   readonly count = cartCount;

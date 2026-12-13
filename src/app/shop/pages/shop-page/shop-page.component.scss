@@ -1,0 +1,88 @@
+.shop-page-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+  color: var(--shop-ink, #111);
+}
+
+.shop-page-skeleton {
+  height: 60vh;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--shop-tuf, #f3efe9) 0%,
+    rgba(255, 255, 255, 0.6) 50%,
+    var(--shop-tuf, #f3efe9) 100%
+  );
+  background-size: 200% 100%;
+  animation: shop-page-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shop-page-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shop-page-content {
+  font-family: var(--shop-font-sans, system-ui);
+  line-height: 1.7;
+}
+
+.shop-page-title {
+  font-family: var(--shop-font-display, serif);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0 0 1.5rem;
+}
+
+.shop-page-body {
+  :where(h2) {
+    font-family: var(--shop-font-display, serif);
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin: 2rem 0 0.75rem;
+  }
+
+  :where(h3) {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  :where(p) {
+    margin: 0 0 1rem;
+  }
+
+  :where(ul, ol) {
+    padding-left: 1.25rem;
+    margin: 0 0 1rem;
+  }
+
+  :where(li) {
+    margin: 0.25rem 0;
+  }
+
+  :where(a) {
+    color: var(--shop-accent, #c87b3a);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  :where(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    margin: 1rem 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .shop-page-wrap {
+    padding: 1.5rem 1rem 3rem;
+  }
+}

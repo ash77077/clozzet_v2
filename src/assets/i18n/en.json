@@ -533,6 +533,13 @@
       "deliveryInfo": "Delivery",
       "paymentInfo": "Payment",
       "noOrders": "No orders yet",
+      "fiscalReceipt": "Fiscal receipt",
+      "fiscalStatus": {
+        "not_required": "Not required",
+        "pending": "Pending",
+        "issued": "Issued",
+        "failed": "Failed"
+      },
       "status": {
         "new": "New",
         "payment_pending": "Payment pending",
@@ -1986,6 +1993,11 @@
       "noOrders": "You have no orders yet.",
       "backToOrders": "Back to orders"
     },
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "notFoundPage": {
+      "title": "Page not found",
+      "message": "The page you are looking for does not exist or has been moved.",
+      "backToShop": "Back to shop"
+    }
   }
 }

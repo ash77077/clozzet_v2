@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Meta } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 
 import {
@@ -37,6 +38,7 @@ export class ShopOrderComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private api = inject(ShopApiService);
   private platformId = inject(PLATFORM_ID);
+  private meta = inject(Meta);
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
   readonly orderNumber =
@@ -58,6 +60,9 @@ export class ShopOrderComponent implements OnInit, OnDestroy {
   private readonly POLL_MS = 3000;
 
   ngOnInit(): void {
+    // Private surface — token-gated order page, must never be indexed.
+    this.meta.updateTag({ name: 'robots', content: 'noindex,nofollow' });
+
     // Only load (and poll) in the browser — this page is user-specific and
     // gated by a token in the URL, so SSR has nothing useful to render.
     if (!isPlatformBrowser(this.platformId)) {

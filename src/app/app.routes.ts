@@ -257,8 +257,10 @@ export const routes: Routes = [
       { path: 'order/:orderNumber', loadComponent: () => import('./shop/pages/shop-order/shop-order.component').then(m => m.ShopOrderComponent) },
       { path: 'account', loadComponent: () => import('./shop/pages/shop-account/shop-account.component').then(m => m.ShopAccountComponent) },
       { path: 'account/orders', loadComponent: () => import('./shop/pages/shop-account/shop-account.component').then(m => m.ShopAccountComponent) },
+      { path: 'page/:slug', loadComponent: () => import('./shop/pages/shop-page/shop-page.component').then(m => m.ShopPageComponent) },
       { path: ':categorySlug', loadComponent: () => import('./shop/pages/shop-catalog/shop-catalog.component').then(m => m.ShopCatalogComponent) },
       { path: ':categorySlug/:productSlug', loadComponent: () => import('./shop/pages/shop-product/shop-product.component').then(m => m.ShopProductComponent) },
+      { path: '**', loadComponent: () => import('./shop/pages/shop-not-found/shop-not-found.component').then(m => m.ShopNotFoundComponent) },
     ],
   },
 

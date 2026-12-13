@@ -179,6 +179,12 @@ export interface AdminOrderPayment {
   paidAt?: string;
 }
 
+export interface AdminOrderFiscalReceipt {
+  status: 'not_required' | 'pending' | 'issued' | 'failed';
+  number?: string;
+  issuedAt?: string;
+}
+
 export interface AdminOrderLine {
   sku: string;
   colorKey: string;
@@ -207,6 +213,7 @@ export interface AdminOrder {
   contact: AdminOrderContact;
   delivery: AdminOrderDelivery;
   payment: AdminOrderPayment;
+  fiscalReceipt?: AdminOrderFiscalReceipt;
   subtotal: number;
   deliveryPrice: number;
   discountAmount: number;

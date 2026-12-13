@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Meta } from '@angular/platform-browser';
 import {
   FormBuilder,
   ReactiveFormsModule,
@@ -61,6 +62,7 @@ export class ShopCheckoutComponent implements OnInit {
   private fb = inject(FormBuilder);
   private api = inject(ShopApiService);
   private platformId = inject(PLATFORM_ID);
+  private meta = inject(Meta);
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
 
@@ -117,6 +119,9 @@ export class ShopCheckoutComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // Private surface — crawlers should never index a checkout page.
+    this.meta.updateTag({ name: 'robots', content: 'noindex,nofollow' });
+
     // Cart state lives in localStorage so during SSR there are no items —
     // only run the quote and the empty-cart redirect in the browser.
     if (!isPlatformBrowser(this.platformId)) return;

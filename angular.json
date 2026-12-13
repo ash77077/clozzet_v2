@@ -40,6 +40,11 @@
                 "ignore": [
                   "originals/**"
                 ]
+              },
+              {
+                "glob": "robots.txt",
+                "input": "src",
+                "output": "/"
               }
             ],
             "styles": [

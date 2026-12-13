@@ -1,0 +1,13 @@
+<section class="shop-not-found">
+  <div class="shop-not-found-inner">
+    <p class="shop-not-found-eyebrow">404</p>
+    <h1 class="shop-not-found-title">{{ 'shop.notFoundPage.title' | translate }}</h1>
+    <p class="shop-not-found-message">{{ 'shop.notFoundPage.message' | translate }}</p>
+    <a
+      class="shop-not-found-cta"
+      [routerLink]="['/', lang, 'shop']"
+    >
+      {{ 'shop.notFoundPage.backToShop' | translate }}
+    </a>
+  </div>
+</section>
