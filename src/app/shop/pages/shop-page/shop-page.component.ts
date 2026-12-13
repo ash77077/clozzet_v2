@@ -67,7 +67,7 @@ export class ShopPageComponent implements OnInit {
       },
       error: () => {
         this.loading.set(false);
-        void this.router.navigate(['/', this.lang, 'shop']);
+        void this.router.navigate(['/', this.lang, 'shop', 'not-found'], { replaceUrl: true });
       },
     });
   }

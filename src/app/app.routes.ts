@@ -261,6 +261,7 @@ export const routes: Routes = [
       // Search route: renders the catalog with no category filter; the `?q=`
       // query param drives the server-side name/tags regex search.
       { path: 'search', loadComponent: () => import('./shop/pages/shop-catalog/shop-catalog.component').then(m => m.ShopCatalogComponent) },
+      { path: 'not-found', loadComponent: () => import('./shop/pages/shop-not-found/shop-not-found.component').then(m => m.ShopNotFoundComponent) },
       { path: ':categorySlug', loadComponent: () => import('./shop/pages/shop-catalog/shop-catalog.component').then(m => m.ShopCatalogComponent) },
       { path: ':categorySlug/:productSlug', loadComponent: () => import('./shop/pages/shop-product/shop-product.component').then(m => m.ShopProductComponent) },
       { path: '**', loadComponent: () => import('./shop/pages/shop-not-found/shop-not-found.component').then(m => m.ShopNotFoundComponent) },

@@ -144,6 +144,13 @@ export class ShopAdminProductEditorComponent implements OnInit, OnDestroy, HasUn
   /** Used by the deactivate guard. */
   readonly isDirty = computed(() => this.dirty() && !this.saving());
 
+  /** True when status is 'active' but no variant is both active and in-stock or MTO. */
+  readonly activeWithNoVariantsWarning = computed(() => {
+    const statusVal = this.form?.get('status')?.value;
+    if (statusVal !== 'active') return false;
+    return !this.variants().some(v => v.isActive);
+  });
+
   readonly viewOnSiteUrl = computed(() => {
     const p = this.product();
     if (!p || p.status !== 'active') return null;

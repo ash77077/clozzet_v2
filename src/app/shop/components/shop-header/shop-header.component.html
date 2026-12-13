@@ -36,11 +36,11 @@
 
       <!-- Lang switcher -->
       <div class="shop-lang" aria-label="Language">
-        <a [routerLink]="'/hy/shop'" class="shop-lang-btn" [class.active]="lang() === 'hy'">ՀԱՅ</a>
+        <a [routerLink]="langUrl('hy')" class="shop-lang-btn" [class.active]="lang() === 'hy'">ՀԱՅ</a>
         <span class="shop-lang-sep">·</span>
-        <a [routerLink]="'/en/shop'" class="shop-lang-btn" [class.active]="lang() === 'en'">ENG</a>
+        <a [routerLink]="langUrl('en')" class="shop-lang-btn" [class.active]="lang() === 'en'">ENG</a>
         <span class="shop-lang-sep">·</span>
-        <a [routerLink]="'/ru/shop'" class="shop-lang-btn" [class.active]="lang() === 'ru'">РУС</a>
+        <a [routerLink]="langUrl('ru')" class="shop-lang-btn" [class.active]="lang() === 'ru'">РУС</a>
       </div>
 
       <!-- Icons -->
@@ -150,11 +150,11 @@
       }
 
       <div class="shop-mobile-lang">
-        <a [routerLink]="'/hy/shop'" (click)="closeMobileMenu()" [class.active]="lang() === 'hy'">ՀԱՅ</a>
+        <a [routerLink]="langUrl('hy')" (click)="closeMobileMenu()" [class.active]="lang() === 'hy'">ՀԱՅ</a>
         <span>·</span>
-        <a [routerLink]="'/en/shop'" (click)="closeMobileMenu()" [class.active]="lang() === 'en'">ENG</a>
+        <a [routerLink]="langUrl('en')" (click)="closeMobileMenu()" [class.active]="lang() === 'en'">ENG</a>
         <span>·</span>
-        <a [routerLink]="'/ru/shop'" (click)="closeMobileMenu()" [class.active]="lang() === 'ru'">РУС</a>
+        <a [routerLink]="langUrl('ru')" (click)="closeMobileMenu()" [class.active]="lang() === 'ru'">РУС</a>
       </div>
     </nav>
   }

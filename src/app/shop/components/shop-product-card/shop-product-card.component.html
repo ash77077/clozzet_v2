@@ -28,10 +28,10 @@
     <p class="product-card-name">{{ productName() }}</p>
 
     <div class="product-card-pricing">
+      <app-shop-price class="product-card-price" [amount]="product().price" />
       @if (product().compareAtPrice) {
         <app-shop-price class="product-card-compare" [amount]="product().compareAtPrice!" />
       }
-      <app-shop-price class="product-card-price" [amount]="product().price" />
     </div>
 
     @if (swatches().length > 0) {
@@ -56,7 +56,7 @@
         @switch (availability()!.type) {
           @case ('in_stock') { {{ 'shop.product.inStock' | translate }} }
           @case ('few') { {{ 'shop.product.onlyLeft' | translate: { count: fewCount() } }} }
-          @case ('made_to_order') { {{ 'shop.product.madeToOrder' | translate: { days: 14 } }} }
+          @case ('made_to_order') { {{ 'shop.product.madeToOrder' | translate: { days: madeToOrderDays() } }} }
           @case ('sold_out') { {{ 'shop.product.soldOut' | translate }} }
         }
       </p>

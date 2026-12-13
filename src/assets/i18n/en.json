@@ -508,7 +508,8 @@
       "removeSize": "Remove size",
       "customSizePlaceholder": "e.g. XXS, 44",
       "add": "Add",
-      "empty": "No products yet"
+      "empty": "No products yet",
+      "noActiveVariantsWarning": "Active product has no active variants — it will not appear in the shop"
     },
     "orders": {
       "title": "Orders",

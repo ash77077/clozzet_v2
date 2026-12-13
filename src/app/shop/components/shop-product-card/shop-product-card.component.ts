@@ -25,6 +25,7 @@ export class ShopProductCardComponent {
   readonly lang = input<string>('hy');
   readonly categorySlug = input<string>('');
   readonly priority = input<boolean>(false);
+  readonly madeToOrderDays = input<number>(14);
 
   readonly productName = computed(() => this.product().name);
   readonly productSlug = computed(() => this.product().slug);

@@ -18,10 +18,12 @@
 
     <!-- Links -->
     <nav class="shop-footer-links" aria-label="Footer navigation">
-      <a routerLink="/hy/shop" class="shop-footer-link">{{ 'shop.footer.links.shop' | translate }}</a>
-      <a routerLink="/about" class="shop-footer-link">{{ 'shop.footer.links.about' | translate }}</a>
-      <a routerLink="/contact" class="shop-footer-link">{{ 'shop.footer.links.contact' | translate }}</a>
-      <a routerLink="/privacy" class="shop-footer-link">{{ 'shop.footer.links.privacy' | translate }}</a>
+      <a [routerLink]="'/' + lang + '/shop'" class="shop-footer-link">{{ 'shop.footer.links.shop' | translate }}</a>
+      <a [routerLink]="'/' + lang + '/shop/page/about'" class="shop-footer-link">{{ 'shop.footer.links.about' | translate }}</a>
+      <a [routerLink]="'/' + lang + '/shop/page/delivery'" class="shop-footer-link">{{ 'shop.footer.links.delivery' | translate }}</a>
+      <a [routerLink]="'/' + lang + '/shop/page/size-guide'" class="shop-footer-link">{{ 'shop.footer.links.sizeGuide' | translate }}</a>
+      <a [routerLink]="'/' + lang + '/shop/page/contact'" class="shop-footer-link">{{ 'shop.footer.links.contact' | translate }}</a>
+      <a [routerLink]="'/' + lang + '/shop/page/privacy'" class="shop-footer-link">{{ 'shop.footer.links.privacy' | translate }}</a>
     </nav>
 
     <!-- Bottom -->

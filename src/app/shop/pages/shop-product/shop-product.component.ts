@@ -70,7 +70,7 @@ export class ShopProductComponent implements OnInit {
   readonly product = toSignal<ShopProductDetail | null, ShopProductDetail | null>(
     this.api.getProduct(this.productSlug, this.lang).pipe(
       catchError(() => {
-        this.router.navigate(['/', this.lang, 'shop']);
+        this.router.navigate(['/', this.lang, 'shop', 'not-found'], { replaceUrl: true });
         return EMPTY;
       }),
     ),

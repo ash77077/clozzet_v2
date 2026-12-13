@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Meta } from '@angular/platform-browser';
+import { Meta, Title } from '@angular/platform-browser';
 import {
   FormBuilder,
   ReactiveFormsModule,
@@ -32,7 +32,9 @@ import {
   CartQuoteResponse,
   QuoteLineResult,
   ShopApiService,
+  ShopPublicSettings,
 } from '../../services/shop-api.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 type DeliveryMethod = 'courier_yerevan' | 'haypost' | 'pickup';
 
@@ -66,6 +68,7 @@ export class ShopCheckoutComponent implements OnInit {
   private api = inject(ShopApiService);
   private platformId = inject(PLATFORM_ID);
   private meta = inject(Meta);
+  private titleSvc = inject(Title);
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
 
@@ -106,6 +109,11 @@ export class ShopCheckoutComponent implements OnInit {
     address: [''],
     city: [''],
   });
+
+  readonly settings = toSignal<ShopPublicSettings | null, ShopPublicSettings | null>(
+    this.api.getPublicSettings(),
+    { initialValue: null },
+  );
 
   readonly deliveryMethod = signal<DeliveryMethod>('courier_yerevan');
   readonly promoCode = signal<string>('');
@@ -164,6 +172,7 @@ export class ShopCheckoutComponent implements OnInit {
   ngOnInit(): void {
     // Private surface — crawlers should never index a checkout page.
     this.meta.updateTag({ name: 'robots', content: 'noindex,nofollow' });
+    this.titleSvc.setTitle('Checkout | Clozzet Shop');
   }
 
   onDeliveryChange(value: DeliveryMethod): void {
@@ -284,6 +293,13 @@ export class ShopCheckoutComponent implements OnInit {
 
   onPromoInput(value: string): void {
     this.promoCode.set(value);
+  }
+
+  deliveryPriceFor(method: DeliveryMethod): number | null {
+    const s = this.settings();
+    if (!s) return null;
+    if (method === 'pickup') return 0;
+    return s.deliveryPrices[method] ?? null;
   }
 
   formatAmt(amount: number): string {

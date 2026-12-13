@@ -120,15 +120,21 @@
               <span class="delivery-name">
                 {{ opt.labelKey | translate }}
               </span>
-              @if (opt.value === deliveryMethod()) {
-                <span class="delivery-price">
-                  @if ((quote()?.deliveryPrice ?? 0) === 0) {
+              <span class="delivery-price">
+                @if (opt.value === deliveryMethod() && quote()) {
+                  @if ((quote()!.deliveryPrice) === 0) {
                     <span>{{ 'shop.checkout.free' | translate }}</span>
                   } @else {
                     <app-shop-price [amount]="quote()!.deliveryPrice" />
                   }
-                </span>
-              }
+                } @else if (deliveryPriceFor(opt.value) !== null) {
+                  @if (deliveryPriceFor(opt.value) === 0) {
+                    <span>{{ 'shop.checkout.free' | translate }}</span>
+                  } @else {
+                    <app-shop-price [amount]="deliveryPriceFor(opt.value)!" />
+                  }
+                }
+              </span>
             </label>
           }
         </div>

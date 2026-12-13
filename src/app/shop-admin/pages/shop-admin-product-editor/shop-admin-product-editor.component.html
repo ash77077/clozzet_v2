@@ -23,6 +23,12 @@
       styleClass="w-10rem"
     ></p-select>
 
+    @if (activeWithNoVariantsWarning()) {
+      <span class="editor-status-warn" title="{{ 'shopAdmin.products.noActiveVariantsWarning' | translate }}">
+        ⚠ {{ 'shopAdmin.products.noActiveVariantsWarning' | translate }}
+      </span>
+    }
+
     @if (viewOnSiteUrl()) {
       <p-button
         icon="pi pi-external-link"

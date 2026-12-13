@@ -4,6 +4,7 @@ import {
   DestroyRef,
   OnInit,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -120,6 +121,18 @@ export class ShopCatalogComponent implements OnInit {
   readonly skeletonKeys = [1, 2, 3, 4, 5, 6, 7, 8];
   readonly loc = loc;
 
+  constructor() {
+    // When a category slug is in the URL but it doesn't match any real
+    // category (after the category list resolves), redirect to 404.
+    effect(() => {
+      const cats = this.categories();
+      if (!this.categorySlug || !cats.length) return;
+      if (!cats.find(c => c.slug === this.categorySlug)) {
+        void this.router.navigate(['/', this.lang, 'shop', 'not-found'], { replaceUrl: true });
+      }
+    });
+  }
+
   ngOnInit(): void {
     const qp = this.route.snapshot.queryParamMap;
     const sizes = qp.getAll('size');
@@ -177,6 +190,11 @@ export class ShopCatalogComponent implements OnInit {
   }
 
   private updateSeo(): void {
+    const q = this.searchQuery();
+    if (q) {
+      this.titleSvc.setTitle(`"${q}" | Clozzet Shop`);
+      return;
+    }
     const cat = this.category();
     if (cat) {
       this.titleSvc.setTitle(`${loc(cat.name, this.lang)} | Clozzet Shop`);

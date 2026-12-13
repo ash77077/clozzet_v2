@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, afterNextRender, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toSignal, toObservable } from '@angular/core/rxjs-interop';
+import { switchMap } from 'rxjs/operators';
 import { TranslateModule } from '@ngx-translate/core';
 import { cartCount, loadCartFromStorage } from '../../store/cart.store';
 import { ShopAuthService, isShopLoggedIn } from '../../services/shop-auth.service';
@@ -26,14 +27,15 @@ export class ShopHeaderComponent {
   readonly searchQuery = signal('');
   readonly isLoggedIn = signal(false);
 
-  readonly categories = toSignal(this.api.getCategories('hy'), {
-    initialValue: [] as ShopCategory[],
-  });
+  readonly categories = toSignal(
+    toObservable(this.lang).pipe(switchMap(l => this.api.getCategories(l))),
+    { initialValue: [] as ShopCategory[] },
+  );
 
   constructor() {
     // Determine lang from URL segment
     const urlLang = this.router.url.split('/')[1];
-    if (urlLang === 'en' || urlLang === 'ru') {
+    if (urlLang === 'hy' || urlLang === 'en' || urlLang === 'ru') {
       this.lang.set(urlLang);
     }
 
@@ -45,7 +47,6 @@ export class ShopHeaderComponent {
       const seg = this.router.url.split('/')[1];
       if (seg === 'en' || seg === 'ru' || seg === 'hy') {
         this.lang.set(seg as 'hy' | 'en' | 'ru');
-        // Re-fetch categories in correct lang after hydration
       }
     });
 
@@ -53,6 +54,15 @@ export class ShopHeaderComponent {
       this.cartCount.set(cartCount());
       this.isLoggedIn.set(isShopLoggedIn());
     });
+  }
+
+  langUrl(targetLang: string): string[] {
+    const path = this.router.url.split('?')[0];
+    const segments = path.split('/').filter(Boolean);
+    if (segments.length > 0 && ['hy', 'en', 'ru'].includes(segments[0])) {
+      segments[0] = targetLang;
+    }
+    return ['/', ...segments];
   }
 
   toggleMobileMenu(): void {

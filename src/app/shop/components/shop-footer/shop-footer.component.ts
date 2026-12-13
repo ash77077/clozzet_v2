@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
@@ -11,5 +11,8 @@ import { TranslateModule } from '@ngx-translate/core';
   styleUrls: ['./shop-footer.component.scss'],
 })
 export class ShopFooterComponent {
+  private route = inject(ActivatedRoute);
+
   readonly currentYear = new Date().getFullYear();
+  readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
 }
