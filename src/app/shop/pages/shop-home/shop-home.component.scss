@@ -1,27 +1,60 @@
 // HERO
 .shop-hero {
   position: relative;
-  min-height: 820px;
-  background-color: var(--shop-line); // #CDBDA6 stone fallback
-  background-size: cover;
-  background-position: center;
+  background-color: var(--shop-line); // stone fallback while image loads
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: end;
+  overflow: hidden;
+
+  // Fixed aspect-ratio: 16:9 on desktop, 4:3 on mobile.
+  // Keeps CLS stable and gives the dark gradient a predictable surface.
+  aspect-ratio: 16 / 9;
 
   @media (max-width: 1024px) {
     grid-template-columns: 1fr;
-    min-height: 560px;
-  }
-  @media (max-width: 768px) {
-    min-height: 480px;
+    aspect-ratio: 4 / 3;
   }
 }
 
+// No-banner state: solid terracotta fill, shop name only.
+.shop-hero--solid {
+  aspect-ratio: 16 / 9;
+  background-color: var(--shop-tuf);
+  grid-template-columns: 1fr;
+  align-items: center;
+  justify-items: center;
+  text-align: center;
+
+  @media (max-width: 1024px) {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+// The hero image sits behind everything and fills the container.
+.shop-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+// Dark-to-transparent gradient — bottom-to-top fade so headline text
+// (anchored near the bottom) always passes WCAG AA against bright images.
 .shop-hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(26, 23, 20, 0.6) 0%, rgba(26, 23, 20, 0.15) 55%, transparent 80%);
+  background: linear-gradient(
+    to top,
+    rgba(26, 23, 20, 0.72) 0%,
+    rgba(26, 23, 20, 0.45) 40%,
+    rgba(26, 23, 20, 0.15) 70%,
+    transparent 100%
+  );
+  pointer-events: none;
 }
 
 .shop-hero-inner {
@@ -64,6 +97,11 @@
   em { font-style: italic; }
 }
 
+// Solid-state headline uses the on-tuf cream for readability on terracotta.
+.shop-hero-headline--solid {
+  color: var(--shop-on-tuf);
+}
+
 .shop-hero-sub {
   font-size: 17px;
   color: rgba(255, 255, 255, 0.85);
@@ -82,9 +120,24 @@
   transition: background 150ms;
 
   &:active { transform: scale(0.97); }
+  &:focus-visible {
+    outline: var(--shop-focus);
+    outline-offset: 2px;
+  }
 
   @media (hover: hover) and (pointer: fine) {
     &:hover { background: var(--shop-tuf-dark); }
+  }
+
+  // On solid-terracotta hero, flip to an outlined cream CTA so it reads.
+  .shop-hero--solid & {
+    background: transparent;
+    color: var(--shop-on-tuf);
+    border: 1.5px solid var(--shop-on-tuf);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover { background: rgba(255, 255, 255, 0.1); }
+    }
   }
 }
 
@@ -154,14 +207,24 @@
 
 .shop-by-type-link {
   display: flex;
+  width: 100%;              // full row is the click target
   align-items: center;
   justify-content: space-between;
-  padding: 20px 0;
+  padding: 20px 16px;       // extra horizontal padding so hover bg feels intentional
+  margin: 0 -16px;          // keep visual alignment despite added padding
   text-decoration: none;
   color: var(--shop-ink);
-  transition: color 150ms;
+  transition: color 150ms, background-color 150ms;
+
+  &:focus-visible {
+    outline: var(--shop-focus);     // 2px solid terracotta
+    outline-offset: 2px;
+  }
 
   @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05); // subtle bg shift (hover:bg-black/5)
+    }
     &:hover .shop-by-type-name { color: var(--shop-tuf); }
     &:hover .shop-by-type-arrow { color: var(--shop-tuf); }
   }
@@ -217,26 +280,30 @@
   }
 }
 
+// Grid columns are driven by Tailwind utilities on the template
+// (grid-cols-2 md:grid-cols-3 lg:grid-cols-4). Keep a tiny gap override
+// for the 480px tier to stay aligned with the previous dense layout.
 .shop-product-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-
-  @media (max-width: 1024px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
   @media (max-width: 480px) {
-    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
   }
 }
 
-// STORY
+.shop-new-arrivals-empty {
+  margin: 0;
+  padding: 48px 0;
+  text-align: center;
+  color: var(--shop-muted);
+  font-size: 15px;
+}
+
+// STORY — 2-column on desktop (text on the left, image on the right).
+// Stacks to a single column on mobile.
 .shop-story {
   background: var(--shop-tuf);
   color: var(--shop-on-tuf);
   display: grid;
-  grid-template-columns: 5fr 7fr; // image left ~4:5, content right
+  grid-template-columns: 7fr 5fr; // text left (wider), image right
   min-height: 560px;
 
   @media (max-width: 768px) {
@@ -254,6 +321,11 @@
     object-fit: cover;
     display: block;
   }
+}
+
+// Decorative fill when no image is configured — stays on brand.
+.shop-story-image--placeholder {
+  background: var(--shop-tuf-dark);
 }
 
 .shop-story-content {
@@ -289,17 +361,25 @@
   margin: 0;
 }
 
+// Same shape/sizing as the hero CTA so all shop CTAs feel consistent.
+// Outlined cream variant because this sits on a terracotta surface.
 .shop-story-cta {
   display: inline-block;
+  background: transparent;
   border: 1.5px solid var(--shop-on-tuf);
   color: var(--shop-on-tuf);
-  padding: 13px 28px;
+  padding: 15px 36px;
+  font-size: 15px;
   font-weight: 500;
   text-decoration: none;
   align-self: flex-start;
   transition: background 150ms;
 
   &:active { transform: scale(0.97); }
+  &:focus-visible {
+    outline: 2px solid var(--shop-on-tuf);
+    outline-offset: 2px;
+  }
 
   @media (hover: hover) and (pointer: fine) {
     &:hover { background: rgba(255, 255, 255, 0.1); }

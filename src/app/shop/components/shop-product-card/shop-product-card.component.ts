@@ -36,17 +36,36 @@ export class ShopProductCardComponent {
     Math.max(0, this.product().colors.length - 5),
   );
 
+  /**
+   * Card-level availability derived from each active variant's own
+   * `availability` field (source of truth from the backend).
+   *
+   * Priority: if any active variant is in_stock → use the in-stock bucket
+   * (few/in_stock based on how many variants are actually stocked).
+   * Otherwise, if any active variant is made_to_order → made_to_order.
+   * Otherwise → sold_out.
+   *
+   * This keeps the badge in sync with checkout, which also enforces
+   * availability per-variant.
+   */
   readonly availability = computed<Availability | null>(() => {
     const variants = this.product().variants ?? [];
     const activeVariants = variants.filter(v => v.isActive);
     if (!activeVariants.length) return null;
-    const inStockCount = activeVariants.filter(v => v.stock > 0).length;
-    if (inStockCount > 0 && inStockCount <= 3) {
-      return { type: 'few', count: inStockCount };
+
+    const inStockVariants = activeVariants.filter(
+      v => v.availability === 'in_stock',
+    );
+    if (inStockVariants.length > 0) {
+      // Few-left heuristic uses the raw stock count on in-stock variants.
+      const units = inStockVariants.reduce((sum, v) => sum + (v.stock || 0), 0);
+      if (units > 0 && units <= 3) return { type: 'few', count: units };
+      return { type: 'in_stock' };
     }
-    if (inStockCount > 3) return { type: 'in_stock' };
-    const mto = activeVariants.some(v => v.whenOutOfStock === 'made_to_order');
+
+    const mto = activeVariants.some(v => v.availability === 'made_to_order');
     if (mto) return { type: 'made_to_order' };
+
     return { type: 'sold_out' };
   });
 
