@@ -122,7 +122,9 @@
       "compositionTitle": "Состав и уход",
       "deliveryTitle": "Доставка и возврат",
       "relatedTitle": "Сочетается с",
-      "breadcrumbShop": "Магазин"
+      "breadcrumbShop": "Магазин",
+      "decreaseQty": "Уменьшить количество",
+      "increaseQty": "Увеличить количество"
     },
     "cart": {
       "title": "Корзина",
@@ -138,7 +140,9 @@
       "checkout": "Перейти к оплате",
       "continueShopping": "Продолжить покупки",
       "remove": "Удалить",
-      "qty": "Кол-во"
+      "qty": "Кол-во",
+      "decreaseQty": "Уменьшить количество",
+      "increaseQty": "Увеличить количество"
     },
     "checkout": {
       "title": "Оформление заказа",

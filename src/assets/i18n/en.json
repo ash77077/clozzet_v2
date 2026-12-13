@@ -1890,7 +1890,9 @@
       "compositionTitle": "Composition & Care",
       "deliveryTitle": "Delivery & Returns",
       "relatedTitle": "Complete the look",
-      "breadcrumbShop": "Shop"
+      "breadcrumbShop": "Shop",
+      "decreaseQty": "Decrease quantity",
+      "increaseQty": "Increase quantity"
     },
     "cart": {
       "title": "Cart",
@@ -1906,7 +1908,9 @@
       "checkout": "Proceed to checkout",
       "continueShopping": "Continue shopping",
       "remove": "Remove",
-      "qty": "Qty"
+      "qty": "Qty",
+      "decreaseQty": "Decrease quantity",
+      "increaseQty": "Increase quantity"
     },
     "checkout": {
       "title": "Checkout",

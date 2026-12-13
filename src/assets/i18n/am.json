@@ -1821,7 +1821,9 @@
       "compositionTitle": "Կազմ և խնամք",
       "deliveryTitle": "Առաքում և վերադարձ",
       "relatedTitle": "Համադրել",
-      "breadcrumbShop": "Խանութ"
+      "breadcrumbShop": "Խանութ",
+      "decreaseQty": "Nvaratsnel qanakutyun",
+      "increaseQty": "Avel qanakutyun"
     },
     "cart": {
       "title": "Զամբյուղ",
@@ -1837,7 +1839,9 @@
       "checkout": "Անցնել վճարման",
       "continueShopping": "Շարունակել գնումները",
       "remove": "Հեռացնել",
-      "qty": "Քանակ"
+      "qty": "Քանակ",
+      "decreaseQty": "Nvaratsnel qanakutyun",
+      "increaseQty": "Avel qanakutyun"
     },
     "checkout": {
       "title": "Ձևակերպում",

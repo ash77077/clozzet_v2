@@ -191,7 +191,7 @@
               class="qty-btn"
               (click)="changeQty(-1)"
               [disabled]="qty() <= 1"
-              aria-label="Decrease quantity"
+              [attr.aria-label]="'shop.product.decreaseQty' | translate"
             >−</button>
             <span class="qty-value" aria-live="polite">{{ qty() }}</span>
             <button
@@ -199,7 +199,7 @@
               class="qty-btn"
               (click)="changeQty(1)"
               [disabled]="qty() >= 99"
-              aria-label="Increase quantity"
+              [attr.aria-label]="'shop.product.increaseQty' | translate"
             >+</button>
           </div>
           <button

@@ -77,7 +77,11 @@
           }
         </a>
         <!-- Mobile hamburger -->
-        <button class="shop-icon-btn shop-hamburger" [attr.aria-label]="'shop.nav.menu' | translate" (click)="toggleMobileMenu()">
+        <button class="shop-icon-btn shop-hamburger"
+                [attr.aria-label]="'shop.nav.menu' | translate"
+                [attr.aria-expanded]="mobileMenuOpen()"
+                aria-controls="shop-mobile-drawer"
+                (click)="toggleMobileMenu()">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <line x1="3" y1="6" x2="21" y2="6" />
             <line x1="3" y1="12" x2="21" y2="12" />
@@ -117,7 +121,7 @@
   <!-- Mobile drawer -->
   @if (mobileMenuOpen()) {
     <div class="shop-mobile-overlay" (click)="closeMobileMenu()" aria-hidden="true"></div>
-    <nav class="shop-mobile-drawer" role="dialog" aria-modal="true" [attr.aria-label]="'shop.nav.menu' | translate">
+    <nav class="shop-mobile-drawer" id="shop-mobile-drawer" role="dialog" aria-modal="true" [attr.aria-label]="'shop.nav.menu' | translate">
       <div class="shop-mobile-header">
         <span class="shop-logo-text"><em>Clozzet</em></span>
         <button class="shop-icon-btn" [attr.aria-label]="'common.close' | translate" (click)="closeMobileMenu()">

@@ -172,6 +172,12 @@
   color: var(--shop-muted);
   text-decoration: none;
   transition: color 150ms;
+  // Ensure 44×44 minimum tap target
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 
   &.active {
     color: var(--shop-ink);

@@ -38,20 +38,21 @@
                 {{ loc(item.colorName, lang) }} · {{ item.size }}
               </p>
 
-              <div class="cart-line-stepper" role="group" aria-label="Quantity">
+              <div class="cart-line-stepper" role="group"
+                   [attr.aria-label]="('shop.cart.qty' | translate) + ': ' + loc(item.productName, lang)">
                 <button
                   type="button"
                   class="step-btn"
                   (click)="decrement(item)"
                   [disabled]="item.quantity <= 1"
-                  [attr.aria-label]="'shop.cart.qty' | translate"
+                  [attr.aria-label]="'shop.cart.decreaseQty' | translate"
                 >−</button>
                 <span class="step-value" aria-live="polite">{{ item.quantity }}</span>
                 <button
                   type="button"
                   class="step-btn"
                   (click)="increment(item)"
-                  [attr.aria-label]="'shop.cart.qty' | translate"
+                  [attr.aria-label]="'shop.cart.increaseQty' | translate"
                 >+</button>
               </div>
             </div>

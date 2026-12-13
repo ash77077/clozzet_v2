@@ -40,9 +40,11 @@
               formControlName="firstName"
               autocomplete="given-name"
               type="text"
+              [attr.aria-invalid]="fieldInvalid('firstName') || null"
+              [attr.aria-describedby]="fieldInvalid('firstName') ? 'err-firstName' : null"
             />
             @if (fieldInvalid('firstName')) {
-              <span class="field-error">{{ 'shop.checkout.required' | translate }}</span>
+              <span id="err-firstName" class="field-error" role="alert">{{ 'shop.checkout.required' | translate }}</span>
             }
           </div>
           <div
@@ -57,9 +59,11 @@
               formControlName="lastName"
               autocomplete="family-name"
               type="text"
+              [attr.aria-invalid]="fieldInvalid('lastName') || null"
+              [attr.aria-describedby]="fieldInvalid('lastName') ? 'err-lastName' : null"
             />
             @if (fieldInvalid('lastName')) {
-              <span class="field-error">{{ 'shop.checkout.required' | translate }}</span>
+              <span id="err-lastName" class="field-error" role="alert">{{ 'shop.checkout.required' | translate }}</span>
             }
           </div>
         </div>
@@ -75,9 +79,11 @@
             type="tel"
             autocomplete="tel"
             placeholder="+374XXXXXXXX"
+            [attr.aria-invalid]="fieldInvalid('phone') || null"
+            [attr.aria-describedby]="fieldInvalid('phone') ? 'err-phone' : null"
           />
           @if (fieldInvalid('phone')) {
-            <span class="field-error">
+            <span id="err-phone" class="field-error" role="alert">
               {{ 'shop.checkout.invalidPhone' | translate }}
             </span>
           }
@@ -93,9 +99,11 @@
             formControlName="email"
             type="email"
             autocomplete="email"
+            [attr.aria-invalid]="fieldInvalid('email') || null"
+            [attr.aria-describedby]="fieldInvalid('email') ? 'err-email' : null"
           />
           @if (fieldInvalid('email')) {
-            <span class="field-error">
+            <span id="err-email" class="field-error" role="alert">
               {{ 'shop.checkout.invalidEmail' | translate }}
             </span>
           }
