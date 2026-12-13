@@ -1,55 +1,103 @@
 <footer class="shop-footer">
   <div class="shop-footer-inner">
 
-    <!-- Top: newsletter + 3 link columns -->
+    <!--
+      Top grid:
+        LEFT  — Clozzet info (newsletter + contact row)
+        RIGHT — three link columns (shop, company, legal)
+      On tablets we drop to two columns, on phones a single column.
+    -->
     <div class="shop-footer-top">
-      <!-- Newsletter -->
-      <div class="shop-footer-newsletter">
-        <p class="shop-footer-newsletter-title">{{ 'shop.footer.newsletter.title' | translate }}</p>
-        <form class="shop-footer-newsletter-form" (submit)="$event.preventDefault()">
-          <input
-            type="email"
-            class="shop-footer-newsletter-input"
-            [placeholder]="'shop.footer.newsletter.placeholder' | translate"
-            [attr.aria-label]="'shop.footer.newsletter.placeholder' | translate"
-          />
-          <button type="submit" class="shop-footer-newsletter-btn">
-            {{ 'shop.footer.newsletter.cta' | translate }}
-          </button>
-        </form>
+      <!-- LEFT: brand block -->
+      <div class="shop-footer-brand">
+        <div class="shop-footer-newsletter">
+          <p class="shop-footer-newsletter-title">{{ 'shop.footer.newsletter.title' | translate }}</p>
+          <form class="shop-footer-newsletter-form" (submit)="$event.preventDefault()">
+            <input
+              type="email"
+              class="shop-footer-newsletter-input"
+              [placeholder]="'shop.footer.newsletter.placeholder' | translate"
+              [attr.aria-label]="'shop.footer.newsletter.placeholder' | translate"
+            />
+            <button type="submit" class="shop-footer-newsletter-btn">
+              {{ 'shop.footer.newsletter.cta' | translate }}
+            </button>
+          </form>
+        </div>
+
+        <!-- Contact row: phone / email / instagram -->
+        <div class="shop-footer-contact" aria-label="{{ 'shop.footer.contact.title' | translate }}">
+          <p class="shop-footer-col-title">{{ 'shop.footer.contact.title' | translate }}</p>
+          <ul class="shop-footer-contact-list">
+            <li>
+              <a
+                [href]="'tel:' + ('shop.footer.contact.phone' | translate)"
+                class="shop-footer-link"
+                [attr.aria-label]="'shop.footer.contact.phoneLabel' | translate"
+              >
+                {{ 'shop.footer.contact.phone' | translate }}
+              </a>
+            </li>
+            <li>
+              <a
+                [href]="'mailto:' + ('shop.footer.contact.email' | translate)"
+                class="shop-footer-link"
+                [attr.aria-label]="'shop.footer.contact.emailLabel' | translate"
+              >
+                {{ 'shop.footer.contact.email' | translate }}
+              </a>
+            </li>
+            <li>
+              <a
+                [href]="'shop.footer.contact.instagramUrl' | translate"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shop-footer-link"
+                [attr.aria-label]="'shop.footer.contact.instagramLabel' | translate"
+              >
+                {{ 'shop.footer.contact.instagram' | translate }}
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
 
-      <!-- Column 1: Shop -->
-      <nav class="shop-footer-col" aria-label="{{ 'shop.footer.cols.shop' | translate }}">
-        <p class="shop-footer-col-title">{{ 'shop.footer.cols.shop' | translate }}</p>
-        <div class="shop-footer-links">
-          <a [routerLink]="'/' + lang + '/shop'" class="shop-footer-link">{{ 'shop.footer.links.shop' | translate }}</a>
-          <a [routerLink]="'/' + lang + '/shop/page/delivery'" class="shop-footer-link">{{ 'shop.footer.links.delivery' | translate }}</a>
-          <a [routerLink]="'/' + lang + '/shop/page/size-guide'" class="shop-footer-link">{{ 'shop.footer.links.sizeGuide' | translate }}</a>
-        </div>
-      </nav>
+      <!-- RIGHT: three link columns -->
+      <div class="shop-footer-cols">
+        <nav class="shop-footer-col" aria-label="{{ 'shop.footer.cols.shop' | translate }}">
+          <p class="shop-footer-col-title">{{ 'shop.footer.cols.shop' | translate }}</p>
+          <div class="shop-footer-links">
+            <a [routerLink]="'/' + lang + '/shop'" class="shop-footer-link">{{ 'shop.footer.links.shop' | translate }}</a>
+            <a [routerLink]="'/' + lang + '/shop/page/delivery'" class="shop-footer-link">{{ 'shop.footer.links.delivery' | translate }}</a>
+            <a [routerLink]="'/' + lang + '/shop/page/size-guide'" class="shop-footer-link">{{ 'shop.footer.links.sizeGuide' | translate }}</a>
+          </div>
+        </nav>
 
-      <!-- Column 2: Company -->
-      <nav class="shop-footer-col" aria-label="{{ 'shop.footer.cols.company' | translate }}">
-        <p class="shop-footer-col-title">{{ 'shop.footer.cols.company' | translate }}</p>
-        <div class="shop-footer-links">
-          <a [routerLink]="'/' + lang + '/shop/page/about'" class="shop-footer-link">{{ 'shop.footer.links.about' | translate }}</a>
-          <a [routerLink]="'/' + lang + '/shop/page/contact'" class="shop-footer-link">{{ 'shop.footer.links.contact' | translate }}</a>
-        </div>
-      </nav>
+        <nav class="shop-footer-col" aria-label="{{ 'shop.footer.cols.company' | translate }}">
+          <p class="shop-footer-col-title">{{ 'shop.footer.cols.company' | translate }}</p>
+          <div class="shop-footer-links">
+            <a [routerLink]="'/' + lang + '/shop/page/about'" class="shop-footer-link">{{ 'shop.footer.links.about' | translate }}</a>
+            <a [routerLink]="'/' + lang + '/shop/page/contact'" class="shop-footer-link">{{ 'shop.footer.links.contact' | translate }}</a>
+          </div>
+        </nav>
 
-      <!-- Column 3: Legal -->
-      <nav class="shop-footer-col" aria-label="{{ 'shop.footer.cols.legal' | translate }}">
-        <p class="shop-footer-col-title">{{ 'shop.footer.cols.legal' | translate }}</p>
-        <div class="shop-footer-links">
-          <a [routerLink]="'/' + lang + '/shop/page/privacy'" class="shop-footer-link">{{ 'shop.footer.links.privacy' | translate }}</a>
-        </div>
-      </nav>
+        <nav class="shop-footer-col" aria-label="{{ 'shop.footer.cols.legal' | translate }}">
+          <p class="shop-footer-col-title">{{ 'shop.footer.cols.legal' | translate }}</p>
+          <div class="shop-footer-links">
+            <a [routerLink]="'/' + lang + '/shop/page/privacy'" class="shop-footer-link">{{ 'shop.footer.links.privacy' | translate }}</a>
+          </div>
+        </nav>
+      </div>
     </div>
 
-    <!-- Bottom: wordmark + legal + ACBA -->
+    <!--
+      Bottom bar. The giant wordmark is purely decorative — kept subtle
+      (very low opacity, cropped height) so it doesn't overwhelm mobile.
+    -->
     <div class="shop-footer-bottom">
-      <div class="shop-footer-wordmark" aria-hidden="true"><em>Clozzet</em></div>
+      <div class="shop-footer-wordmark-wrap" aria-hidden="true">
+        <div class="shop-footer-wordmark"><em>Clozzet</em></div>
+      </div>
       <div class="shop-footer-bottom-row">
         <p class="shop-footer-copy">© {{ currentYear }} Clozzet</p>
         <div class="shop-footer-acba">

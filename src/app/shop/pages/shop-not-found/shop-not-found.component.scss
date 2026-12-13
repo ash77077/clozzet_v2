@@ -46,6 +46,7 @@
 .shop-not-found-cta:hover,
 .shop-not-found-cta:focus-visible {
   transform: translateY(-1px);
-  outline: none;
+  // Don't suppress the focus ring — handled globally by
+  // `.shop-layout *:focus-visible`.
   background: var(--shop-ink-hover, #000);
 }

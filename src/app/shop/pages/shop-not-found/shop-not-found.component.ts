@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-shop-not-found',
@@ -20,11 +20,14 @@ export class ShopNotFoundComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private meta = inject(Meta);
   private titleSvc = inject(Title);
+  private i18n = inject(TranslateService);
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
 
   ngOnInit(): void {
-    this.titleSvc.setTitle('Page not found | Clozzet Shop');
+    // Use the localized tab title — the key value already contains
+    // "— Clozzet" so we don't append the brand a second time here.
+    this.titleSvc.setTitle(this.i18n.instant('shop.notFoundPage.tabTitle'));
     this.meta.updateTag({ name: 'robots', content: 'noindex,nofollow' });
   }
 }

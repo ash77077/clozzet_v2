@@ -178,10 +178,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  position: relative;
 
+  // Active language stands out visually: terracotta ink, bold,
+  // and an underline so it reads even if the color is overlooked.
   &.active {
-    color: var(--shop-ink);
+    color: var(--shop-tuf);
     font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -240,19 +246,22 @@
 
 .shop-cart-count {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 4px;
+  right: 4px;
   background: var(--shop-tuf);
   color: var(--shop-on-tuf);
   font-size: 10px;
-  font-weight: 600;
-  min-width: 16px;
-  height: 16px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
   border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 3px;
+  padding: 0 4px;
+  // White ring keeps the badge legible against any header background.
+  box-shadow: 0 0 0 2px var(--shop-bg);
+  line-height: 1;
 }
 
 .shop-hamburger {
@@ -322,8 +331,11 @@
     text-decoration: none;
 
     &.active {
-      color: var(--shop-ink);
+      color: var(--shop-tuf);
       font-weight: 700;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
     }
   }
 
@@ -357,7 +369,8 @@
 .shop-search-input {
   flex: 1;
   border: none;
-  outline: none;
+  // Global `.shop-layout *:focus-visible` rule handles the keyboard focus
+  // ring — don't suppress it here.
   font-size: 16px;
   background: transparent;
   color: var(--shop-ink);
