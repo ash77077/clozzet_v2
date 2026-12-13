@@ -1782,7 +1782,8 @@
       "cart": "Cart",
       "categories": "Categories",
       "menu": "Menu",
-      "newArrivals": "New arrivals"
+      "newArrivals": "New arrivals",
+      "close": "Close"
     },
     "footer": {
       "newsletter": {
@@ -1889,7 +1890,8 @@
       "emptyTitle": "Nothing found with these filters",
       "emptyHint": "Try removing the colour or size.",
       "clearFilters": "Clear filters",
-      "removeFilter": "Remove filter: "
+      "removeFilter": "Remove filter: ",
+      "allProducts": "All products"
     },
     "services": {
       "courier": {

@@ -1713,7 +1713,8 @@
       "cart": "Զամբյուղ",
       "categories": "Կատեգորիաներ",
       "menu": "Ցանկ",
-      "newArrivals": "Նորույթներ"
+      "newArrivals": "Նորույթներ",
+      "close": "Փակել"
     },
     "footer": {
       "newsletter": {
@@ -1820,7 +1821,8 @@
       "emptyTitle": "Այս ֆիլտրերով ոչինչ չգտնվեց",
       "emptyHint": "Փորձեք հանել գույնը կամ չափսը։",
       "clearFilters": "Մաքրել ֆիլտրերը",
-      "removeFilter": "Հեռացնել ֆիլտրը՝ "
+      "removeFilter": "Հեռացնել ֆիլտրը՝ ",
+      "allProducts": "Բոլոր ապրանքները"
     },
     "services": {
       "courier": {

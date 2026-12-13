@@ -14,7 +14,8 @@
       "cart": "Корзина",
       "categories": "Категории",
       "menu": "Меню",
-      "newArrivals": "Новинки"
+      "newArrivals": "Новинки",
+      "close": "Закрыть"
     },
     "footer": {
       "newsletter": {
@@ -121,7 +122,8 @@
       "emptyTitle": "Ничего не найдено",
       "emptyHint": "Попробуйте убрать цвет или размер.",
       "clearFilters": "Очистить фильтры",
-      "removeFilter": "Удалить фильтр: "
+      "removeFilter": "Удалить фильтр: ",
+      "allProducts": "Все товары"
     },
     "services": {
       "courier": {
