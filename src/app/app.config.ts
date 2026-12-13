@@ -17,6 +17,7 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { NgxGoogleAnalyticsModule, NgxGoogleAnalyticsRouterModule } from 'ngx-google-analytics';
 import { environment } from '../environments/environment';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import { provideCloudinaryLoader } from '@angular/common';
 import { API_BASE_URL } from './tokens/api-base-url.token';
 
 function preloadTranslations(translate: TranslateService, platformId: object): () => Promise<void> {
@@ -58,6 +59,7 @@ export const appConfig: ApplicationConfig = {
       multi: true
     },
     provideClientHydration(withEventReplay()),
+    provideCloudinaryLoader(`https://res.cloudinary.com/${environment.cloudinaryCloudName}`),
     { provide: API_BASE_URL, useValue: environment.apiUrl },
     // Only register GA when a real measurement ID is configured
     ...(environment.googleAnalyticsId && !environment.googleAnalyticsId.includes('X')

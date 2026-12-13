@@ -250,22 +250,18 @@ export class ShopProductComponent implements OnInit, OnDestroy {
           this.selectedSize.set(requestedSize);
         }
       },
-      { allowSignalWrites: true },
     );
 
     // Auto-select the only available size for the current color (Issue 26).
-    effect(
-      () => {
-        if (this.selectedSize()) return;
-        const variants = this.variantsForColor();
-        if (!variants.length) return;
-        const inStock = variants.filter((v) => v.stock > 0);
-        if (inStock.length === 1) {
-          this.selectedSize.set(inStock[0].size);
-        }
-      },
-      { allowSignalWrites: true },
-    );
+    effect(() => {
+      if (this.selectedSize()) return;
+      const variants = this.variantsForColor();
+      if (!variants.length) return;
+      const inStock = variants.filter((v) => v.stock > 0);
+      if (inStock.length === 1) {
+        this.selectedSize.set(inStock[0].size);
+      }
+    });
 
     // Publish the product's localized slugs so the header can build a correct
     // cross-language URL (Issue 31). Clear in ngOnDestroy.
@@ -286,7 +282,7 @@ export class ShopProductComponent implements OnInit, OnDestroy {
       if (this.selectedSize() && this.sizeHintVisible()) {
         this.sizeHintVisible.set(false);
       }
-    }, { allowSignalWrites: true });
+    });
 
     // Category-slug mismatch → canonical redirect (keeps the URL in sync
     // with the backend's current category slug for the active language).
