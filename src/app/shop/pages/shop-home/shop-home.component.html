@@ -1,40 +1,65 @@
 <!-- HERO -->
-<section class="shop-hero"
-         [style.background-image]="heroBanner()?.image ? 'url(' + heroBanner()!.image!.url + ')' : 'none'">
-  <div class="shop-hero-overlay"></div>
-  <div class="shop-hero-inner">
-    <h1 class="shop-hero-headline">
-      @if (showDefaultHero()) {
-        <span>{{ 'shop.home.hero.title' | translate }}</span>
-        <em> {{ 'shop.home.hero.titleItalic' | translate }}</em>
-      } @else {
-        @for (part of heroHeadline(); track $index) {
-          @if (part.italic) {
-            <em>{{ part.text }}</em>
-          } @else {
-            <span>{{ part.text }}</span>
+@if (hasHeroBanner()) {
+  <!-- With banner: image + dark gradient overlay for WCAG AA contrast.
+       Container has fixed aspect-ratio (16:9 desktop, 4:3 mobile). -->
+  <section class="shop-hero shop-hero--with-image">
+    @if (heroBanner()?.image) {
+      <!-- The <h1> already announces the banner title; treat the hero image
+           as decorative unless the backend provides a specific alt text
+           so screen-reader users don't hear the headline twice. -->
+      <img class="shop-hero-img"
+           [src]="heroBanner()!.image!.url"
+           [alt]="heroBanner()!.image!.alt || ''"
+           [width]="heroBanner()!.image!.width || 1920"
+           [height]="heroBanner()!.image!.height || 1080"
+           loading="eager"
+           fetchpriority="high" />
+    }
+    <div class="shop-hero-overlay" aria-hidden="true"></div>
+    <div class="shop-hero-inner">
+      <h1 class="shop-hero-headline">
+        @if (showDefaultHero()) {
+          <span>{{ 'shop.home.hero.title' | translate }}</span>
+          <em> {{ 'shop.home.hero.titleItalic' | translate }}</em>
+        } @else {
+          @for (part of heroHeadline(); track $index) {
+            @if (part.italic) {
+              <em>{{ part.text }}</em>
+            } @else {
+              <span>{{ part.text }}</span>
+            }
           }
         }
+      </h1>
+      @if (heroBanner()?.text) {
+        <p class="shop-hero-sub">{{ loc(heroBanner()!.text, lang) }}</p>
+      } @else if (showDefaultHero()) {
+        <p class="shop-hero-sub">{{ 'shop.home.hero.subtitle' | translate }}</p>
       }
-    </h1>
-    @if (heroBanner()?.text) {
-      <p class="shop-hero-sub">{{ loc(heroBanner()!.text, lang) }}</p>
-    } @else if (showDefaultHero()) {
-      <p class="shop-hero-sub">{{ 'shop.home.hero.subtitle' | translate }}</p>
-    }
-    @if (firstCategorySlug()) {
+      <!-- Hero CTA always points to the full catalog (not a single category)
+           so the "Browse catalog" button shows all products. -->
       <a class="shop-hero-cta"
-         [routerLink]="'/' + lang + '/shop/' + firstCategorySlug()">
+         [routerLink]="'/' + lang + '/shop/catalog'">
         {{ loc(heroBanner()?.ctaLabel, lang) || ('shop.home.hero.cta' | translate) }}
       </a>
-    } @else {
-      <a class="shop-hero-cta" [routerLink]="'/' + lang + '/shop'">
-        {{ loc(heroBanner()?.ctaLabel, lang) || ('shop.home.hero.cta' | translate) }}
+    </div>
+    <span class="shop-hero-spacer" aria-hidden="true"></span>
+  </section>
+} @else {
+  <!-- No banner: solid terracotta fill with shop name only.
+       No duplicate heading/subtitle. -->
+  <section class="shop-hero shop-hero--solid">
+    <div class="shop-hero-inner">
+      <h1 class="shop-hero-headline shop-hero-headline--solid">
+        {{ 'shop.home.title' | translate }}
+      </h1>
+      <a class="shop-hero-cta"
+         [routerLink]="'/' + lang + '/shop/catalog'">
+        {{ 'shop.home.hero.cta' | translate }}
       </a>
-    }
-  </div>
-  <span class="shop-hero-spacer" aria-hidden="true"></span>
-</section>
+    </div>
+  </section>
+}
 
 <!-- SHOP BY TYPE -->
 @if (categories().length > 0) {
@@ -60,16 +85,19 @@
 }
 
 <!-- NEW ARRIVALS -->
-@if (newArrivals().length > 0) {
-  <section class="shop-new-arrivals">
-    <div class="shop-section-header">
-      <h2 class="shop-section-title">{{ 'shop.home.newArrivals' | translate }}</h2>
+<section class="shop-new-arrivals">
+  <div class="shop-section-header">
+    <h2 class="shop-section-title">{{ 'shop.home.newArrivals' | translate }}</h2>
+    @if (newArrivals().length > 0) {
       <a class="shop-see-all"
-         [routerLink]="'/' + lang + '/shop' + (firstCategorySlug() ? '/' + firstCategorySlug() : '')">
+         [routerLink]="'/' + lang + '/shop/catalog'"
+         [queryParams]="{ isNew: 'true' }">
         {{ 'shop.home.seeAll' | translate }}
       </a>
-    </div>
-    <div class="shop-product-grid">
+    }
+  </div>
+  @if (newArrivals().length > 0) {
+    <div class="shop-product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
       @for (product of newArrivals(); track product._id; let i = $index) {
         <app-shop-product-card
           [product]="product"
@@ -78,20 +106,16 @@
           [priority]="i < 2" />
       }
     </div>
-  </section>
-}
-
-<!-- STORY BLOCK -->
-<section class="shop-story">
-  @if (storyBanner()?.image) {
-    <div class="shop-story-image">
-      <img [src]="storyBanner()!.image!.url"
-           [alt]="loc(storyBanner()!.title, lang)"
-           loading="lazy"
-           width="800"
-           height="1000" />
-    </div>
+  } @else {
+    <p class="shop-new-arrivals-empty">
+      {{ 'shop.home.newArrivalsEmpty' | translate }}
+    </p>
   }
+</section>
+
+<!-- STORY BLOCK — 2-column on desktop (text left, image right), stacks on mobile.
+     CONTENT REVIEW: HY and EN story texts have different made-to-order policies — needs owner decision -->
+<section class="shop-story">
   <div class="shop-story-content">
     @if (storyBanner()) {
       <h2 class="shop-story-headline">{{ loc(storyBanner()!.title, lang) }}</h2>
@@ -106,11 +130,24 @@
     } @else {
       <h2 class="shop-story-headline">{{ 'shop.home.story.title' | translate }}</h2>
       <p class="shop-story-text">{{ 'shop.home.story.text' | translate }}</p>
-      <a class="shop-story-cta" [routerLink]="'/' + lang + '/shop/about'">
+      <a class="shop-story-cta" [routerLink]="'/' + lang + '/shop/page/about'">
         {{ 'shop.home.story.cta' | translate }}
       </a>
     }
   </div>
+  @if (storyBanner()?.image) {
+    <div class="shop-story-image">
+      <!-- Story image sits beside the headline/text block — mark it as
+           decorative so screen readers don't re-announce the title. -->
+      <img [src]="storyBanner()!.image!.url"
+           [alt]="storyBanner()!.image!.alt || ''"
+           loading="lazy"
+           width="800"
+           height="1000" />
+    </div>
+  } @else {
+    <div class="shop-story-image shop-story-image--placeholder" aria-hidden="true"></div>
+  }
 </section>
 
 <!-- SERVICE POINTS -->
@@ -128,10 +165,8 @@
       <div>
         <p class="shop-service-title">{{ 'shop.services.courier.title' | translate }}</p>
         <p class="shop-service-desc">
-          @if (settings()?.deliveryPrices?.courier_yerevan) {
-            {{ formatPrice(settings()!.deliveryPrices.courier_yerevan) }} ·
-          }
-          {{ 'shop.services.courier.desc' | translate }}
+          {{ 'shop.home.deliveryFreeFrom' | translate: { amount: formatAmount(freeDeliveryThreshold()) } }}
+          · {{ 'shop.services.courier.desc' | translate }}
         </p>
       </div>
     </li>

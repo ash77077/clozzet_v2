@@ -92,8 +92,19 @@ export class ShopHomeComponent implements OnInit {
     return parts.length ? parts : [{ text: raw, italic: false }];
   });
 
+  readonly hasHeroBanner = computed(() => !!this.heroBanner());
   readonly showDefaultHero = computed(() => !this.heroBanner()?.title);
   readonly showDefaultStory = computed(() => !this.storyBanner());
+
+  /**
+   * Delivery strip threshold.
+   * Prefers the live shop setting (`settings().freeDeliveryThreshold`);
+   * falls back to 15,000 ֏ so the UI matches checkout even before
+   * settings/public resolves.
+   */
+  readonly freeDeliveryThreshold = computed<number>(
+    () => this.settings()?.freeDeliveryThreshold ?? 15000,
+  );
 
   ngOnInit(): void {
     this.titleSvc.setTitle('Shop | Clozzet');
@@ -108,5 +119,13 @@ export class ShopHomeComponent implements OnInit {
 
   formatPrice(n: number): string {
     return new Intl.NumberFormat('hy-AM').format(n) + ' ֏';
+  }
+
+  /**
+   * Amount only (no currency symbol) — the i18n string carries the ֏ sign.
+   * Uses hy-AM grouping (space thousands) so the output matches checkout.
+   */
+  formatAmount(n: number): string {
+    return new Intl.NumberFormat('hy-AM').format(n);
   }
 }

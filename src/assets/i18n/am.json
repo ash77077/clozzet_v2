@@ -1699,6 +1699,9 @@
     }
   },
   "shop": {
+    "a11y": {
+      "skipToContent": "Բովանդակությանն անցնել"
+    },
     "switch": {
       "shop": "Խանութ",
       "corporate": "Կորպորատիվ"
@@ -1710,7 +1713,7 @@
       "cart": "Զամբյուղ",
       "categories": "Կատեգորիաներ",
       "menu": "Ցանկ",
-      "newArrivals": "Նoruytnere"
+      "newArrivals": "Նորույթներ"
     },
     "footer": {
       "newsletter": {
@@ -1727,11 +1730,21 @@
         "privacy": "Գաղտնիություն"
       },
       "cols": {
-        "shop": "Khanuyt",
-        "company": "Entrirutyun",
-        "legal": "Iravakan"
+        "shop": "Խանութ",
+        "company": "Ընկերություն",
+        "legal": "Իրավական"
       },
-      "payment": "Anvtang vecharumner"
+      "contact": {
+        "title": "Կապ",
+        "phone": "+374 00 00 00 00",
+        "email": "hello@clozzet.am",
+        "instagram": "@clozzet",
+        "instagramUrl": "https://www.instagram.com/clozzet",
+        "phoneLabel": "Հեռախոս",
+        "emailLabel": "Էլ. փոստ",
+        "instagramLabel": "Instagram"
+      },
+      "payment": "Անվտանգ վճարումներ"
     },
     "home": {
       "title": "Խանութ",
@@ -1742,6 +1755,7 @@
         "titleItalic": "Հագնվում է ամեն օր։"
       },
       "newArrivals": "Նորույթներ",
+      "newArrivalsEmpty": "Նոր ապրանքներ դեռ չկան",
       "shopByType": "Ըստ տեսակի",
       "seeAll": "Տեսնել բոլորը",
       "story": {
@@ -1749,7 +1763,8 @@
         "text": "Կտորը ընտրում և կարում ենք Երևանում։ Եթե չափսը կամ գույնը պահեստում չէ, կկարենք քեզ համար։",
         "cta": "Մեր մասին"
       },
-      "shopByTypeDesc": "Ուսումնասիրեք մեր ամբողջ տեսականին ըստ կատեգորիայի:"
+      "shopByTypeDesc": "Ուսումնասիրեք մեր ամբողջ տեսականին ըստ կատեգորիայի:",
+      "deliveryFreeFrom": "Անվճար առաքում {{amount}} ֏-ից"
     },
     "catalog": {
       "title": "Կատալոգ",
@@ -1757,6 +1772,10 @@
       "clearAll": "Մաքրել",
       "loadMore": "Ավելին",
       "showResults": "Ցուցադրել {{count}} ապրանք",
+      "sortLabel": "Դասավորել",
+      "productsCount_one": "{{count}} ապրանք",
+      "productsCount_few": "{{count}} ապրանք",
+      "productsCount_other": "{{count}} ապրանք",
       "filters": {
         "label": "Ֆիլտրեր",
         "mobileHint": "Ընտրեք ֆիլտրերը և սեղմեք Ցուցադրել",
@@ -1822,8 +1841,10 @@
       "deliveryTitle": "Առաքում և վերադարձ",
       "relatedTitle": "Համադրել",
       "breadcrumbShop": "Խանութ",
-      "decreaseQty": "Nvaratsnel qanakutyun",
-      "increaseQty": "Avel qanakutyun"
+      "decreaseQty": "Նվազեցնել քանակը",
+      "increaseQty": "Ավելացնել քանակը",
+      "selectSizeHint": "Ընտրեք չափս",
+      "addedFeedback": "Ավելացված է"
     },
     "cart": {
       "title": "Զամբյուղ",
@@ -1831,6 +1852,8 @@
       "subtotal": "Ենթագումար",
       "delivery": "Առաքում",
       "deliveryNote": "Առաքման արժեքը հաշվարկվում է ձևակերպման ժամանակ",
+      "freeDeliveryProgress": "Անվճար առաքումից՝ {{remaining}} ֏ հեռու",
+      "freeDeliveryReached": "Անվճար առաքում՝ ակտիվացված է!",
       "total": "Ընդամենը",
       "promo": {
         "placeholder": "Պրոմոկոդ",
@@ -1840,8 +1863,9 @@
       "continueShopping": "Շարունակել գնումները",
       "remove": "Հեռացնել",
       "qty": "Քանակ",
-      "decreaseQty": "Nvaratsnel qanakutyun",
-      "increaseQty": "Avel qanakutyun"
+      "decreaseQty": "Նվազեցնել քանակը",
+      "increaseQty": "Ավելացնել քանակը",
+      "cartLabel": "Զամբյուղ ({{count}} ապրանք)"
     },
     "checkout": {
       "title": "Ձևակերպում",
@@ -1866,6 +1890,9 @@
       "city": "Քաղաք",
       "payment": "Վճարում",
       "bankCard": "Բանկային քարտ",
+      "paymentRedirectNote": "Դուք կվերահղվեք ACBA բանկ՝ վճարումն ապահով կերպով ավարտելու համար",
+      "paymentMethods": "Visa · Mastercard",
+      "phonePrefix": "+374",
       "summaryTitle": "Պատվերի ամփոփում",
       "promoPlaceholder": "Պրոմոկոդ",
       "apply": "Կիրառել",
@@ -1959,7 +1986,27 @@
     "notFoundPage": {
       "title": "Էջը չի գտնվել",
       "message": "Ձեր փնտրած էջը գոյություն չունի կամ տեղափոխվել է։",
+      "backToShop": "Վերադառնալ խանութ",
+      "tabTitle": "Էջը չի գտնվել — Clozzet"
+    },
+    "search": {
+      "emptyQuery": "Մուտքագրեք որոնման բառ",
+      "noResults": "«{{q}}»-ի համար արդյունք չկա",
+      "noResultsHint": "Փորձեք այլ բառ կամ դիտեք կատալոգը։",
+      "placeholder": "Որոնել…",
+      "tabTitle": "{{q}} — Clozzet Խանութ"
+    },
+    "pageEmpty": {
+      "title": "Բովանդակությունը շուտով կավելացվի",
+      "message": "Այս էջը դեռ պատրաստվում է։ Խնդրում ենք վերադառնալ քիչ ուշ։",
       "backToShop": "Վերադառնալ խանութ"
+    },
+    "pageTitles": {
+      "delivery": "Առաքում և վերադարձ",
+      "size-guide": "Չափսերի աղյուսակ",
+      "about": "Մեր մասին",
+      "contact": "Կապ",
+      "privacy": "Գաղտնիության քաղաքականություն"
     }
   }
 }

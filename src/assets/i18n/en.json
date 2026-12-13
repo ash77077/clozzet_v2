@@ -1768,6 +1768,9 @@
     }
   },
   "shop": {
+    "a11y": {
+      "skipToContent": "Skip to main content"
+    },
     "switch": {
       "shop": "Shop",
       "corporate": "Corporate"
@@ -1800,6 +1803,16 @@
         "company": "Company",
         "legal": "Legal"
       },
+      "contact": {
+        "title": "Contact",
+        "phone": "+374 00 00 00 00",
+        "email": "hello@clozzet.am",
+        "instagram": "@clozzet",
+        "instagramUrl": "https://www.instagram.com/clozzet",
+        "phoneLabel": "Phone",
+        "emailLabel": "Email",
+        "instagramLabel": "Instagram"
+      },
       "payment": "Secure payments via"
     },
     "home": {
@@ -1811,6 +1824,7 @@
         "titleItalic": "Worn every day."
       },
       "newArrivals": "New arrivals",
+      "newArrivalsEmpty": "No new arrivals yet",
       "shopByType": "Shop by type",
       "seeAll": "See all",
       "story": {
@@ -1818,7 +1832,8 @@
         "text": "We produce high-quality custom apparel for brands of all sizes. Every item is made to order — your logo, your colors, your story.",
         "cta": "Learn more"
       },
-      "shopByTypeDesc": "Explore our full range of custom apparel by category."
+      "shopByTypeDesc": "Explore our full range of custom apparel by category.",
+      "deliveryFreeFrom": "Free delivery from {{amount}} ֏"
     },
     "catalog": {
       "title": "Catalog",
@@ -1826,6 +1841,10 @@
       "clearAll": "Clear all",
       "loadMore": "Load more",
       "showResults": "Show {{count}} products",
+      "sortLabel": "Sort by",
+      "productsCount_one": "{{count}} product",
+      "productsCount_few": "{{count}} products",
+      "productsCount_other": "{{count}} products",
       "filters": {
         "label": "Filters",
         "mobileHint": "Select filters and tap Show results",
@@ -1892,7 +1911,9 @@
       "relatedTitle": "Complete the look",
       "breadcrumbShop": "Shop",
       "decreaseQty": "Decrease quantity",
-      "increaseQty": "Increase quantity"
+      "increaseQty": "Increase quantity",
+      "selectSizeHint": "Please select a size",
+      "addedFeedback": "Added to cart"
     },
     "cart": {
       "title": "Cart",
@@ -1900,6 +1921,8 @@
       "subtotal": "Subtotal",
       "delivery": "Delivery",
       "deliveryNote": "Delivery calculated at checkout",
+      "freeDeliveryProgress": "{{remaining}} ֏ away from free delivery",
+      "freeDeliveryReached": "Free delivery unlocked!",
       "total": "Total",
       "promo": {
         "placeholder": "Promo code",
@@ -1910,7 +1933,8 @@
       "remove": "Remove",
       "qty": "Qty",
       "decreaseQty": "Decrease quantity",
-      "increaseQty": "Increase quantity"
+      "increaseQty": "Increase quantity",
+      "cartLabel": "Cart ({{count}} items)"
     },
     "checkout": {
       "title": "Checkout",
@@ -1935,6 +1959,9 @@
       "city": "City",
       "payment": "Payment",
       "bankCard": "Bank card",
+      "paymentRedirectNote": "You will be redirected to ACBA Bank to complete payment securely",
+      "paymentMethods": "Visa · Mastercard",
+      "phonePrefix": "+374",
       "summaryTitle": "Order summary",
       "promoPlaceholder": "Promo code",
       "apply": "Apply",
@@ -2028,7 +2055,27 @@
     "notFoundPage": {
       "title": "Page not found",
       "message": "The page you are looking for does not exist or has been moved.",
+      "backToShop": "Back to shop",
+      "tabTitle": "Page not found — Clozzet"
+    },
+    "search": {
+      "emptyQuery": "Enter a search term",
+      "noResults": "No results for \"{{q}}\"",
+      "noResultsHint": "Try a different search term or browse the catalog.",
+      "placeholder": "Search…",
+      "tabTitle": "{{q}} — Clozzet Shop"
+    },
+    "pageEmpty": {
+      "title": "Content coming soon",
+      "message": "This page is still being prepared. Please check back later.",
       "backToShop": "Back to shop"
+    },
+    "pageTitles": {
+      "delivery": "Delivery & Returns",
+      "size-guide": "Size Guide",
+      "about": "About",
+      "contact": "Contact",
+      "privacy": "Privacy Policy"
     }
   }
 }

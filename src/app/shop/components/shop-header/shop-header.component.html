@@ -13,11 +13,30 @@
       </a>
 
       <!-- Shop / Corporate switch -->
-      <div class="shop-switch" role="group" aria-label="Site section">
-        <a [routerLink]="'/' + lang() + '/shop'" class="shop-switch-pill shop-switch-pill--active">
+      <div
+        class="shop-switch"
+        role="tablist"
+        aria-label="Site section"
+        (keydown)="onSwitchKeydown($event)"
+      >
+        <a
+          #shopSwitchTab
+          [routerLink]="'/' + lang() + '/shop'"
+          class="shop-switch-pill shop-switch-pill--active"
+          role="tab"
+          aria-selected="true"
+          tabindex="0"
+        >
           {{ 'shop.switch.shop' | translate }}
         </a>
-        <a routerLink="/" class="shop-switch-pill">
+        <a
+          #corporateSwitchTab
+          routerLink="/"
+          class="shop-switch-pill"
+          role="tab"
+          aria-selected="false"
+          tabindex="-1"
+        >
           {{ 'shop.switch.corporate' | translate }}
         </a>
       </div>
@@ -32,7 +51,7 @@
             </a>
           }
           <a class="shop-cat-nav-link shop-cat-nav-link--new"
-             [routerLink]="'/' + lang() + '/shop'"
+             [routerLink]="'/' + lang() + '/shop/catalog'"
              [queryParams]="{ isNew: 'true' }">
             {{ 'shop.nav.newArrivals' | translate }}
           </a>
@@ -41,11 +60,32 @@
 
       <!-- Lang switcher -->
       <div class="shop-lang" aria-label="Language">
-        <a [routerLink]="langUrl('hy')" class="shop-lang-btn" [class.active]="lang() === 'hy'">ՀԱՅ</a>
-        <span class="shop-lang-sep">·</span>
-        <a [routerLink]="langUrl('en')" class="shop-lang-btn" [class.active]="lang() === 'en'">ENG</a>
-        <span class="shop-lang-sep">·</span>
-        <a [routerLink]="langUrl('ru')" class="shop-lang-btn" [class.active]="lang() === 'ru'">РУС</a>
+        <a
+          [routerLink]="langUrl('hy')"
+          class="shop-lang-btn"
+          [class.active]="lang() === 'hy'"
+          lang="hy"
+          hreflang="hy"
+          [attr.aria-current]="lang() === 'hy' ? 'true' : null"
+        >ՀԱՅ</a>
+        <span class="shop-lang-sep" aria-hidden="true">·</span>
+        <a
+          [routerLink]="langUrl('en')"
+          class="shop-lang-btn"
+          [class.active]="lang() === 'en'"
+          lang="en"
+          hreflang="en"
+          [attr.aria-current]="lang() === 'en' ? 'true' : null"
+        >ENG</a>
+        <span class="shop-lang-sep" aria-hidden="true">·</span>
+        <a
+          [routerLink]="langUrl('ru')"
+          class="shop-lang-btn"
+          [class.active]="lang() === 'ru'"
+          lang="ru"
+          hreflang="ru"
+          [attr.aria-current]="lang() === 'ru' ? 'true' : null"
+        >РУС</a>
       </div>
 
       <!-- Icons -->
@@ -66,14 +106,14 @@
         </a>
         <a class="shop-icon-btn shop-cart-btn"
            [routerLink]="'/' + lang() + '/shop/cart'"
-           [attr.aria-label]="'shop.nav.cart' | translate">
+           [attr.aria-label]="'shop.cart.cartLabel' | translate: { count: cartCount() }">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
             <line x1="3" y1="6" x2="21" y2="6" />
             <path d="M16 10a4 4 0 01-8 0" />
           </svg>
           @if (cartCount() > 0) {
-            <span class="shop-cart-count" aria-live="polite">{{ cartCount() }}</span>
+            <span class="shop-cart-count" aria-hidden="true">{{ cartCount() }}</span>
           }
         </a>
         <!-- Mobile hamburger -->
@@ -96,13 +136,15 @@
   @if (searchOpen()) {
     <div class="shop-search-overlay" (click)="closeSearch()" aria-hidden="true"></div>
     <div class="shop-search-bar" role="search">
-      <input class="shop-search-input"
+      <input #searchInput
+             class="shop-search-input"
              type="search"
-             [placeholder]="'shop.nav.search' | translate"
+             [placeholder]="'shop.search.placeholder' | translate"
+             [attr.aria-label]="'shop.search.placeholder' | translate"
              [value]="searchQuery()"
              (input)="searchQuery.set($any($event.target).value)"
              (keydown.enter)="submitSearch()"
-             autofocus />
+             (keydown)="onSearchKeydown($event)" />
       <button class="shop-search-submit shop-icon-btn" [attr.aria-label]="'shop.nav.search' | translate" (click)="submitSearch()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <circle cx="11" cy="11" r="8" />
@@ -133,14 +175,20 @@
       </div>
 
       <!-- Shop / Corporate switch (mobile) -->
-      <div class="shop-mobile-switch" role="group" aria-label="Site section">
+      <div class="shop-mobile-switch" role="tablist" aria-label="Site section">
         <a [routerLink]="'/' + lang() + '/shop'"
            class="shop-mobile-switch-pill shop-mobile-switch-pill--active"
+           role="tab"
+           aria-selected="true"
+           tabindex="0"
            (click)="closeMobileMenu()">
           {{ 'shop.switch.shop' | translate }}
         </a>
         <a routerLink="/"
            class="shop-mobile-switch-pill"
+           role="tab"
+           aria-selected="false"
+           tabindex="-1"
            (click)="closeMobileMenu()">
           {{ 'shop.switch.corporate' | translate }}
         </a>
@@ -156,7 +204,7 @@
             </a>
           }
           <a class="shop-mobile-cat-link shop-mobile-cat-link--new"
-             [routerLink]="'/' + lang() + '/shop'"
+             [routerLink]="'/' + lang() + '/shop/catalog'"
              [queryParams]="{ isNew: 'true' }"
              (click)="closeMobileMenu()">
             {{ 'shop.nav.newArrivals' | translate }}
@@ -165,11 +213,26 @@
       }
 
       <div class="shop-mobile-lang">
-        <a [routerLink]="langUrl('hy')" (click)="closeMobileMenu()" [class.active]="lang() === 'hy'">ՀԱՅ</a>
-        <span>·</span>
-        <a [routerLink]="langUrl('en')" (click)="closeMobileMenu()" [class.active]="lang() === 'en'">ENG</a>
-        <span>·</span>
-        <a [routerLink]="langUrl('ru')" (click)="closeMobileMenu()" [class.active]="lang() === 'ru'">РУС</a>
+        <a [routerLink]="langUrl('hy')"
+           (click)="closeMobileMenu()"
+           [class.active]="lang() === 'hy'"
+           lang="hy"
+           hreflang="hy"
+           [attr.aria-current]="lang() === 'hy' ? 'true' : null">ՀԱՅ</a>
+        <span aria-hidden="true">·</span>
+        <a [routerLink]="langUrl('en')"
+           (click)="closeMobileMenu()"
+           [class.active]="lang() === 'en'"
+           lang="en"
+           hreflang="en"
+           [attr.aria-current]="lang() === 'en' ? 'true' : null">ENG</a>
+        <span aria-hidden="true">·</span>
+        <a [routerLink]="langUrl('ru')"
+           (click)="closeMobileMenu()"
+           [class.active]="lang() === 'ru'"
+           lang="ru"
+           hreflang="ru"
+           [attr.aria-current]="lang() === 'ru' ? 'true' : null">РУС</a>
       </div>
     </nav>
   }

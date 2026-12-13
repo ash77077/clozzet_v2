@@ -7,14 +7,14 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   DomSanitizer,
   Meta,
   SafeHtml,
   Title,
 } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import {
   ShopApiService,
@@ -24,7 +24,7 @@ import {
 @Component({
   selector: 'app-shop-page',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shop-page.component.html',
   styleUrls: ['./shop-page.component.scss'],
@@ -37,6 +37,7 @@ export class ShopPageComponent implements OnInit {
   private metaSvc = inject(Meta);
   private sanitizer = inject(DomSanitizer);
   private doc = inject(DOCUMENT);
+  private translate = inject(TranslateService);
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
   readonly slug = this.route.snapshot.paramMap.get('slug') ?? '';
@@ -45,6 +46,19 @@ export class ShopPageComponent implements OnInit {
   readonly loading = signal(true);
 
   readonly title = computed(() => this.page()?.title ?? '');
+
+  /**
+   * Fallback title for the empty-state placeholder: use the i18n-supplied
+   * localised label for well-known footer slugs (delivery, size-guide, about,
+   * contact, privacy) and fall back to the generic "Content coming soon"
+   * heading for anything else.
+   */
+  readonly emptyTitle = computed(() => {
+    const titleKey = `shop.pageTitles.${this.slug}`;
+    const resolved = this.translate.instant(titleKey);
+    if (resolved && resolved !== titleKey) return resolved;
+    return this.translate.instant('shop.pageEmpty.title');
+  });
   readonly safeBody = computed<SafeHtml | null>(() => {
     const body = this.page()?.body ?? '';
     // Backend returns HTML authored by admins; sanitise before injecting
@@ -65,11 +79,23 @@ export class ShopPageComponent implements OnInit {
         this.loading.set(false);
         this.applySeo(page);
       },
+      // Backend returns 404 when no CMS record exists for this slug. For known
+      // footer-linked slugs we still want to show the storefront page (so the
+      // navigation never dead-ends on a 404); we render a friendly empty-state
+      // placeholder instead and let admins populate the content later.
       error: () => {
+        this.page.set(null);
         this.loading.set(false);
-        void this.router.navigate(['/', this.lang, 'shop', 'not-found'], { replaceUrl: true });
+        this.applyEmptySeo();
       },
     });
+  }
+
+  private applyEmptySeo(): void {
+    this.titleSvc.setTitle(`Clozzet Shop`);
+    // Empty placeholder pages should not be indexed until content is published.
+    this.metaSvc.updateTag({ name: 'robots', content: 'noindex,nofollow' });
+    this.applyCanonicalAndHreflang();
   }
 
   private applySeo(page: ShopPageContent): void {

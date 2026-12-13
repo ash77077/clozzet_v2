@@ -258,6 +258,12 @@ export const routes: Routes = [
       { path: 'account', loadComponent: () => import('./shop/pages/shop-account/shop-account.component').then(m => m.ShopAccountComponent) },
       { path: 'account/orders', loadComponent: () => import('./shop/pages/shop-account/shop-account.component').then(m => m.ShopAccountComponent) },
       { path: 'page/:slug', loadComponent: () => import('./shop/pages/shop-page/shop-page.component').then(m => m.ShopPageComponent) },
+      // Legacy direct links like /:lang/shop/about are kept as CMS redirects so
+      // the home story CTA (and any external bookmarks) never 404.
+      { path: 'about', redirectTo: 'page/about', pathMatch: 'full' },
+      // Catalog route: renders the catalog with no category filter (shows all
+      // products across categories); used by the hero CTA "Browse catalog".
+      { path: 'catalog', loadComponent: () => import('./shop/pages/shop-catalog/shop-catalog.component').then(m => m.ShopCatalogComponent) },
       // Search route: renders the catalog with no category filter; the `?q=`
       // query param drives the server-side name/tags regex search.
       { path: 'search', loadComponent: () => import('./shop/pages/shop-catalog/shop-catalog.component').then(m => m.ShopCatalogComponent) },
