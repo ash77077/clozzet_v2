@@ -10,8 +10,8 @@
 
 .checkout-title {
   font-family: var(--shop-font-display);
-  font-weight: 400;
-  font-size: 40px;
+  font-weight: var(--shop-fw-page-h1);
+  font-size: var(--shop-text-page-h1);
   line-height: 1.1;
   margin: 0 0 32px;
   color: var(--shop-ink);
@@ -43,8 +43,8 @@
 
   h2 {
     font-family: var(--shop-font-display);
-    font-weight: 400;
-    font-size: 22px;
+    font-weight: var(--shop-fw-h2);
+    font-size: var(--shop-text-h2);
     margin: 0;
     color: var(--shop-ink);
   }
@@ -432,18 +432,19 @@
 }
 
 // -------- Pay button --------
+// Full-width at 48px only here (checkout); sentence case; no uppercase.
 .btn-pay {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 56px;
+  height: 48px;
   background: var(--shop-ink);
   color: var(--shop-surface);
   border: none;
-  font-size: 14px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--shop-btn-fs);
+  font-weight: var(--shop-btn-fw);
+  border-radius: var(--shop-btn-radius);
   cursor: pointer;
   transition: background var(--shop-transition);
 
@@ -453,7 +454,7 @@
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: not-allowed;
   }
 }

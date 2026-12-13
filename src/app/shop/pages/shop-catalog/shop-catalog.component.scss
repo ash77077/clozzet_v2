@@ -27,15 +27,15 @@
 
 .catalog-title {
   font-family: var(--shop-font-display);
-  font-size: clamp(48px, 8vw, 96px);
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  margin: 0 0 12px;
-  line-height: 1.05;
+  font-size: var(--shop-text-page-h1);
+  font-weight: var(--shop-fw-page-h1);
+  letter-spacing: -0.01em;
+  margin: 0 0 8px;
+  line-height: 1.1;
 }
 
 .catalog-desc {
-  font-size: 16px;
+  font-size: var(--shop-text-sm);
   color: var(--shop-muted);
   max-width: 600px;
   margin: 0;
@@ -68,10 +68,10 @@
 }
 
 .filter-title {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--shop-text-label);
+  font-weight: var(--shop-fw-label);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--shop-ls-label);
   color: var(--shop-muted);
   margin: 0 0 12px;
 }

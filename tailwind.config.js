@@ -19,8 +19,14 @@ module.exports = {
         'shop-mto-bg':    'var(--shop-mto-bg)',
       },
       fontFamily: {
-        'shop-display': ['"Noto Serif Display"', '"Noto Serif"', 'serif'],
-        'shop-ui':      ['"Inter Tight"', '"Noto Sans"', 'sans-serif'],
+        'shop-display': ['"Noto Serif Armenian"', '"Noto Serif Display"', '"Noto Serif"', 'serif'],
+        'shop-ui':      ['"Noto Sans Armenian"', '"Inter Tight"', '"Noto Sans"', 'sans-serif'],
+      },
+      maxWidth: {
+        'shop': '1280px',
+      },
+      spacing: {
+        'shop-px': '32px',
       },
     },
   },

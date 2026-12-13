@@ -52,17 +52,19 @@
 }
 
 .product-card-info {
-  padding: 12px 0 0;
+  padding: var(--shop-card-gap) 0 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+  text-align: left;
 }
 
 .product-card-name {
-  font-size: 14px;
-  font-weight: 500;
-  transition: color 150ms;
+  font-size: var(--shop-text-sm);
+  font-weight: 400;
+  transition: color var(--shop-transition);
   margin: 0;
+  line-height: 1.4;
 }
 
 .product-card-pricing {
@@ -78,8 +80,8 @@
 }
 
 .product-card-price {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--shop-text-sm);
+  font-weight: var(--shop-fw-price);
 }
 
 .product-card-swatches {

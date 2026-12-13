@@ -1,12 +1,7 @@
 <!-- HERO -->
 @if (hasHeroBanner()) {
-  <!-- With banner: image + dark gradient overlay for WCAG AA contrast.
-       Container has fixed aspect-ratio (16:9 desktop, 4:3 mobile). -->
   <section class="shop-hero shop-hero--with-image">
     @if (heroBanner()?.image) {
-      <!-- The <h1> already announces the banner title; treat the hero image
-           as decorative unless the backend provides a specific alt text
-           so screen-reader users don't hear the headline twice. -->
       <img class="shop-hero-img"
            [src]="heroBanner()!.image!.url"
            [alt]="heroBanner()!.image!.alt || ''"
@@ -23,39 +18,31 @@
           <em> {{ 'shop.home.hero.titleItalic' | translate }}</em>
         } @else {
           @for (part of heroHeadline(); track $index) {
-            @if (part.italic) {
-              <em>{{ part.text }}</em>
-            } @else {
-              <span>{{ part.text }}</span>
-            }
+            @if (part.italic) { <em>{{ part.text }}</em>
+            } @else { <span>{{ part.text }}</span> }
           }
         }
       </h1>
+      <!-- Only show the subtitle when the banner explicitly provides one;
+           omit the default fallback that just repeats the headline. -->
       @if (heroBanner()?.text) {
         <p class="shop-hero-sub">{{ loc(heroBanner()!.text, lang) }}</p>
-      } @else if (showDefaultHero()) {
-        <p class="shop-hero-sub">{{ 'shop.home.hero.subtitle' | translate }}</p>
       }
-      <!-- Hero CTA always points to the full catalog (not a single category)
-           so the "Browse catalog" button shows all products. -->
-      <a class="shop-hero-cta"
-         [routerLink]="'/' + lang + '/shop/catalog'">
+      <a class="shop-hero-cta" [routerLink]="'/' + lang + '/shop/catalog'">
         {{ loc(heroBanner()?.ctaLabel, lang) || ('shop.home.hero.cta' | translate) }}
+        &nbsp;→
       </a>
     </div>
-    <span class="shop-hero-spacer" aria-hidden="true"></span>
   </section>
 } @else {
-  <!-- No banner: solid terracotta fill with shop name only.
-       No duplicate heading/subtitle. -->
+  <!-- No banner: solid terracotta fill, shop name + compact CTA only. -->
   <section class="shop-hero shop-hero--solid">
     <div class="shop-hero-inner">
       <h1 class="shop-hero-headline shop-hero-headline--solid">
         {{ 'shop.home.title' | translate }}
       </h1>
-      <a class="shop-hero-cta"
-         [routerLink]="'/' + lang + '/shop/catalog'">
-        {{ 'shop.home.hero.cta' | translate }}
+      <a class="shop-hero-cta" [routerLink]="'/' + lang + '/shop/catalog'">
+        {{ 'shop.home.hero.cta' | translate }} &nbsp;→
       </a>
     </div>
   </section>
@@ -86,37 +73,40 @@
 
 <!-- NEW ARRIVALS -->
 <section class="shop-new-arrivals">
-  <div class="shop-section-header">
-    <h2 class="shop-section-title">{{ 'shop.home.newArrivals' | translate }}</h2>
-    @if (newArrivals().length > 0) {
-      <a class="shop-see-all"
-         [routerLink]="'/' + lang + '/shop/catalog'"
-         [queryParams]="{ isNew: 'true' }">
-        {{ 'shop.home.seeAll' | translate }}
-      </a>
-    }
-  </div>
-  @if (newArrivals().length > 0) {
-    <div class="shop-product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-      @for (product of newArrivals(); track product._id; let i = $index) {
-        <app-shop-product-card
-          [product]="product"
-          [lang]="lang"
-          [categorySlug]="product.categorySlug || firstCategorySlug()"
-          [priority]="i < 2" />
+  <div class="shop-new-arrivals-inner">
+    <div class="shop-section-header">
+      <h2 class="shop-section-title">{{ 'shop.home.newArrivals' | translate }}</h2>
+      @if (newArrivals().length > 0) {
+        <a class="shop-see-all"
+           [routerLink]="'/' + lang + '/shop/catalog'"
+           [queryParams]="{ isNew: 'true' }">
+          {{ 'shop.home.seeAll' | translate }}
+        </a>
       }
     </div>
-  } @else {
-    <p class="shop-new-arrivals-empty">
-      {{ 'shop.home.newArrivalsEmpty' | translate }}
-    </p>
-  }
+    @if (newArrivals().length > 0) {
+      <div class="shop-product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        @for (product of newArrivals(); track product._id; let i = $index) {
+          <app-shop-product-card
+            [product]="product"
+            [lang]="lang"
+            [categorySlug]="product.categorySlug || firstCategorySlug()"
+            [priority]="i < 2" />
+        }
+      </div>
+    } @else {
+      <p class="shop-new-arrivals-empty">
+        {{ 'shop.home.newArrivalsEmpty' | translate }}
+      </p>
+    }
+  </div>
 </section>
 
-<!-- STORY BLOCK — 2-column on desktop (text left, image right), stacks on mobile.
+<!-- STORY BLOCK — cream background, 2-column on desktop (text left, image right).
      CONTENT REVIEW: HY and EN story texts have different made-to-order policies — needs owner decision -->
 <section class="shop-story">
   <div class="shop-story-content">
+    <p class="shop-story-label" aria-hidden="true">{{ 'shop.home.story.label' | translate }}</p>
     @if (storyBanner()) {
       <h2 class="shop-story-headline">{{ loc(storyBanner()!.title, lang) }}</h2>
       @if (storyBanner()!.text) {
@@ -137,8 +127,6 @@
   </div>
   @if (storyBanner()?.image) {
     <div class="shop-story-image">
-      <!-- Story image sits beside the headline/text block — mark it as
-           decorative so screen readers don't re-announce the title. -->
       <img [src]="storyBanner()!.image!.url"
            [alt]="storyBanner()!.image!.alt || ''"
            loading="lazy"

@@ -1828,6 +1828,7 @@
       "shopByType": "Shop by type",
       "seeAll": "See all",
       "story": {
+        "label": "Our story",
         "title": "Crafted with care",
         "text": "We produce high-quality custom apparel for brands of all sizes. Every item is made to order — your logo, your colors, your story.",
         "cta": "Learn more"

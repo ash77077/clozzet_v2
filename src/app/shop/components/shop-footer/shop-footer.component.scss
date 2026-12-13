@@ -144,9 +144,9 @@
 
 // Link columns
 .shop-footer-col-title {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: var(--shop-text-label);
+  font-weight: var(--shop-fw-label);
+  letter-spacing: var(--shop-ls-label);
   text-transform: uppercase;
   color: var(--shop-muted);
   margin: 0 0 16px;
@@ -161,8 +161,8 @@
 .shop-footer-link {
   color: var(--shop-ink);
   text-decoration: none;
-  font-size: 14px;
-  transition: color 150ms;
+  font-size: var(--shop-text-sm);
+  transition: color var(--shop-transition);
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -199,24 +199,22 @@
 
 .shop-footer-wordmark-wrap {
   overflow: hidden;
-  // Crop the enormous wordmark so it decorates the footer without
-  // adding height — especially important on mobile.
-  max-height: clamp(60px, 14vw, 180px);
+  // 40–48px lockup in muted color — decorative only, capped height
+  max-height: clamp(40px, 6vw, 56px);
   pointer-events: none;
 }
 
 .shop-footer-wordmark {
   font-family: var(--shop-font-display);
-  font-size: clamp(80px, 22vw, 320px);
+  font-size: clamp(48px, 10vw, 120px);
   font-weight: 400;
   color: var(--shop-ink);
-  opacity: 0.07;
+  opacity: 0.09;
   line-height: 0.85;
   letter-spacing: -0.04em;
   user-select: none;
   white-space: nowrap;
-  // Pull a bit upward so only the top of the glyphs remains visible.
-  transform: translateY(-6%);
+  transform: translateY(-10%);
 
   em {
     font-style: italic;

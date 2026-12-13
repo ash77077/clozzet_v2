@@ -1,41 +1,136 @@
-// Shop design tokens — scoped under .shop-layout so they do not leak
-// into the rest of the app (CRM, marketing site).
+// ─────────────────────────────────────────────────────────────────────────────
+// SHOP DESIGN TOKENS — single source of truth for the entire shop.
+// Scoped under .shop-layout so nothing leaks into the CRM or the marketing site.
+// To tune the whole look, edit ONLY this file.
+// ─────────────────────────────────────────────────────────────────────────────
 .shop-layout {
-  // Color tokens
-  --shop-bg:        #F2ECE3;
-  --shop-surface:   #FBF8F3;
-  --shop-surface-2: #E9E1D4;
-  --shop-stone:     #D8CBB8;
-  --shop-line:      #CDBDA6;
-  --shop-ink:       #1A1714;
-  --shop-muted:     #6B625A;
+
+  // ── Colors ────────────────────────────────────────────────────────────────
+  // Surfaces
+  --shop-bg:        #F4EFE7;   // cream page background
+  --shop-surface:   #FAF7F3;   // slightly lighter (cards, inputs)
+  --shop-surface-2: #EDE6DA;   // subtle chip / hover bg
+  --shop-stone:     #DDD4C4;   // image placeholder / skeleton
+  // Hairlines & dividers — 1px only
+  --shop-line:      #E4DACB;
+  // Ink — warm charcoal (not pure black)
+  --shop-ink:       #2A2420;
+  // 85 % opacity version used for body text so it feels lighter than headings
+  --shop-ink-85:    rgba(42, 36, 32, 0.85);
+  --shop-muted:     #6B625A;   // secondary text, icons, placeholders
+  // Accent — terracotta: used ONLY for small accents, never full-bleed fills
   --shop-tuf:       #A44A30;
   --shop-tuf-dark:  #8E3F28;
   --shop-on-tuf:    #F7F1E8;
+  // Semantic
   --shop-ok:        #2F6B3A;
-  --shop-ok-bg:     #E3E6D6;
-  --shop-mto-bg:    #EADBCB;
+  --shop-ok-bg:     #E8EDE0;
+  --shop-mto-bg:    #EDE0D0;
+  --shop-warn-bg:   #FDF3DC;   // amber "few left" background
+  --shop-warn-border: #C07C2A; // amber left-border for few-left notice
 
-  // Motion
+  // ── Type scale (fluid, desktop ≥1280 / tablet / mobile) ───────────────────
+  // Hero h1
+  --shop-text-hero:     clamp(36px, 4.2vw, 56px);
+  --shop-lh-hero:       1.08;
+  --shop-fw-hero:       350;   // between 300 and 400 — variable font
+  --shop-ls-hero:       -0.02em;
+
+  // Page h1 (catalog, cart, checkout, account)
+  --shop-text-page-h1:  clamp(26px, 2.6vw, 36px);
+  --shop-fw-page-h1:    400;
+
+  // Section h2
+  --shop-text-h2:       clamp(20px, 2vw, 28px);
+  --shop-fw-h2:         400;
+  --shop-ls-h2:         -0.01em;
+
+  // Category list rows on home ("Shop by type")
+  --shop-text-cat-row:  clamp(20px, 2.6vw, 28px);
+
+  // Product title
+  --shop-text-pdp-h1:   clamp(24px, 2.4vw, 32px);
+  --shop-fw-pdp-h1:     400;
+
+  // Prices
+  --shop-text-price:    18px;
+  --shop-fw-price:      500;
+  --shop-text-compare:  14px;
+
+  // Body copy
+  --shop-text-base:     15px;
+  --shop-lh-base:       1.6;
+
+  // Secondary / captions
+  --shop-text-sm:       13px;
+  --shop-text-xs:       12px;
+
+  // Nav
+  --shop-text-nav:      13px;
+  --shop-fw-nav:        500;
+  --shop-ls-nav:        0.01em;
+
+  // Announcement bar
+  --shop-text-announce: 12px;
+
+  // Uppercase micro-labels (filter titles, tiny badges only)
+  // All other text is sentence case — never uppercase for buttons or links
+  --shop-text-label:    11px;
+  --shop-fw-label:      500;
+  --shop-ls-label:      0.08em;
+
+  // ── Buttons ───────────────────────────────────────────────────────────────
+  // Primary (solid warm-charcoal or terracotta)
+  --shop-btn-h:         46px;    // height 44–48px
+  --shop-btn-px:        28px;    // horizontal padding
+  --shop-btn-radius:    1px;     // nearly square — luxury stores keep it tight
+  --shop-btn-fs:        14px;
+  --shop-btn-fw:        500;
+  // Secondary (hairline outline, same height)
+  --shop-btn-outline-border: 1px solid var(--shop-ink);
+
+  // ── Spacing (8-pt scale) ──────────────────────────────────────────────────
+  --shop-sp-1:  8px;
+  --shop-sp-2:  16px;
+  --shop-sp-3:  24px;
+  --shop-sp-4:  32px;
+  --shop-sp-5:  40px;
+  --shop-sp-6:  48px;
+  --shop-sp-8:  64px;
+  --shop-sp-10: 80px;
+  --shop-sp-12: 96px;
+  --shop-sp-15: 120px;
+
+  // Section rhythm
+  --shop-section-gap:        clamp(56px, 8vw, 96px);  // between sections on desktop
+  --shop-section-gap-mobile: 56px;
+
+  // Content max-width and padding
+  --shop-max-w:    1280px;
+  --shop-px:       32px;    // side padding desktop
+  --shop-px-mob:   16px;    // side padding mobile
+
+  // Product grid gap
+  --shop-grid-gap: clamp(16px, 2vw, 24px);
+
+  // Card text gap under image
+  --shop-card-gap: 12px;
+
+  // ── Motion ────────────────────────────────────────────────────────────────
+  // Fade + small translate (8–12px), 250–350ms, once per element.
+  // No scale-on-hover, no parallax, no marquee.
   --shop-ease-out:   cubic-bezier(0.23, 1, 0.32, 1);
   --shop-transition: 160ms var(--shop-ease-out);
+  --shop-anim-dur:   280ms;
+  --shop-anim-dist:  10px;
 
-  // Type scale
-  --shop-text-xs:          13px;
-  --shop-text-sm:          14px;
-  --shop-text-base:        16px;
-  --shop-text-h2:          40px;
-  --shop-text-h1-pdp:      52px;
-  --shop-text-h1-catalog:  96px;
-  --shop-text-h1-home:     88px;
-
-  // Focus ring
+  // ── Focus ring ────────────────────────────────────────────────────────────
   --shop-focus: 2px solid var(--shop-tuf);
 
-  // Font families — note the "Variable" suffix is required for packages
-  // from @fontsource-variable. Armenian fonts are listed before the Latin
-  // fallbacks and system fonts so hy content renders in the correct script
-  // without mixing — browsers pick the first family that carries the glyph.
+  // ── Font families ─────────────────────────────────────────────────────────
+  // Armenian faces are listed FIRST so Armenian glyphs always render in Noto,
+  // not in a system serif/sans fallback. Latin glyphs fall through to the
+  // next family automatically (Noto Serif/Sans Armenian only cover U+0530-058F).
   --shop-font-display: 'Noto Serif Armenian', 'Noto Serif Display Variable',
                        'Noto Serif Display', 'Noto Serif', serif;
   --shop-font-ui:      'Noto Sans Armenian', 'Inter Tight Variable',

@@ -1,37 +1,27 @@
-// HERO
+// All sizing and colour values come from _tokens.scss.
+// No raw hex or px literals here except where a CSS spec requires it.
+
+// ─── HERO ────────────────────────────────────────────────────────────────────
 .shop-hero {
   position: relative;
-  background-color: var(--shop-line); // stone fallback while image loads
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: end;
+  background-color: var(--shop-stone);
   overflow: hidden;
+  // Capped at 70vh so the first section is always reachable above the fold.
+  max-height: 70vh;
+  min-height: 400px;
 
-  // Fixed aspect-ratio: 16:9 on desktop, 4:3 on mobile.
-  // Keeps CLS stable and gives the dark gradient a predictable surface.
+  // Responsive aspect-ratio inside the 70vh cap
   aspect-ratio: 16 / 9;
-
-  @media (max-width: 1024px) {
-    grid-template-columns: 1fr;
-    aspect-ratio: 4 / 3;
-  }
+  @media (max-width: 1024px) { aspect-ratio: 4 / 3; }
+  @media (max-width: 600px)  { aspect-ratio: 3 / 4; min-height: 360px; }
 }
 
-// No-banner state: solid terracotta fill, shop name only.
 .shop-hero--solid {
-  aspect-ratio: 16 / 9;
   background-color: var(--shop-tuf);
-  grid-template-columns: 1fr;
-  align-items: center;
-  justify-items: center;
-  text-align: center;
-
-  @media (max-width: 1024px) {
-    aspect-ratio: 4 / 3;
-  }
+  display: flex;
+  align-items: flex-end;
 }
 
-// The hero image sits behind everything and fills the container.
 .shop-hero-img {
   position: absolute;
   inset: 0;
@@ -42,16 +32,16 @@
   display: block;
 }
 
-// Dark-to-transparent gradient — bottom-to-top fade so headline text
-// (anchored near the bottom) always passes WCAG AA against bright images.
+// Soft gradient anchored at the bottom so headline text always passes AA.
+// Lighter than before — only the bottom 50% is dark.
 .shop-hero-overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(26, 23, 20, 0.72) 0%,
-    rgba(26, 23, 20, 0.45) 40%,
-    rgba(26, 23, 20, 0.15) 70%,
+    rgba(42, 36, 32, 0.68) 0%,
+    rgba(42, 36, 32, 0.30) 35%,
+    rgba(42, 36, 32, 0.08) 65%,
     transparent 100%
   );
   pointer-events: none;
@@ -59,110 +49,86 @@
 
 .shop-hero-inner {
   position: relative;
-  padding: 72px 48px;
+  padding: var(--shop-sp-10) var(--shop-px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 24px;
+  gap: var(--shop-sp-3);
+  // Headline lives at the bottom-left — align the content to the end
+  margin-top: auto;
 
-  @media (max-width: 1024px) {
-    // Single column: take the full row
-    grid-column: 1 / -1;
-    padding: 60px 40px;
-  }
-  @media (max-width: 768px) {
-    padding: 48px 24px;
-  }
-}
-
-// Right column spacer (empty on mobile / single-col breakpoint)
-.shop-hero-spacer {
-  display: block;
-
-  @media (max-width: 1024px) {
-    display: none;
-  }
+  @media (max-width: 1024px) { padding: var(--shop-sp-8) var(--shop-sp-5); }
+  @media (max-width: 600px)  { padding: var(--shop-sp-6) var(--shop-px-mob); gap: var(--shop-sp-2); }
 }
 
 .shop-hero-headline {
   font-family: var(--shop-font-display);
-  font-size: clamp(40px, 6vw, 80px);
-  font-weight: 400;
-  letter-spacing: -0.03em;
+  font-size: var(--shop-text-hero);
+  font-weight: var(--shop-fw-hero);
+  line-height: var(--shop-lh-hero);
+  letter-spacing: var(--shop-ls-hero);
   color: #fff;
   text-wrap: balance;
   margin: 0;
-  line-height: 1.08;
+  max-width: 720px;
 
   em { font-style: italic; }
 }
 
-// Solid-state headline uses the on-tuf cream for readability on terracotta.
 .shop-hero-headline--solid {
   color: var(--shop-on-tuf);
 }
 
+// Subtitle only shown when it adds real information.
+// Hidden when it would just repeat the headline (see template comment).
 .shop-hero-sub {
-  font-size: 17px;
-  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--shop-text-sm);
+  color: rgba(255, 255, 255, 0.80);
   max-width: 480px;
   margin: 0;
+  line-height: var(--shop-lh-base);
 }
 
+// CTA: text-link style with underline — quieter than a solid button on the hero
 .shop-hero-cta {
-  display: inline-block;
-  background: var(--shop-tuf);
-  color: var(--shop-on-tuf);
-  padding: 15px 36px;
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background 150ms;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: var(--shop-btn-fs);
+  font-weight: var(--shop-btn-fw);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  letter-spacing: 0.01em;
+  transition: color var(--shop-transition);
 
-  &:active { transform: scale(0.97); }
-  &:focus-visible {
-    outline: var(--shop-focus);
-    outline-offset: 2px;
-  }
+  &:focus-visible { outline: var(--shop-focus); outline-offset: 4px; }
+
+  .shop-hero--solid & { color: var(--shop-on-tuf); }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover { background: var(--shop-tuf-dark); }
-  }
-
-  // On solid-terracotta hero, flip to an outlined cream CTA so it reads.
-  .shop-hero--solid & {
-    background: transparent;
-    color: var(--shop-on-tuf);
-    border: 1.5px solid var(--shop-on-tuf);
-
-    @media (hover: hover) and (pointer: fine) {
-      &:hover { background: rgba(255, 255, 255, 0.1); }
-    }
+    &:hover { color: #fff; text-decoration-thickness: 2px; }
   }
 }
 
-// SHOP BY TYPE
+// ─── SHOP BY TYPE ────────────────────────────────────────────────────────────
 .shop-by-type {
   border-top: 1px solid var(--shop-line);
-  padding: 80px 40px;
+  padding: var(--shop-section-gap) var(--shop-px);
 
-  @media (max-width: 768px) {
-    padding: 60px 24px;
-  }
+  @media (max-width: 768px) { padding: var(--shop-section-gap-mobile) var(--shop-px-mob); }
 }
 
 .shop-by-type-grid {
-  max-width: 1440px;
+  max-width: var(--shop-max-w);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 4fr 8fr;
-  gap: 48px;
+  grid-template-columns: 3fr 9fr;
+  gap: var(--shop-sp-10);
   align-items: start;
 
-  @media (max-width: 1024px) {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
+  @media (max-width: 1024px) { grid-template-columns: 1fr; gap: var(--shop-sp-5); }
 }
 
 .shop-by-type-intro {
@@ -170,27 +136,26 @@
   top: 80px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--shop-sp-2);
 
-  @media (max-width: 1024px) {
-    position: static;
-  }
+  @media (max-width: 1024px) { position: static; }
 }
 
 .shop-by-type-h2 {
   font-family: var(--shop-font-display);
-  font-size: clamp(28px, 3vw, 44px);
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-size: var(--shop-text-h2);
+  font-weight: var(--shop-fw-h2);
+  letter-spacing: var(--shop-ls-h2);
   margin: 0;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .shop-by-type-desc {
-  font-size: 16px;
+  font-size: var(--shop-text-sm);
   color: var(--shop-muted);
   margin: 0;
-  max-width: 320px;
+  max-width: 280px;
+  line-height: var(--shop-lh-base);
 }
 
 .shop-by-type-list {
@@ -201,30 +166,24 @@
 
 .shop-by-type-item {
   border-bottom: 1px solid var(--shop-line);
-
   &:first-child { border-top: 1px solid var(--shop-line); }
 }
 
 .shop-by-type-link {
   display: flex;
-  width: 100%;              // full row is the click target
+  width: 100%;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 16px;       // extra horizontal padding so hover bg feels intentional
-  margin: 0 -16px;          // keep visual alignment despite added padding
+  padding: 14px 8px;
+  margin: 0 -8px;
   text-decoration: none;
   color: var(--shop-ink);
-  transition: color 150ms, background-color 150ms;
+  transition: color var(--shop-transition), background-color var(--shop-transition);
 
-  &:focus-visible {
-    outline: var(--shop-focus);     // 2px solid terracotta
-    outline-offset: 2px;
-  }
+  &:focus-visible { outline: var(--shop-focus); outline-offset: 2px; }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background-color: rgba(0, 0, 0, 0.05); // subtle bg shift (hover:bg-black/5)
-    }
+    &:hover { background-color: var(--shop-surface-2); }
     &:hover .shop-by-type-name { color: var(--shop-tuf); }
     &:hover .shop-by-type-arrow { color: var(--shop-tuf); }
   }
@@ -232,88 +191,98 @@
 
 .shop-by-type-name {
   font-family: var(--shop-font-display);
-  font-size: clamp(28px, 4vw, 56px);
+  font-size: var(--shop-text-cat-row);
   font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  transition: color 150ms;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  transition: color var(--shop-transition);
 }
 
 .shop-by-type-arrow {
-  font-size: 28px;
+  font-size: 20px;
   color: var(--shop-muted);
   flex-shrink: 0;
-  transition: color 150ms;
+  transition: color var(--shop-transition);
 }
 
-// NEW ARRIVALS
+// ─── NEW ARRIVALS ─────────────────────────────────────────────────────────────
 .shop-new-arrivals {
-  padding: 80px 40px;
+  padding: var(--shop-section-gap) var(--shop-px);
+  border-top: 1px solid var(--shop-line);
 
-  @media (max-width: 768px) {
-    padding: 60px 24px;
-  }
+  @media (max-width: 768px) { padding: var(--shop-section-gap-mobile) var(--shop-px-mob); }
+}
+
+.shop-new-arrivals-inner {
+  max-width: var(--shop-max-w);
+  margin: 0 auto;
 }
 
 .shop-section-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 32px;
-  gap: 16px;
+  margin-bottom: var(--shop-sp-5);
+  gap: var(--shop-sp-2);
 }
 
 .shop-section-title {
   font-family: var(--shop-font-display);
-  font-size: 32px;
-  font-weight: 400;
+  font-size: var(--shop-text-h2);
+  font-weight: var(--shop-fw-h2);
+  letter-spacing: var(--shop-ls-h2);
   margin: 0;
 }
 
 .shop-see-all {
-  font-size: 14px;
+  font-size: var(--shop-text-xs);
   color: var(--shop-muted);
   text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover { color: var(--shop-ink); }
   }
 }
 
-// Grid columns are driven by Tailwind utilities on the template
-// (grid-cols-2 md:grid-cols-3 lg:grid-cols-4). Keep a tiny gap override
-// for the 480px tier to stay aligned with the previous dense layout.
+// Grid gap from token; Tailwind gap-6 (24px) used as a utility but overridden
+// on mobile via the token.
 .shop-product-grid {
-  @media (max-width: 480px) {
-    gap: 12px;
-  }
+  gap: var(--shop-grid-gap) !important;
 }
 
 .shop-new-arrivals-empty {
   margin: 0;
-  padding: 48px 0;
+  padding: var(--shop-sp-8) 0;
   text-align: center;
   color: var(--shop-muted);
-  font-size: 15px;
+  font-size: var(--shop-text-sm);
 }
 
-// STORY — 2-column on desktop (text on the left, image on the right).
-// Stacks to a single column on mobile.
+// ─── STORY ───────────────────────────────────────────────────────────────────
+// No longer full-bleed saturated terracotta.
+// Now: cream background + image, terracotta only for small accents.
 .shop-story {
-  background: var(--shop-tuf);
-  color: var(--shop-on-tuf);
+  background: var(--shop-bg);
+  border-top: 1px solid var(--shop-line);
   display: grid;
-  grid-template-columns: 7fr 5fr; // text left (wider), image right
-  min-height: 560px;
+  grid-template-columns: 7fr 5fr;
 
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-  }
+  @media (max-width: 900px)  { grid-template-columns: 1fr; }
 }
 
 .shop-story-image {
   overflow: hidden;
+  // 4:5 portrait is natural for fashion photography
   aspect-ratio: 4 / 5;
+  background: var(--shop-stone);
+
+  @media (max-width: 900px) {
+    aspect-ratio: 16 / 9;
+    max-height: 400px;
+    order: -1; // image on top when stacked
+  }
 
   img {
     width: 100%;
@@ -323,77 +292,82 @@
   }
 }
 
-// Decorative fill when no image is configured — stays on brand.
 .shop-story-image--placeholder {
-  background: var(--shop-tuf-dark);
+  background: var(--shop-surface-2);
 }
 
 .shop-story-content {
-  padding: 72px 60px;
+  padding: var(--shop-sp-15) var(--shop-sp-10);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 24px;
+  gap: var(--shop-sp-3);
 
-  @media (max-width: 1024px) {
-    padding: 60px 40px;
-  }
-  @media (max-width: 768px) {
-    padding: 40px 24px;
-  }
+  @media (max-width: 1200px) { padding: var(--shop-sp-10) var(--shop-sp-6); }
+  @media (max-width: 900px)  { padding: var(--shop-sp-6) var(--shop-px-mob); }
+}
+
+.shop-story-label {
+  font-size: var(--shop-text-label);
+  font-weight: var(--shop-fw-label);
+  letter-spacing: var(--shop-ls-label);
+  text-transform: uppercase;
+  color: var(--shop-tuf);
+  margin: 0;
 }
 
 .shop-story-headline {
   font-family: var(--shop-font-display);
-  font-size: clamp(40px, 5vw, 64px);
+  font-size: clamp(28px, 3.5vw, 44px);
   font-weight: 400;
   font-style: italic;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   margin: 0;
   text-wrap: balance;
-  line-height: 1.08;
+  line-height: 1.12;
+  color: var(--shop-ink);
 }
 
 .shop-story-text {
-  font-size: 16px;
-  opacity: 0.9;
-  max-width: 480px;
+  font-size: var(--shop-text-base);
+  color: var(--shop-ink-85);
+  max-width: 440px;
   margin: 0;
+  line-height: var(--shop-lh-base);
 }
 
-// Same shape/sizing as the hero CTA so all shop CTAs feel consistent.
-// Outlined cream variant because this sits on a terracotta surface.
+// CTA: hairline outline button — consistent with the secondary button system
 .shop-story-cta {
-  display: inline-block;
-  background: transparent;
-  border: 1.5px solid var(--shop-on-tuf);
-  color: var(--shop-on-tuf);
-  padding: 15px 36px;
-  font-size: 15px;
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  height: var(--shop-btn-h);
+  padding: 0 var(--shop-btn-px);
+  border: 1px solid var(--shop-ink);
+  color: var(--shop-ink);
+  font-size: var(--shop-btn-fs);
+  font-weight: var(--shop-btn-fw);
   text-decoration: none;
+  border-radius: var(--shop-btn-radius);
   align-self: flex-start;
-  transition: background 150ms;
+  transition: background var(--shop-transition), color var(--shop-transition),
+              border-color var(--shop-transition);
 
-  &:active { transform: scale(0.97); }
-  &:focus-visible {
-    outline: 2px solid var(--shop-on-tuf);
-    outline-offset: 2px;
-  }
+  &:focus-visible { outline: var(--shop-focus); outline-offset: 2px; }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover { background: rgba(255, 255, 255, 0.1); }
+    &:hover {
+      background: var(--shop-ink);
+      color: var(--shop-on-tuf);
+    }
   }
 }
 
-// SERVICES
+// ─── SERVICE POINTS ───────────────────────────────────────────────────────────
 .shop-services {
-  padding: 72px 40px;
+  padding: var(--shop-section-gap) var(--shop-px);
   border-top: 1px solid var(--shop-line);
 
-  @media (max-width: 768px) {
-    padding: 48px 24px;
-  }
+  @media (max-width: 768px) { padding: var(--shop-section-gap-mobile) var(--shop-px-mob); }
 }
 
 .shop-services-list {
@@ -402,37 +376,35 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 32px;
-  max-width: 1440px;
+  gap: var(--shop-sp-5);
+  max-width: var(--shop-max-w);
 
-  @media (max-width: 1024px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-  }
+  @media (max-width: 1024px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 480px)  { grid-template-columns: 1fr; }
 }
 
 .shop-service-item {
   display: flex;
-  gap: 16px;
+  gap: var(--shop-sp-2);
   align-items: flex-start;
 }
 
 .shop-service-icon {
   color: var(--shop-muted);
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .shop-service-title {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--shop-text-sm);
+  font-weight: 500;
   margin: 0 0 4px;
+  color: var(--shop-ink);
 }
 
 .shop-service-desc {
-  font-size: 14px;
+  font-size: var(--shop-text-xs);
   color: var(--shop-muted);
   margin: 0;
+  line-height: var(--shop-lh-base);
 }

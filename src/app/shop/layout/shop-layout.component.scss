@@ -7,36 +7,15 @@
 }
 
 .shop-layout {
-  // Color tokens
-  --shop-bg:        #F2ECE3;
-  --shop-surface:   #FBF8F3;
-  --shop-surface-2: #E9E1D4;
-  --shop-stone:     #D8CBB8;
-  --shop-line:      #CDBDA6;
-  --shop-ink:       #1A1714;
-  --shop-muted:     #6B625A;
-  --shop-tuf:       #A44A30;
-  --shop-tuf-dark:  #8E3F28;
-  --shop-on-tuf:    #F7F1E8;
-  --shop-ok:        #2F6B3A;
-  --shop-ok-bg:     #E3E6D6;
-  --shop-mto-bg:    #EADBCB;
-
-  // Motion
-  --shop-ease-out:   cubic-bezier(0.23, 1, 0.32, 1);
-  --shop-transition: 160ms var(--shop-ease-out);
-
-  // Focus ring
-  --shop-focus: 2px solid var(--shop-tuf);
-
   background: var(--shop-bg);
   min-height: 100vh;
   font-family: var(--shop-font-ui);
-  font-size: 16px;
-  color: var(--shop-ink);
-  line-height: 1.5;
+  font-size: var(--shop-text-base);
+  color: var(--shop-ink-85);
+  line-height: var(--shop-lh-base);
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
 .shop-main {
@@ -48,37 +27,44 @@
   }
 }
 
-// Global focus ring for every interactive element inside the shop.
-// Keyboard-only (`:focus-visible`) so mouse clicks don't flash the ring.
-// `::ng-deep` pierces child-component view encapsulation so header,
-// footer, and page content all pick up the same ring — this file is the
-// only place the rule should live (scoped under `.shop-layout`).
+// ── Global focus ring ──────────────────────────────────────────────────────
+// Keyboard-only (:focus-visible) so mouse clicks don't flash the ring.
+// ::ng-deep pierces child-component view encapsulation so header,
+// footer, and page content all pick up the same ring.
 :host ::ng-deep .shop-layout *:focus-visible {
-  outline: 2px solid var(--shop-tuf, #C9654A);
+  outline: 2px solid var(--shop-tuf, #A44A30);
   outline-offset: 2px;
   border-radius: 2px;
 }
 
-// Skip-to-content link — hidden off-screen until it receives focus.
-// Positioned absolute inside the relatively positioned layout.
-.shop-layout {
-  position: relative;
-}
-
+// ── Skip-to-content ────────────────────────────────────────────────────────
 .skip-link {
   position: absolute;
   top: -100%;
   left: 1rem;
   z-index: 9999;
-  background: var(--shop-tuf, #C9654A);
+  background: var(--shop-tuf, #A44A30);
   color: #fff;
   padding: 0.5rem 1rem;
   border-radius: 0 0 4px 4px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 
   &:focus {
     top: 0;
+  }
+}
+
+// ── Motion: prefers-reduced-motion ────────────────────────────────────────
+// Fade + translate 8-12px, 250-350ms. No scale-on-hover, no parallax.
+// When the OS requests reduced motion, disable all custom transitions and
+// animations in the shop in one place.
+@media (prefers-reduced-motion: reduce) {
+  :host ::ng-deep .shop-layout * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
