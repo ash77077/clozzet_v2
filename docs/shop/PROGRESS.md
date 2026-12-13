@@ -14,6 +14,7 @@ Statuses: TODO · IN PROGRESS · DONE · BLOCKED: <reason>
 | 07 | Payments: ACBA vPOS + mock provider | BLOCKED: live ACBA credentials needed — mock flow complete | 2026-12-11 16:35 | 2026-12-11 17:15 |
 | 08 | Customer accounts: Google, Apple, email code | DONE | 2026-12-12 19:00 | 2026-12-12 19:35 |
 | 09 | Admin: orders, promo, customers, banners, pages, settings, reports, notifications | DONE | 2026-12-12 19:36 | 2026-12-12 21:10 |
+| 09b | Customer emails, full reports (AOV/MTO share/by-category/top-sizes-colors/low-stock), packing slip | DONE | 2026-12-12 21:11 | 2026-12-12 22:30 |
 | 10 | SEO, fiscal stub, performance, accessibility, final QA | TODO | | |
 
 ## Notes per prompt
@@ -390,3 +391,42 @@ Manual test steps:
 Blockers / questions:
 - Live ACBA credentials, base URL (test + prod), test card numbers, and confirmation of all items in the table at the top of `docs/shop/ACBA-INTEGRATION.md` are required before flipping `SHOP_PAYMENT_PROVIDER=acba` in production.
 - No Angular frontend changes were made here; the existing `ShopOrderComponent` poll continues to work against both providers.
+
+### 09b — Customer emails, full reports, packing slip
+DONE. `npx ng build` and `cd clozzet-backend && npx nest build` both succeed with no new errors.
+
+Summary:
+- **Customer emails** (`clozzet-backend/src/shop/notifications/shop-notifications.service.ts`): Three transactional HTML emails — order confirmation (triggered when payment is marked paid), "ready for pickup" (triggered when status → `processing` and delivery method is `pickup`), "shipped" (triggered when status → `shipped`). All three are generated in the customer's language (hy/en/ru from `order.lang`). Email failures are caught with `.catch()` and logged via `Logger.warn`; they never block the status update. `order.lang` is now persisted on the schema (`@Prop({ default: 'hy' })`) and stored from the checkout DTO at order creation.
+- **Reports** (`clozzet-backend/src/shop/reports/shop-reports.service.ts`): Period picker (day/week/month/custom with `from`/`to` ISO date params). New KPIs: AOV (`totalRevenue / totalOrders`), made-to-order share (MTO line count / total line count). New tables: revenue by category (via `$lookup` pipeline on `shop_categories`), top sizes, top colors. Low-stock variants table (variants with `isActive: true`, `stock > 0` and `stock <= settings.lowStockThreshold`). New CSV endpoint: `GET /api/shop-admin/reports/low-stock-csv`. Orders CSV endpoint updated to accept period params.
+- **Admin reports UI** (`src/app/shop-admin/pages/shop-admin-reports/`): Period dropdown (day/week/month/custom) with custom date range pickers (`p-datepicker` from `primeng/datepicker`). Four KPI cards (totalOrders, totalRevenue, AOV, MTO share). Revenue by day line chart. Orders by status and revenue by category tables side by side. Top products and top sizes/colors tables. Low-stock variants table with its own CSV download button. Orders CSV export button.
+- **Packing slip** (`src/app/shop-admin/pages/shop-admin-order-detail/`): "Print slip" button in the order detail header triggers `window.print()`. A `.packing-slip` div is hidden on screen and shown only in `@media print`. Print CSS hides all other page content, sets A5 paper size (148mm), and renders a clean slip: order number + date header, two-column contact/delivery block, items table (name, color, size, qty, fulfilment, unit price, total), and grand total row.
+
+Changed files:
+- `clozzet-backend/src/shop/shop-orders/schemas/shop-order.schema.ts` — `lang` field added
+- `clozzet-backend/src/shop/shop-orders/shop-orders.service.ts` — persist `lang`, call email hooks in `updateStatus`
+- `clozzet-backend/src/shop/notifications/shop-notifications.service.ts` — full rewrite; customer email methods
+- `clozzet-backend/src/shop/reports/shop-reports.service.ts` — full rewrite with period filter, AOV, MTO share, rev-by-category, top sizes/colors, low-stock, low-stock CSV
+- `clozzet-backend/src/shop/reports/shop-reports.module.ts` — register ShopProduct + ShopSettings models
+- `clozzet-backend/src/shop/reports/shop-reports.controller.ts` — period params on summary + orders CSV; new low-stock-csv endpoint
+- `src/app/shop-admin/services/shop-admin.service.ts` — updated ShopReportSummary interface, ReportPeriod type, getReportSummary/getOrdersCsvUrl/getLowStockCsvUrl methods; removed duplicate updateSettings
+- `src/app/shop-admin/pages/shop-admin-reports/shop-admin-reports.component.ts` — period picker, DatePickerModule, download methods
+- `src/app/shop-admin/pages/shop-admin-reports/shop-admin-reports.component.html` — full reports UI
+- `src/app/shop-admin/pages/shop-admin-order-detail/shop-admin-order-detail.component.ts` — printSlip()
+- `src/app/shop-admin/pages/shop-admin-order-detail/shop-admin-order-detail.component.html` — Print slip button + hidden .packing-slip markup
+- `src/app/shop-admin/pages/shop-admin-order-detail/shop-admin-order-detail.component.scss` — print CSS (A5, hide non-slip content)
+- `src/assets/i18n/en.json` — reports period keys, AOV, MTO share, rev-by-category, top sizes/colors, low-stock, printSlip
+- `src/assets/i18n/am.json` — same in Armenian
+- `src/assets/i18n/ru.json` — same in Russian
+
+Manual test steps:
+1. `cd clozzet-backend && npx nest build` — exit 0.
+2. `npx ng build` — exit 0, no new errors.
+3. Start backend + Angular dev server. Log in as admin.
+4. **Customer emails**: Create an order through the storefront (or directly via API). In the admin order detail, change status → `paid`. The customer should receive a confirmation email in the order's language. Change status → `shipped` → customer gets a shipped email. For a pickup order, change status → `processing` → customer gets a "ready for pickup" email. Verify that email failures (e.g. invalid SMTP config) print a `WARN` log but do not throw or return an error response.
+5. **Reports period picker**: Go to `/shop-admin/reports`. The period dropdown shows Day/Week/Month/Custom. Switching periods re-fetches and updates all tables. Selecting "Custom" reveals two date pickers and an Apply button.
+6. **KPI cards**: Verify totalOrders, totalRevenue, AOV (= revenue / orders), and MTO share (= MTO lines / total lines as %) are displayed.
+7. **Revenue by category**: Table shows category name and revenue for the selected period. Unknown category shows "—".
+8. **Top sizes / colors**: Both tables populate from real order line data.
+9. **Low-stock table**: Variants with `stock > 0 && stock <= lowStockThreshold` appear. Download CSV → browser downloads a `.csv` file with the correct rows.
+10. **Orders CSV**: Click "Download orders CSV" → browser downloads with the period applied.
+11. **Packing slip**: Open an order detail page. Click "Print slip". The browser print dialog opens. Only the slip is visible — header, sidebar, and other page chrome are hidden. The slip shows order number, date, contact info, delivery info, all line items with color/size/qty/fulfilment, and the grand total. At A5 size it fits on one page for a typical order.

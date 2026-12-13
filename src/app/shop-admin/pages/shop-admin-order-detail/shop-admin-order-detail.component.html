@@ -24,6 +24,13 @@
     <div class="header-right">
       @if (order()) {
         <p-button
+          icon="pi pi-print"
+          [label]="'shopAdmin.orders.printSlip' | translate"
+          severity="secondary"
+          size="small"
+          (onClick)="printSlip()"
+        ></p-button>
+        <p-button
           icon="pi pi-pencil"
           [label]="'shopAdmin.orders.updateStatus' | translate"
           severity="primary"
@@ -166,6 +173,80 @@
           </ul>
         </div>
       </div>
+    </div>
+  }
+
+  <!-- Packing slip (hidden on screen, visible when printing) -->
+  @if (order(); as o) {
+    <div class="packing-slip" id="packing-slip">
+      <div class="slip-header">
+        <div class="slip-logo">CLOZZET</div>
+        <div class="slip-meta">
+          <strong>{{ o.orderNumber }}</strong><br>
+          {{ o.createdAt | date:'yyyy-MM-dd' }}
+        </div>
+      </div>
+
+      <div class="slip-section">
+        <div class="slip-block">
+          <div class="slip-block-title">{{ 'shopAdmin.orders.contactInfo' | translate }}</div>
+          <div>{{ o.contact?.firstName }} {{ o.contact?.lastName }}</div>
+          <div>{{ o.contact?.phone }}</div>
+          <div>{{ o.contact?.email }}</div>
+        </div>
+        <div class="slip-block">
+          <div class="slip-block-title">{{ 'shopAdmin.orders.deliveryInfo' | translate }}</div>
+          <div>{{ deliveryLabel(o.delivery?.method) }}</div>
+          @if (o.delivery?.region) { <div>{{ o.delivery?.region }}</div> }
+          @if (o.delivery?.city)   { <div>{{ o.delivery?.city }}</div> }
+          @if (o.delivery?.address){ <div>{{ o.delivery?.address }}</div> }
+        </div>
+      </div>
+
+      <table class="slip-table">
+        <thead>
+          <tr>
+            <th>{{ 'shopAdmin.orders.lineItems' | translate }}</th>
+            <th>Color / Size</th>
+            <th>Fulfilment</th>
+            <th style="text-align:right">Qty</th>
+            <th style="text-align:right">{{ 'shopAdmin.orders.total' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of o.lines; track line.sku) {
+            <tr>
+              <td>{{ line.productName?.hy || line.sku }}</td>
+              <td>{{ line.colorName?.hy || '—' }} / {{ line.size }}</td>
+              <td>{{ line.fulfilment }}</td>
+              <td style="text-align:right">{{ line.quantity }}</td>
+              <td style="text-align:right">{{ formatPrice(line.unitPrice * line.quantity) }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr class="slip-subtotal">
+            <td colspan="4">Subtotal</td>
+            <td style="text-align:right">{{ formatPrice(o.subtotal) }}</td>
+          </tr>
+          <tr>
+            <td colspan="4">Delivery</td>
+            <td style="text-align:right">{{ formatPrice(o.deliveryPrice) }}</td>
+          </tr>
+          @if (o.discountAmount > 0) {
+            <tr>
+              <td colspan="4">Discount{{ o.promoCode ? ' (' + o.promoCode + ')' : '' }}</td>
+              <td style="text-align:right">− {{ formatPrice(o.discountAmount) }}</td>
+            </tr>
+          }
+          <tr class="slip-total">
+            <td colspan="4"><strong>Total</strong></td>
+            <td style="text-align:right"><strong>{{ formatPrice(o.total) }}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="slip-footer">clozzet.am · +374 11 123 456</div>
     </div>
   }
 

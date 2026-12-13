@@ -357,6 +357,7 @@
       "refund": "Возврат",
       "confirmRefund": "Вернуть всю сумму заказа?",
       "refunded": "Заказ возвращён",
+      "printSlip": "Печать накладной",
       "saved": "Сохранено",
       "lineItems": "Позиции",
       "contactInfo": "Контакт",
@@ -457,15 +458,36 @@
       "title": "Отчёты",
       "totalOrders": "Всего заказов",
       "totalRevenue": "Общий доход",
+      "aov": "Средний чек",
+      "mtoShare": "Доля под заказ",
       "thisMonth": "в этом месяце",
-      "revenueByDay": "Доход по дням (последние 30 дней)",
+      "revenueByDay": "Доход за период",
       "ordersByStatus": "Заказы по статусам",
       "topProducts": "Топ товаров",
+      "revenueByCategory": "Доход по категориям",
+      "topSizes": "Топ размеров",
+      "topColors": "Топ цветов",
+      "lowStock": "Мало на складе",
+      "noLowStock": "Нет позиций с низким остатком",
       "downloadCsv": "Скачать CSV",
+      "downloadOrdersCsv": "Экспорт заказов CSV",
       "loading": "Загрузка…",
       "productName": "Товар",
+      "category": "Категория",
       "count": "Кол-во",
-      "revenue": "Доход"
+      "revenue": "Доход",
+      "size": "Размер",
+      "colorKey": "Ключ цвета",
+      "stock": "Остаток",
+      "period": {
+        "day": "Сегодня",
+        "week": "7 дней",
+        "month": "Этот месяц",
+        "custom": "Произвольный"
+      },
+      "from": "С",
+      "to": "По",
+      "apply": "Применить"
     }
   }
 }

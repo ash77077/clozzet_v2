@@ -186,6 +186,10 @@ export class ShopAdminOrderDetailComponent implements OnInit {
     });
   }
 
+  printSlip(): void {
+    window.print();
+  }
+
   back(): void {
     this.router.navigate(['/shop-admin/orders']);
   }

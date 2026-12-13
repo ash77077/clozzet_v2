@@ -311,19 +311,23 @@ export interface AdminPage {
 }
 
 // ─── Reports ───────────────────────────────────────────────────────────────
+export type ReportPeriod = 'day' | 'week' | 'month' | 'custom';
+
 export interface ShopReportSummary {
+  period: { from: string; to: string };
   totalOrders: number;
   totalRevenue: number;
+  aov: number;
+  mtoShare: number;
   ordersThisMonth: number;
   revenueThisMonth: number;
   ordersByStatus: { status: string; count: number }[];
   revenueByDay: { date: string; revenue: number }[];
-  topProducts: {
-    productId: string;
-    name: string;
-    count: number;
-    revenue: number;
-  }[];
+  topProducts: { productId: string; name: string; count: number; revenue: number }[];
+  revenueByCategory: { categoryId: string; name: string; revenue: number }[];
+  topSizes: { size: string; count: number }[];
+  topColors: { colorKey: string; count: number }[];
+  lowStockVariants: { productId: string; productName: string; sku: string; colorKey: string; size: string; stock: number }[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -545,11 +549,23 @@ export class ShopAdminService {
   }
 
   // ─── Reports ───────────────────────────────────────────────────────────
-  getReportSummary(): Observable<ShopReportSummary> {
-    return this.http.get<ShopReportSummary>(`${this.reportsUrl}/summary`);
+  getReportSummary(period: ReportPeriod = 'month', from?: string, to?: string): Observable<ShopReportSummary> {
+    let params = new HttpParams().set('period', period);
+    if (from) params = params.set('from', from);
+    if (to)   params = params.set('to', to);
+    return this.http.get<ShopReportSummary>(`${this.reportsUrl}/summary`, { params });
   }
 
-  getOrdersCsvUrl(): string {
-    return `${this.reportsUrl}/orders-csv`;
+  getOrdersCsvUrl(period?: ReportPeriod, from?: string, to?: string): string {
+    let url = `${this.reportsUrl}/orders-csv`;
+    const p: string[] = [];
+    if (period) p.push(`period=${period}`);
+    if (from)   p.push(`from=${encodeURIComponent(from)}`);
+    if (to)     p.push(`to=${encodeURIComponent(to)}`);
+    return p.length ? `${url}?${p.join('&')}` : url;
+  }
+
+  getLowStockCsvUrl(): string {
+    return `${this.reportsUrl}/low-stock-csv`;
   }
 }

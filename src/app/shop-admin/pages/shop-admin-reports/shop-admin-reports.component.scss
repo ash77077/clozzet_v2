@@ -33,5 +33,34 @@
 }
 
 .chart-wrap {
-  height: 320px;
+  height: 280px;
 }
+
+.period-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+
+  .editor-card-title { margin-bottom: 0; }
+}
+
+.exports-row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.price-cell { text-align: right; }
+
+.low-stock-row td { background: #fff7ed; }
+
+.muted { color: var(--p-text-muted-color, #6b7280); font-size: 0.875rem; }
