@@ -1,39 +1,42 @@
-:host {
-  display: block;
-}
+@use '../../styles/shared' as s;
+
+:host { display: block; }
 
 .checkout-page {
-  max-width: 1200px;
+  max-width: var(--max-w);
   margin: 0 auto;
-  padding: 48px 24px 96px;
+  padding: 32px var(--pad-x) clamp(80px, 9vw, 120px);
 }
 
 .checkout-title {
-  font-family: var(--shop-font-display);
-  font-weight: var(--shop-fw-page-h1);
-  font-size: var(--shop-text-page-h1);
-  line-height: 1.1;
-  margin: 0 0 32px;
-  color: var(--shop-ink);
+  @include s.display;
+  font-size: var(--text-page-h1);
+  margin: 0 0 40px;
+  color: var(--c-ink);
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Two-column layout
+// ─────────────────────────────────────────────────────────────────────────────
 .checkout-layout {
   display: grid;
   grid-template-columns: 1fr;
   gap: 32px;
+  align-items: start;
 
   @media (min-width: 900px) {
     grid-template-columns: 1fr 380px;
-    gap: 48px;
-    align-items: flex-start;
+    gap: 56px;
   }
 }
 
-// -------- Form sections --------
+// ─────────────────────────────────────────────────────────────────────────────
+// Form
+// ─────────────────────────────────────────────────────────────────────────────
 .checkout-form {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 40px;
 }
 
 .checkout-section {
@@ -42,15 +45,15 @@
   gap: 16px;
 
   h2 {
-    font-family: var(--shop-font-display);
-    font-weight: var(--shop-fw-h2);
-    font-size: var(--shop-text-h2);
+    font-size: var(--text-h2);
+    font-weight: 400;
+    letter-spacing: -0.01em;
     margin: 0;
-    color: var(--shop-ink);
+    color: var(--c-ink);
   }
 }
 
-// -------- Social buttons --------
+// ── Social buttons (feature-flagged) ────────────────────────────────────────
 .social-btns {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -62,24 +65,23 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  background: var(--shop-surface);
-  color: var(--shop-ink);
-  border: 1px solid var(--shop-line);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  border: 1px solid var(--c-line);
   font-size: 14px;
   letter-spacing: 0.04em;
-  cursor: pointer;
-  opacity: 0.55;
   cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .or-divider {
   text-align: center;
-  font-size: 13px;
-  color: var(--shop-muted);
+  font-size: var(--text-sm);
+  color: var(--c-muted);
   margin: 0;
 }
 
-// -------- Form fields --------
+// ── Form fields ──────────────────────────────────────────────────────────────
 .form-row-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -95,61 +97,56 @@
   flex-direction: column;
   gap: 6px;
 
-  // WCAG AA: labels must stay legible against the cream surface. Bumped to
-  // 14px and switched from `--shop-muted` (low contrast) to `--shop-ink`
-  // (near-black) so SR users AND sighted users get a readable label.
   label {
     font-size: 14px;
-    color: var(--shop-ink);
-    letter-spacing: 0.02em;
     font-weight: 500;
+    color: var(--c-ink);
   }
 
   input,
   select {
-    font-family: inherit;
+    @include s.input-base;
+    font-family: var(--font-stack);
     font-size: 15px;
-    color: var(--shop-ink);
-    padding: 10px 12px;
-    border: 1px solid var(--shop-line);
-    background: var(--shop-surface);
-    // Keyboard focus ring handled by `.shop-layout *:focus-visible`.
-    transition: border-color var(--shop-transition);
-    min-height: 44px;
 
     &:focus-visible {
-      border-color: var(--shop-ink);
+      outline: var(--focus-ring);
+      outline-offset: -1px;
     }
   }
 
   &.invalid {
     input,
     select {
-      border-color: var(--shop-tuf);
+      border-color: var(--c-accent);
+      outline-color: var(--c-accent);
     }
   }
 }
 
 .field-error {
-  font-size: 12px;
-  color: var(--shop-tuf);
+  font-size: var(--text-xs);
+  color: var(--c-accent);
 }
 
 .field-hint {
-  font-size: 12px;
-  color: var(--shop-muted);
+  font-size: var(--text-xs);
+  color: var(--c-muted);
 }
 
-// Phone input: fixed +374 prefix glued to the local-digits input
+// ── Phone group ──────────────────────────────────────────────────────────────
 .phone-input-group {
   display: flex;
   align-items: stretch;
-  border: 1px solid var(--shop-line);
-  background: var(--shop-surface);
-  transition: border-color var(--shop-transition);
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  transition: border-color var(--transition);
+  height: 52px;
 
   &:focus-within {
-    border-color: var(--shop-ink);
+    border-color: var(--c-ink);
+    outline: var(--focus-ring);
+    outline-offset: -1px;
   }
 
   .phone-prefix {
@@ -157,11 +154,12 @@
     align-items: center;
     padding: 0 12px;
     font-size: 15px;
-    color: var(--shop-ink);
-    background: var(--shop-surface-2);
-    border-right: 1px solid var(--shop-line);
+    color: var(--c-ink);
+    background: var(--c-card);
+    border-right: 1px solid var(--c-line);
     user-select: none;
     font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
   }
 
   input {
@@ -169,21 +167,20 @@
     min-width: 0;
     border: none;
     background: transparent;
-    min-height: 44px;
-    padding: 10px 12px;
+    padding: 0 12px;
     font-size: 15px;
-    color: var(--shop-ink);
-    // Keyboard focus ring is handled by the wrapping group's
-    // `:focus-within` + the global `.shop-layout *:focus-visible` rule.
+    color: var(--c-ink);
+    font-family: var(--font-stack);
     font-variant-numeric: tabular-nums;
+    outline: none;
   }
 }
 
 .form-field.invalid .phone-input-group {
-  border-color: var(--shop-tuf);
+  border-color: var(--c-accent);
 }
 
-// -------- Delivery options --------
+// ── Delivery cards ───────────────────────────────────────────────────────────
 .delivery-options {
   display: flex;
   flex-direction: column;
@@ -195,15 +192,16 @@
   align-items: center;
   gap: 16px;
   padding: 16px;
-  border: 1px solid var(--shop-line);
+  border: 1px solid var(--c-line);
   cursor: pointer;
-  background: var(--shop-surface);
+  background: var(--c-surface);
+  border-radius: var(--radius);
   transition:
-    border-color var(--shop-transition),
-    background var(--shop-transition);
+    border-color var(--transition),
+    background var(--transition);
 
   input[type='radio'] {
-    accent-color: var(--shop-ink);
+    accent-color: var(--c-ink);
     width: 18px;
     height: 18px;
     flex-shrink: 0;
@@ -212,26 +210,27 @@
   .delivery-name {
     flex: 1;
     font-size: 15px;
-    color: var(--shop-ink);
+    color: var(--c-ink);
   }
 
   .delivery-price {
     font-size: 15px;
     font-weight: 500;
-    color: var(--shop-ink);
+    color: var(--c-ink);
   }
 
   &.selected {
-    border-color: var(--shop-ink);
-    background: var(--shop-surface-2);
+    border-color: var(--c-ink);
+    background: var(--c-card);
   }
 }
 
-// -------- Payment card --------
+// ── Payment card ─────────────────────────────────────────────────────────────
 .payment-card {
   padding: 16px;
-  border: 1px solid var(--shop-ink);
-  background: var(--shop-surface-2);
+  border: 1px solid var(--c-ink);
+  background: var(--c-card);
+  border-radius: var(--radius);
   font-size: 15px;
   display: flex;
   align-items: center;
@@ -245,23 +244,26 @@
 }
 
 .payment-card-methods {
-  font-size: 13px;
-  color: var(--shop-muted);
+  font-size: var(--text-sm);
+  color: var(--c-muted);
   letter-spacing: 0.02em;
 }
 
 .payment-note {
-  font-size: 13px;
-  color: var(--shop-muted);
+  font-size: var(--text-sm);
+  color: var(--c-muted);
   margin: 0;
   line-height: 1.4;
 }
 
-// -------- Summary --------
+// ─────────────────────────────────────────────────────────────────────────────
+// Order summary
+// ─────────────────────────────────────────────────────────────────────────────
 .checkout-summary {
-  background: var(--shop-surface);
+  background: var(--c-surface);
   padding: 24px;
-  border: 1px solid var(--shop-line);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -269,27 +271,26 @@
 
   @media (min-width: 900px) {
     position: sticky;
-    top: 24px;
+    top: 80px;
   }
 
   h2 {
-    font-family: var(--shop-font-display);
-    font-weight: 400;
     font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
     margin: 0;
-    color: var(--shop-ink);
+    color: var(--c-ink);
   }
 }
 
 .summary-lines {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border-bottom: 1px solid var(--shop-line);
-  padding-bottom: 16px;
+  border-bottom: 1px solid var(--c-line);
 }
 
 .summary-line {
@@ -297,14 +298,14 @@
   grid-template-columns: 48px 1fr auto;
   gap: 12px;
   align-items: flex-start;
-  font-size: 13px;
+  font-size: var(--text-sm);
 
   img {
     width: 48px;
     height: 60px;
     object-fit: cover;
     display: block;
-    background: var(--shop-surface-2);
+    background: var(--c-card);
   }
 
   .summary-line-info {
@@ -320,44 +321,43 @@
   }
 
   .summary-line-qty {
-    color: var(--shop-muted);
-    font-size: 12px;
+    color: var(--c-muted);
+    font-size: var(--text-xs);
   }
 }
 
 .line-error {
-  color: var(--shop-tuf);
-  font-size: 12px;
+  color: var(--c-accent);
+  font-size: var(--text-xs);
   margin: 0;
 }
 
 .quote-errors {
-  border: 1px solid var(--shop-tuf);
-  background: color-mix(in srgb, var(--shop-tuf) 8%, transparent);
-  border-radius: 4px;
+  border: 1px solid var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent) 8%, transparent);
+  border-radius: var(--radius);
   padding: 12px 14px;
-  margin-top: 12px;
 }
 
 .quote-errors-title {
   font-weight: 600;
-  color: var(--shop-tuf);
+  color: var(--c-accent);
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .quote-errors-list {
   list-style: disc;
   margin: 0;
   padding-left: 18px;
-  font-size: 12px;
-  color: var(--shop-ink);
+  font-size: var(--text-xs);
+  color: var(--c-ink);
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-// -------- Promo --------
+// ── Promo row ────────────────────────────────────────────────────────────────
 .promo-row {
   display: flex;
   gap: 8px;
@@ -365,39 +365,46 @@
   input {
     flex: 1;
     min-width: 0;
-    font-family: inherit;
+    font-family: var(--font-stack);
     font-size: 14px;
     padding: 10px 12px;
-    border: 1px solid var(--shop-line);
-    background: var(--shop-surface);
-    color: var(--shop-ink);
-    // Keyboard focus ring handled by `.shop-layout *:focus-visible`.
+    border: 1px solid var(--c-line);
+    background: var(--c-surface);
+    color: var(--c-ink);
+    height: 44px;
 
     &:focus-visible {
-      border-color: var(--shop-ink);
+      outline: var(--focus-ring);
+      outline-offset: -1px;
     }
   }
 
   button {
-    background: var(--shop-ink);
-    color: var(--shop-surface);
+    background: var(--c-ink);
+    color: var(--c-bg);
     border: none;
-    font-size: 13px;
+    font-family: var(--font-stack);
+    font-size: var(--text-sm);
     padding: 0 16px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     cursor: pointer;
-    min-height: 40px;
-    transition: background var(--shop-transition);
+    min-height: 44px;
+    border-radius: var(--radius);
+    transition: background var(--transition);
 
-    &:hover,
+    @media (hover: hover) and (pointer: fine) {
+      &:hover { background: var(--c-accent); }
+    }
+
     &:focus-visible {
-      background: var(--shop-tuf);
+      outline: var(--focus-ring);
+      outline-offset: 2px;
     }
   }
 }
 
-// -------- Totals --------
+// ── Totals ───────────────────────────────────────────────────────────────────
 .summary-totals {
   display: flex;
   flex-direction: column;
@@ -409,49 +416,37 @@
   justify-content: space-between;
   align-items: baseline;
   font-size: 14px;
+  color: var(--c-ink);
 
   &.discount {
-    color: var(--shop-ok);
+    color: #2F6B3A;
   }
 
   &.grand {
     padding-top: 12px;
-    border-top: 1px solid var(--shop-line);
+    border-top: 1px solid var(--c-line);
     font-size: 17px;
     font-weight: 500;
-    color: var(--shop-ink);
   }
 }
 
 .mto-note {
-  font-size: 12px;
-  color: var(--shop-muted);
-  background: var(--shop-mto-bg);
+  font-size: var(--text-xs);
+  color: var(--c-muted);
+  background: #EDE0D0;
   padding: 10px 12px;
   margin: 0;
+  border-radius: var(--radius);
 }
 
-// -------- Pay button --------
-// Full-width at 48px only here (checkout); sentence case; no uppercase.
+// ── Pay button ───────────────────────────────────────────────────────────────
 .btn-pay {
+  @include s.btn-primary;
+  width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  height: 48px;
-  background: var(--shop-ink);
-  color: var(--shop-surface);
-  border: none;
-  font-size: var(--shop-btn-fs);
-  font-weight: var(--shop-btn-fw);
-  border-radius: var(--shop-btn-radius);
-  cursor: pointer;
-  transition: background var(--shop-transition);
-
-  &:hover:not(:disabled),
-  &:focus-visible {
-    background: var(--shop-tuf);
-  }
 
   &:disabled {
     opacity: 0.55;
@@ -463,18 +458,18 @@
   width: 16px;
   height: 16px;
   border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: var(--shop-surface);
+  border-top-color: var(--c-bg);
   border-radius: 50%;
   animation: btn-pay-spin 0.8s linear infinite;
   display: inline-block;
+  flex-shrink: 0;
 }
 
 @keyframes btn-pay-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  to { transform: rotate(360deg); }
 }
 
+// ── Skeleton ─────────────────────────────────────────────────────────────────
 .sr-only {
   position: absolute;
   width: 1px;
@@ -487,35 +482,25 @@
   border: 0;
 }
 
-// Skeleton shimmer used while the cart is rehydrating from localStorage
 .skeleton {
   display: inline-block;
   background: linear-gradient(
     90deg,
-    var(--shop-surface-2) 0%,
-    var(--shop-line) 50%,
-    var(--shop-surface-2) 100%
+    var(--c-card) 0%,
+    var(--c-line) 50%,
+    var(--c-card) 100%
   );
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.4s linear infinite;
-  border-radius: 3px;
+  border-radius: var(--radius);
   height: 14px;
   vertical-align: middle;
 }
 
-.skeleton--label {
-  width: 72px;
-}
-
-.skeleton--amount {
-  width: 80px;
-}
+.skeleton--label  { width: 72px; }
+.skeleton--amount { width: 80px; }
 
 @keyframes skeleton-shimmer {
-  0% {
-    background-position: 100% 0;
-  }
-  100% {
-    background-position: -100% 0;
-  }
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
 }

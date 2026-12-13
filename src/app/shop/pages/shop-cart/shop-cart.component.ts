@@ -34,7 +34,6 @@ import {
   standalone: true,
   imports: [
     CommonModule,
-    NgOptimizedImage,
     RouterLink,
     TranslateModule,
     ShopPriceComponent,

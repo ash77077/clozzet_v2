@@ -1,9 +1,13 @@
+@use '../../styles/shared' as s;
+
+:host { display: block; }
+
 .shop-not-found {
   min-height: 60vh;
   display: grid;
   place-items: center;
-  padding: 3rem 1.25rem 4rem;
-  color: var(--shop-ink, #111);
+  padding: clamp(60px, 8vw, 100px) var(--pad-x);
+  color: var(--c-ink);
 }
 
 .shop-not-found-inner {
@@ -12,41 +16,28 @@
 }
 
 .shop-not-found-eyebrow {
-  font-family: var(--shop-font-display, serif);
+  @include s.display;
   font-size: 3.5rem;
-  letter-spacing: -0.02em;
-  margin: 0;
-  color: var(--shop-accent, #c87b3a);
+  margin: 0 0 8px;
+  color: var(--c-accent);
 }
 
 .shop-not-found-title {
-  font-family: var(--shop-font-display, serif);
-  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
-  font-weight: 500;
-  margin: 0.25rem 0 1rem;
+  @include s.display;
+  font-size: clamp(28px, 3.5vw, 40px);
+  margin: 0 0 16px;
+  color: var(--c-ink);
 }
 
 .shop-not-found-message {
-  margin: 0 0 2rem;
-  color: var(--shop-ink-muted, #555);
-  line-height: 1.6;
+  margin: 0 0 32px;
+  color: var(--c-muted);
+  font-size: 15px;
+  line-height: var(--lh-base);
 }
 
 .shop-not-found-cta {
-  display: inline-block;
-  padding: 0.85rem 1.75rem;
-  border-radius: 999px;
-  background: var(--shop-ink, #111);
-  color: var(--shop-paper, #fff);
-  font-weight: 500;
+  @include s.btn-primary;
+  display: inline-flex;
   text-decoration: none;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.shop-not-found-cta:hover,
-.shop-not-found-cta:focus-visible {
-  transform: translateY(-1px);
-  // Don't suppress the focus ring — handled globally by
-  // `.shop-layout *:focus-visible`.
-  background: var(--shop-ink-hover, #000);
 }

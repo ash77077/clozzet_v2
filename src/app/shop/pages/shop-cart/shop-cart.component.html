@@ -24,7 +24,7 @@
             <div class="cart-line-image">
               @if (item.image?.url) {
                 <img
-                  [ngSrc]="item.image!.url"
+                  [src]="item.image!.url"
                   [alt]="loc(item.productName, lang)"
                   width="80"
                   height="100"
