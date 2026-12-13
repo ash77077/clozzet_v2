@@ -279,6 +279,22 @@
         <p class="mto-note">{{ 'shop.checkout.mtoNote' | translate }}</p>
       }
 
+      @if (hasQuoteErrors()) {
+        <div class="quote-errors" role="alert">
+          <p class="quote-errors-title">
+            {{ 'shop.checkout.unavailableItems' | translate }}
+          </p>
+          <ul class="quote-errors-list">
+            @for (line of brokenLines(); track line.sku) {
+              <li>
+                {{ line.sku }} —
+                {{ ('shop.checkout.lineErrors.' + line.error) | translate }}
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
       @if (submitError()) {
         <p class="line-error">{{ submitError() | translate }}</p>
       }
@@ -286,7 +302,7 @@
       <button
         type="button"
         (click)="submit()"
-        [disabled]="submitting() || !cartItems().length"
+        [disabled]="submitting() || !cartItems().length || hasQuoteErrors()"
         class="btn-pay"
       >
         @if (submitting()) {

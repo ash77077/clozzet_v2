@@ -76,6 +76,10 @@ export class ShopHeaderComponent {
     const q = this.searchQuery().trim();
     if (!q) return;
     this.closeSearch();
-    this.router.navigate(['/', this.lang(), 'shop'], { queryParams: { q } });
+    // Dedicated search page: renders the catalog with no category filter
+    // and lets the catalog read `q` from the URL.
+    this.router.navigate(['/', this.lang(), 'shop', 'search'], {
+      queryParams: { q },
+    });
   }
 }

@@ -3,7 +3,9 @@ import {
   Component,
   OnInit,
   PLATFORM_ID,
+  afterNextRender,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -22,6 +24,7 @@ import {
   cartItems,
   CartItem,
   cartCount,
+  loadCartFromStorage,
 } from '../../store/cart.store';
 import { loc } from '../../utils/localize';
 import { ShopPriceComponent } from '../../ui/shop-price/shop-price.component';
@@ -111,6 +114,8 @@ export class ShopCheckoutComponent implements OnInit {
   readonly submitting = signal(false);
   readonly lineErrors = signal<Record<string, string>>({});
   readonly submitError = signal<string>('');
+  /** `true` once we've attempted to rehydrate the cart from localStorage. */
+  readonly hydrated = signal(false);
 
   readonly hasMadeToOrder = computed(() => {
     const q = this.quote();
@@ -118,18 +123,47 @@ export class ShopCheckoutComponent implements OnInit {
     return q.lines.some((l) => !l.error && l.fulfilment === 'made_to_order');
   });
 
+  readonly hasQuoteErrors = computed(() => {
+    const q = this.quote();
+    if (!q) return false;
+    return q.lines.some((l) => !!l.error) || q.subtotal === 0;
+  });
+
+  readonly brokenLines = computed(() => {
+    const q = this.quote();
+    if (!q) return [];
+    return q.lines.filter((l) => !!l.error);
+  });
+
+  constructor() {
+    // Direct loads of /checkout can arrive before the header runs its own
+    // `loadCartFromStorage` inside afterNextRender. Run it ourselves and
+    // only decide what to do after hydration so a hard refresh doesn't
+    // bounce to /cart with a still-empty in-memory signal.
+    afterNextRender(() => {
+      loadCartFromStorage();
+      this.hydrated.set(true);
+    });
+
+    // Redirect only after hydration finishes AND the cart is still empty.
+    effect(() => {
+      if (!this.hydrated()) return;
+      if (!isPlatformBrowser(this.platformId)) return;
+      if (!this.cartItems().length) {
+        void this.router.navigate(['/', this.lang, 'shop', 'cart']);
+        return;
+      }
+      // We only need to run the quote once per hydration — runQuote is
+      // idempotent for a given deliveryMethod/promoCode so this is cheap.
+      if (!this.quote()) {
+        this.runQuote();
+      }
+    });
+  }
+
   ngOnInit(): void {
     // Private surface — crawlers should never index a checkout page.
     this.meta.updateTag({ name: 'robots', content: 'noindex,nofollow' });
-
-    // Cart state lives in localStorage so during SSR there are no items —
-    // only run the quote and the empty-cart redirect in the browser.
-    if (!isPlatformBrowser(this.platformId)) return;
-    if (!this.cartItems().length) {
-      void this.router.navigate(['/', this.lang, 'shop', 'cart']);
-      return;
-    }
-    this.runQuote();
   }
 
   onDeliveryChange(value: DeliveryMethod): void {

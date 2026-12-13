@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  afterNextRender,
   inject,
 } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
@@ -14,6 +15,7 @@ import {
   cartCount,
   cartItems,
   cartTotal,
+  loadCartFromStorage,
   removeFromCart,
   updateCartQuantity,
 } from '../../store/cart.store';
@@ -39,6 +41,13 @@ export class ShopCartComponent implements OnInit {
   private meta = inject(Meta);
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
+
+  constructor() {
+    // On a direct refresh the header hasn't run yet, so the cart signal is
+    // empty until we rehydrate from localStorage. `loadCartFromStorage` is
+    // idempotent, so calling it from multiple surfaces is safe.
+    afterNextRender(() => loadCartFromStorage());
+  }
 
   ngOnInit(): void {
     // Private surface — crawlers should never index a cart page.

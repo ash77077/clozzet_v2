@@ -127,6 +127,7 @@ export interface ProductFilters {
   page?: number;
   limit?: number;
   isNew?: boolean;
+  search?: string;
 }
 
 // ----- Checkout / Orders -----

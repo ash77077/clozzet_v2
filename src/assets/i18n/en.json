@@ -1834,7 +1834,9 @@
         "priceAsc": "Price ↑",
         "priceDesc": "Price ↓"
       },
-      "empty": "No products found"
+      "empty": "No products found",
+      "searchResults": "Results for \"{{q}}\"",
+      "noSearchResults": "No results found"
     },
     "services": {
       "courier": {
@@ -1945,7 +1947,8 @@
       "errors": {
         "lines": "Some items in your cart are no longer available. Please review and try again.",
         "generic": "Something went wrong. Please try again."
-      }
+      },
+      "unavailableItems": "Some items are no longer available"
     },
     "order": {
       "confirmed": "Order confirmed",

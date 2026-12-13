@@ -2,15 +2,26 @@
   <!-- BREADCRUMB -->
   <nav class="catalog-breadcrumb" aria-label="Breadcrumb">
     <a [routerLink]="'/' + lang + '/shop'">{{ 'shop.home.title' | translate }}</a>
-    <span aria-hidden="true"> / </span>
-    <span>{{ loc(category()?.name, lang) }}</span>
+    @if (searchQuery()) {
+      <span aria-hidden="true"> / </span>
+      <span>{{ 'shop.catalog.searchResults' | translate: { q: searchQuery() } }}</span>
+    } @else {
+      <span aria-hidden="true"> / </span>
+      <span>{{ loc(category()?.name, lang) }}</span>
+    }
   </nav>
 
-  <!-- CATEGORY HEADER -->
+  <!-- HEADER -->
   <div class="catalog-header">
-    <h1 class="catalog-title">{{ loc(category()?.name, lang) }}</h1>
-    @if (category()?.description) {
-      <p class="catalog-desc">{{ loc(category()!.description!, lang) }}</p>
+    @if (searchQuery()) {
+      <h1 class="catalog-title">
+        {{ 'shop.catalog.searchResults' | translate: { q: searchQuery() } }}
+      </h1>
+    } @else {
+      <h1 class="catalog-title">{{ loc(category()?.name, lang) }}</h1>
+      @if (category()?.description) {
+        <p class="catalog-desc">{{ loc(category()!.description!, lang) }}</p>
+      }
     }
   </div>
 

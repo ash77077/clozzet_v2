@@ -50,6 +50,7 @@ export class ShopCatalogComponent implements OnInit {
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
   readonly categorySlug = this.route.snapshot.paramMap.get('categorySlug') ?? '';
+  readonly searchQuery = signal<string>('');
 
   // Filter state (signals)
   readonly selectedSizes = signal<string[]>([]);
@@ -139,6 +140,9 @@ export class ShopCatalogComponent implements OnInit {
     const page = qp.get('page');
     if (page) this.currentPage.set(Number(page) || 1);
 
+    const q = qp.get('q');
+    if (q) this.searchQuery.set(q);
+
     this.loadProducts();
   }
 
@@ -147,13 +151,14 @@ export class ShopCatalogComponent implements OnInit {
     this.api
       .getProducts({
         lang: this.lang,
-        category: this.categorySlug,
+        category: this.categorySlug || undefined,
         size: this.selectedSizes().join(','),
         color: this.selectedColor(),
         availability: this.selectedAvailability(),
         sort: this.selectedSort(),
         page: this.currentPage(),
         limit: 24,
+        search: this.searchQuery() || undefined,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -183,12 +188,13 @@ export class ShopCatalogComponent implements OnInit {
   }
 
   private updateUrl(): void {
-    const qp: Record<string, string | string[]> = {};
+    const qp: Record<string, string | string[] | null> = {};
     if (this.selectedSizes().length) qp['size'] = this.selectedSizes();
     if (this.selectedColor()) qp['color'] = this.selectedColor();
     if (this.selectedAvailability()) qp['availability'] = this.selectedAvailability();
     if (this.selectedSort() !== 'newest') qp['sort'] = this.selectedSort();
     if (this.currentPage() > 1) qp['page'] = String(this.currentPage());
+    if (this.searchQuery()) qp['q'] = this.searchQuery();
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: qp,
@@ -238,13 +244,14 @@ export class ShopCatalogComponent implements OnInit {
     this.api
       .getProducts({
         lang: this.lang,
-        category: this.categorySlug,
+        category: this.categorySlug || undefined,
         size: this.selectedSizes().join(','),
         color: this.selectedColor(),
         availability: this.selectedAvailability(),
         sort: this.selectedSort(),
         page: this.currentPage(),
         limit: 24,
+        search: this.searchQuery() || undefined,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
