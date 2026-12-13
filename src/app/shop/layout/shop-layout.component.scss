@@ -41,4 +41,44 @@
 
 .shop-main {
   flex: 1;
+  // The main landmark receives focus via the skip link; suppress the
+  // programmatic focus outline so only the surrounding content shows it.
+  &:focus {
+    outline: none;
+  }
+}
+
+// Global focus ring for every interactive element inside the shop.
+// Keyboard-only (`:focus-visible`) so mouse clicks don't flash the ring.
+// `::ng-deep` pierces child-component view encapsulation so header,
+// footer, and page content all pick up the same ring — this file is the
+// only place the rule should live (scoped under `.shop-layout`).
+:host ::ng-deep .shop-layout *:focus-visible {
+  outline: 2px solid var(--shop-tuf, #C9654A);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+// Skip-to-content link — hidden off-screen until it receives focus.
+// Positioned absolute inside the relatively positioned layout.
+.shop-layout {
+  position: relative;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 9999;
+  background: var(--shop-tuf, #C9654A);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 0 0 4px 4px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:focus {
+    top: 0;
+  }
 }

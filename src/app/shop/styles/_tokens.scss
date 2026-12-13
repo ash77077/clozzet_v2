@@ -33,9 +33,11 @@
   --shop-focus: 2px solid var(--shop-tuf);
 
   // Font families — note the "Variable" suffix is required for packages
-  // from @fontsource-variable; Armenian fallbacks cover the hy locale.
-  --shop-font-display: 'Noto Serif Display Variable', 'Noto Serif Display',
-                       'Noto Serif Armenian', 'Noto Serif', serif;
-  --shop-font-ui:      'Inter Tight Variable', 'Inter Tight',
-                       'Noto Sans Armenian', 'Noto Sans', 'Inter', sans-serif;
+  // from @fontsource-variable. Armenian fonts are listed before the Latin
+  // fallbacks and system fonts so hy content renders in the correct script
+  // without mixing — browsers pick the first family that carries the glyph.
+  --shop-font-display: 'Noto Serif Armenian', 'Noto Serif Display Variable',
+                       'Noto Serif Display', 'Noto Serif', serif;
+  --shop-font-ui:      'Noto Sans Armenian', 'Inter Tight Variable',
+                       'Inter Tight', 'Noto Sans', 'Inter', sans-serif;
 }

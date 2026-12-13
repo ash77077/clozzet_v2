@@ -42,7 +42,7 @@
     border: 1px solid #d1d5db;
     border-radius: 8px;
     font-size: 15px;
-    outline: none;
+    // Keyboard focus ring handled by `.shop-layout *:focus-visible`.
     transition: border-color 0.15s;
 
     &:focus { border-color: var(--shop-tuf, #1a1a1a); }
