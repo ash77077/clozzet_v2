@@ -15,7 +15,7 @@ type Availability =
 @Component({
   selector: 'app-shop-product-card',
   standalone: true,
-  imports: [RouterLink, NgOptimizedImage, TranslateModule, ShopPriceComponent],
+  imports: [RouterLink, TranslateModule, ShopPriceComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shop-product-card.component.html',
   styleUrls: ['./shop-product-card.component.scss'],

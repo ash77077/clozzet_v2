@@ -65,16 +65,17 @@
 @if (categories().length > 0) {
   <section class="home-categories" aria-label="{{ 'shop.home.shopByCategory' | translate }}">
     <div class="home-section-inner">
-      <h2 class="home-section-h2">{{ 'shop.home.shopByCategory' | translate }}</h2>
-      <ul class="home-cat-list" role="list">
+      <h2 class="home-cat-h2">{{ 'shop.home.shopByCategory' | translate }}</h2>
+      <ul class="home-cat-grid" role="list">
         @for (cat of categories(); track cat._id) {
           <li class="home-cat-item">
             <a class="home-cat-link"
                [routerLink]="'/' + lang + '/shop/' + cat.slug">
               <span class="home-cat-name">{{ cat.name }}</span>
-              <svg class="home-cat-arrow" width="20" height="20" viewBox="0 0 24 24"
-                   fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6"/>
+              <svg class="home-cat-arrow" width="18" height="18" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
               </svg>
             </a>
           </li>

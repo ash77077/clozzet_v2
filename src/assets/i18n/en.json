@@ -1816,10 +1816,17 @@
         "instagramUrl": "https://www.instagram.com/clozzet",
         "phoneLabel": "Phone",
         "emailLabel": "Email",
-        "instagramLabel": "Instagram"
+        "instagramLabel": "Instagram",
+        "facebookUrl": "https://www.facebook.com/clozzet",
+        "facebook": "Facebook",
+        "facebookLabel": "Facebook",
+        "telegramUrl": "https://t.me/clozzet",
+        "telegram": "Telegram",
+        "telegramLabel": "Telegram"
       },
       "payment": "Payment via ACBA Bank card",
-      "blurb": "Thoughtfully designed basics, cut and sewn in Yerevan. A short letter once a season about new products."
+      "blurb": "Thoughtfully designed basics, cut and sewn in Yerevan. A short letter once a season about new products.",
+      "blurbShort": "Considered basics, cut and sewn in Yerevan. One short letter each season when new pieces arrive."
     },
     "home": {
       "title": "Shop",
@@ -1864,8 +1871,9 @@
       "filters": {
         "label": "Filters",
         "mobileHint": "Select filters and tap Show results",
+        "category": "Category",
         "size": "Size",
-        "color": "Color",
+        "color": "Colour",
         "availability": "Availability",
         "price": "Price",
         "all": "All",
@@ -1891,7 +1899,7 @@
       "emptyHint": "Try removing the colour or size.",
       "clearFilters": "Clear filters",
       "removeFilter": "Remove filter: ",
-      "allProducts": "All products"
+      "allProducts": "Shop all"
     },
     "services": {
       "courier": {
@@ -2117,7 +2125,7 @@
       "details": "Details",
       "compositionCare": "Composition and care",
       "deliveryReturns": "Delivery and returns",
-      "deliveryLine": "Yerevan: {{a}} days, regions: {{b}} days",
+      "deliveryLine": "Delivered in Yerevan in {{a}} days, regions in {{b}} days",
       "madeToOrderStatus": "Can be made to order in {{days}} working days",
       "inStock": "In stock",
       "onlyLeft": "{{n}} left",

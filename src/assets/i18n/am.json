@@ -1666,7 +1666,7 @@
         "sizeBreakdown": "ՉԱՓԵՐԻ ԲԱՇԽՈՒՄ"
       },
       "summary": {
-        "subtotal": "Ենթագումար",
+        "subtotal": "Գումար",
         "discount": "Զեղչ",
         "total": "Ընդամենը վճարման"
       },
@@ -1747,10 +1747,17 @@
         "instagramUrl": "https://www.instagram.com/clozzet",
         "phoneLabel": "Հեռախոս",
         "emailLabel": "Էլ. փոստ",
-        "instagramLabel": "Instagram"
+        "instagramLabel": "Instagram",
+        "facebookUrl": "https://www.facebook.com/clozzet",
+        "facebook": "Facebook",
+        "facebookLabel": "Facebook",
+        "telegramUrl": "https://t.me/clozzet",
+        "telegram": "Telegram",
+        "telegramLabel": "Telegram"
       },
       "payment": "Վճարում՝ ACBA բանկի քարտով",
-      "blurb": "Խնամքով մտածված հիմնական հագուստ՝ կտրված և կարված Երևանում։ Սեզոնը մեկ անգամ կարճ նամակ՝ նոր ապրանքների մասին։"
+      "blurb": "Խնամքով մտածված հիմնական հագուստ՝ կտրված և կարված Երևանում։ Սեզոնը մեկ անգամ կարճ նամակ՝ նոր ապրանքների մասին։",
+      "blurbShort": "Հիմնական հագուստ՝ կտրված և կարված Երևանում։ Կարճ նամակ՝ ամեն սեզոն, երբ նոր ապրանքներ հայտնվեն։"
     },
     "home": {
       "title": "Խանութ",
@@ -1795,6 +1802,7 @@
       "filters": {
         "label": "Ֆիլտրեր",
         "mobileHint": "Ընտրեք ֆիլտրերը և սեղմեք Ցուցադրել",
+        "category": "Կատեգորիա",
         "size": "Չափս",
         "color": "Գույն",
         "availability": "Հասանելիություն",
@@ -1877,7 +1885,7 @@
     "cart": {
       "title": "Զամբյուղ",
       "empty": "Զամբյուղը դատարկ է",
-      "subtotal": "Ենթագումար",
+      "subtotal": "Գումար",
       "delivery": "Առաքում",
       "deliveryNote": "Առաքման արժեքը հաշվարկվում է ձևակերպման ժամանակ",
       "freeDeliveryProgress": "Անվճար առաքումից՝ {{remaining}} ֏ հեռու",
@@ -2059,7 +2067,7 @@
       "title": "Քո զամբյուղը",
       "freeDeliveryProgress": "Ավելացրու ևս {{amount}}՝ Երևանում անվճար առաքման համար",
       "freeDeliveryUnlocked": "Պատվերդ Երևանում կառաքվի անվճար",
-      "subtotal": "Ենթագումար",
+      "subtotal": "Գումար",
       "shippingNote": "Առաքման արժեքը կհաշվարկվի պատվերը ձևակերպելիս։",
       "checkout": "Ձևակերպել պատվերը",
       "continueShopping": "Շարունակել գնումները",

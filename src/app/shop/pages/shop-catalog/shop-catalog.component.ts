@@ -64,6 +64,7 @@ export class ShopCatalogComponent implements OnInit {
   readonly selectedSizes = signal<string[]>([]);
   readonly selectedColor = signal<string>('');
   readonly selectedAvailability = signal<string>('');
+  readonly selectedCategories = signal<string[]>([]);
   readonly selectedSort = signal<SortKey>('newest');
   readonly currentPage = signal(1);
   readonly mobileFiltersOpen = signal(false);
@@ -101,6 +102,13 @@ export class ShopCatalogComponent implements OnInit {
 
   readonly activeFilters = computed<ActiveFilterChip[]>(() => {
     const chips: ActiveFilterChip[] = [];
+    this.selectedCategories().forEach(slug => {
+      const cat = this.categories().find(c => c.slug === slug);
+      chips.push({
+        label: cat ? loc(cat.name, this.lang) : slug,
+        remove: () => this.removeCategory(slug),
+      });
+    });
     this.selectedSizes().forEach(s =>
       chips.push({ label: s, remove: () => this.removeSize(s) }),
     );
@@ -202,10 +210,11 @@ export class ShopCatalogComponent implements OnInit {
 
   loadProducts(): void {
     this.loading.set(true);
+    const cats = this.selectedCategories();
     this.api
       .getProducts({
         lang: this.lang,
-        category: this.categorySlug || undefined,
+        category: this.categorySlug || (cats.length === 1 ? cats[0] : undefined),
         size: this.selectedSizes().join(','),
         color: this.selectedColor(),
         availability: this.selectedAvailability(),
@@ -309,10 +318,11 @@ export class ShopCatalogComponent implements OnInit {
     if (this.currentPage() >= this.totalPages()) return;
     this.currentPage.update(p => p + 1);
     this.loading.set(true);
+    const cats = this.selectedCategories();
     this.api
       .getProducts({
         lang: this.lang,
-        category: this.categorySlug || undefined,
+        category: this.categorySlug || (cats.length === 1 ? cats[0] : undefined),
         size: this.selectedSizes().join(','),
         color: this.selectedColor(),
         availability: this.selectedAvailability(),
@@ -334,10 +344,26 @@ export class ShopCatalogComponent implements OnInit {
       });
   }
 
+  toggleCategory(slug: string): void {
+    const current = this.selectedCategories();
+    this.selectedCategories.set(
+      current.includes(slug) ? current.filter(s => s !== slug) : [...current, slug],
+    );
+    this.currentPage.set(1);
+    this.loadProducts();
+  }
+
+  removeCategory(slug: string): void {
+    this.selectedCategories.update(s => s.filter(x => x !== slug));
+    this.currentPage.set(1);
+    this.loadProducts();
+  }
+
   clearFilters(): void {
     this.selectedSizes.set([]);
     this.selectedColor.set('');
     this.selectedAvailability.set('');
+    this.selectedCategories.set([]);
     this.selectedSort.set('newest');
     this.currentPage.set(1);
     this.loadProducts();

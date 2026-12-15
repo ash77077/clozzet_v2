@@ -338,7 +338,7 @@
 .size-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  gap: 8px;
 
   @media (max-width: 600px) {
     grid-template-columns: repeat(4, 1fr);
@@ -361,7 +361,7 @@
   transition: background var(--transition), border-color var(--transition), color var(--transition);
   gap: 2px;
 
-  .chip-label { font-size: 13px; font-weight: 500; line-height: 1.1; }
+  .chip-label { font-size: 14px; font-weight: 400; line-height: 1.1; }
   .chip-mto   { font-size: 10px; color: var(--c-muted); letter-spacing: .04em; }
 
   @media (hover: hover) and (pointer: fine) {

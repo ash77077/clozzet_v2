@@ -63,35 +63,101 @@
   border: none;
   padding: 0;
   margin: 0;
-  border-top: 1px solid var(--c-ink);
+  border-top: 1px solid var(--c-line);
+
+  &--first {
+    border-top-color: var(--c-ink);
+  }
 
   & + .filter-fieldset {
     margin-top: 0;
   }
 }
 
-.filter-legend {
-  font-size: var(--text-sm);
-  color: var(--c-muted);
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  padding: 14px 0 12px;
-  width: 100%;
+// Category checkbox list
+.filter-category-list {
+  display: flex;
+  flex-direction: column;
+  clear: both;
+  padding-bottom: 4px;
 }
 
-// Size chips
-.filter-chips {
+.filter-cat-btn {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font-size: 15px;
+  font-family: var(--font-stack);
+  cursor: pointer;
+  color: var(--c-ink);
+  width: 100%;
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+.filter-cat-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.filter-cat-check {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--c-ink);
+  border-radius: 2px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: transparent;
+  transition: background var(--transition), border-color var(--transition);
+
+  svg {
+    color: var(--c-bg);
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+
+  &.checked {
+    background: var(--c-ink);
+
+    svg { opacity: 1; }
+  }
+}
+
+.filter-legend {
+  font-size: 13px;
+  color: var(--c-muted);
+  font-weight: 400;
+  float: left;
+  width: 100%;
+  padding: 18px 0 10px;
+  margin-bottom: 0;
+}
+
+// Size chips (4-column grid per design)
+.filter-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
-  padding-bottom: 20px;
+  padding-bottom: 24px;
+  clear: both;
 }
 
 .size-chip {
-  min-width: 44px;
   height: 44px;
-  padding: 0 12px;
-  background: var(--c-surface);
+  padding: 0;
+  background: transparent;
   border: 1px solid var(--c-line);
   border-radius: var(--radius);
   font-family: var(--font-stack);
@@ -112,37 +178,36 @@
   }
 }
 
-// Color swatches
+// Color swatches (circles only, no text labels per design)
 .filter-colors {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 10px;
-  padding-bottom: 20px;
+  padding-bottom: 24px;
+  clear: both;
 }
 
 .filter-color-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
+  display: contents;
 }
 
 .filter-swatch {
-  width: 20px;
-  height: 20px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(29, 28, 26, .2);
+  box-shadow: rgba(29, 28, 26, 0.2) 0 0 0 1px inset;
   flex-shrink: 0;
   display: block;
+  cursor: pointer;
+  border: 0;
 
   &.active {
-    box-shadow: 0 0 0 3px var(--c-bg), 0 0 0 4px var(--c-ink);
+    box-shadow: 0 0 0 3px var(--c-bg), 0 0 0 5px var(--c-ink);
   }
 }
 
 .filter-color-name {
-  font-size: 14px;
-  color: var(--c-ink);
+  display: none;
 }
 
 // Availability radios
@@ -150,7 +215,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-bottom: 20px;
+  padding-bottom: 24px;
+  clear: both;
 }
 
 .filter-radio-item {
@@ -297,6 +363,13 @@
 .sort-wrap {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
+}
+
+.sort-label {
+  font-size: 13px;
+  color: var(--c-muted);
+  white-space: nowrap;
 }
 
 .sort-select {

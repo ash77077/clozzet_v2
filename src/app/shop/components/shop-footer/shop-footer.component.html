@@ -7,13 +7,14 @@
       <!-- Brand block: wordmark + blurb + newsletter -->
       <div class="shop-footer-brand">
         <a [routerLink]="'/' + lang + '/shop'" class="shop-footer-wordmark">CLOZZET</a>
-        <p class="shop-footer-blurb">{{ 'shop.footer.blurb' | translate }}</p>
+        <p class="shop-footer-blurb">{{ 'shop.footer.blurbShort' | translate }}</p>
         <form class="shop-footer-newsletter-form" (submit)="$event.preventDefault()">
+          <label class="sr-only" for="ft-email">{{ 'shop.footer.newsletter.placeholder' | translate }}</label>
           <input
+            id="ft-email"
             type="email"
             class="shop-footer-newsletter-input"
             [placeholder]="'shop.footer.newsletter.placeholder' | translate"
-            [attr.aria-label]="'shop.footer.newsletter.placeholder' | translate"
           />
           <button type="submit" class="shop-footer-newsletter-btn">
             {{ 'shop.footer.newsletter.cta' | translate }}
@@ -21,16 +22,25 @@
         </form>
       </div>
 
-      <!-- 3 link columns -->
+      <!-- 3 link columns: SHOP / HELP / CLOZZET -->
       <div class="shop-footer-cols">
 
-        <!-- SHOP column -->
+        <!-- SHOP column: category links -->
         <nav class="shop-footer-col" [attr.aria-label]="'shop.footer.cols.shop' | translate">
           <p class="shop-footer-col-title">{{ 'shop.footer.cols.shop' | translate }}</p>
           <div class="shop-footer-links">
-            <a [routerLink]="'/' + lang + '/shop'" class="shop-footer-link">
-              {{ 'shop.footer.links.shop' | translate }}
-            </a>
+            @for (cat of categories(); track cat._id) {
+              <a [routerLink]="'/' + lang + '/shop/' + cat.slug" class="shop-footer-link">
+                {{ cat.name }}
+              </a>
+            }
+          </div>
+        </nav>
+
+        <!-- HELP column -->
+        <nav class="shop-footer-col" [attr.aria-label]="'shop.footer.cols.help' | translate">
+          <p class="shop-footer-col-title">{{ 'shop.footer.cols.help' | translate }}</p>
+          <div class="shop-footer-links">
             <a [routerLink]="'/' + lang + '/shop/page/size-guide'" class="shop-footer-link">
               {{ 'shop.footer.links.sizeGuide' | translate }}
             </a>
@@ -65,40 +75,37 @@
           </div>
         </nav>
 
-        <!-- Contact / social -->
-        <div class="shop-footer-col">
-          <p class="shop-footer-col-title">{{ 'shop.footer.contact.title' | translate }}</p>
-          <div class="shop-footer-links">
-            <a [href]="'tel:' + ('shop.footer.contact.phone' | translate)"
-               class="shop-footer-link"
-               [attr.aria-label]="'shop.footer.contact.phoneLabel' | translate">
-              {{ 'shop.footer.contact.phone' | translate }}
-            </a>
-            <a [href]="'mailto:' + ('shop.footer.contact.email' | translate)"
-               class="shop-footer-link"
-               [attr.aria-label]="'shop.footer.contact.emailLabel' | translate">
-              {{ 'shop.footer.contact.email' | translate }}
-            </a>
-            <a [href]="'shop.footer.contact.instagramUrl' | translate"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="shop-footer-link"
-               [attr.aria-label]="'shop.footer.contact.instagramLabel' | translate">
-              {{ 'shop.footer.contact.instagram' | translate }}
-            </a>
-          </div>
-        </div>
-
       </div>
     </div>
 
     <!-- Divider -->
     <div class="shop-footer-divider" aria-hidden="true"></div>
 
-    <!-- Bottom row: © + payment note -->
+    <!-- Bottom row: © + social links -->
     <div class="shop-footer-bottom">
-      <p class="shop-footer-copy">© {{ currentYear }} Clozzet</p>
-      <p class="shop-footer-payment">{{ 'shop.footer.payment' | translate }}</p>
+      <p class="shop-footer-copy">© {{ currentYear }} Clozzet, Yerevan</p>
+      <div class="shop-footer-social">
+        <a [href]="'shop.footer.contact.instagramUrl' | translate"
+           target="_blank" rel="noopener noreferrer"
+           class="shop-footer-social-link"
+           [attr.aria-label]="'shop.footer.contact.instagramLabel' | translate">
+          {{ 'shop.footer.contact.instagram' | translate }}
+        </a>
+        <span class="shop-footer-social-sep" aria-hidden="true">·</span>
+        <a [href]="'shop.footer.contact.facebookUrl' | translate"
+           target="_blank" rel="noopener noreferrer"
+           class="shop-footer-social-link"
+           [attr.aria-label]="'shop.footer.contact.facebookLabel' | translate">
+          {{ 'shop.footer.contact.facebook' | translate }}
+        </a>
+        <span class="shop-footer-social-sep" aria-hidden="true">·</span>
+        <a [href]="'shop.footer.contact.telegramUrl' | translate"
+           target="_blank" rel="noopener noreferrer"
+           class="shop-footer-social-link"
+           [attr.aria-label]="'shop.footer.contact.telegramLabel' | translate">
+          {{ 'shop.footer.contact.telegram' | translate }}
+        </a>
+      </div>
     </div>
 
   </div>

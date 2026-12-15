@@ -31,6 +31,33 @@
     <aside class="catalog-filters" aria-label="{{ 'shop.catalog.filters.label' | translate }}">
       <h2 class="sr-only">{{ 'shop.catalog.filters.label' | translate }}</h2>
 
+      @if (!categorySlug && categories().length > 0) {
+        <fieldset class="filter-fieldset filter-fieldset--first">
+          <legend class="filter-legend">{{ 'shop.catalog.filters.category' | translate }}</legend>
+          <div class="filter-category-list">
+            @for (cat of categories(); track cat._id) {
+              <button class="filter-cat-btn"
+                      type="button"
+                      [attr.aria-pressed]="selectedCategories().includes(cat.slug)"
+                      (click)="toggleCategory(cat.slug)">
+                <span class="filter-cat-left">
+                  <span class="filter-cat-check"
+                        [class.checked]="selectedCategories().includes(cat.slug)"
+                        aria-hidden="true">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5"
+                         stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 6 9 17l-5-5"/>
+                    </svg>
+                  </span>
+                  <span>{{ loc(cat.name, lang) }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </fieldset>
+      }
+
       @if (availableSizes().length > 0) {
         <fieldset class="filter-fieldset">
           <legend class="filter-legend">{{ 'shop.catalog.filters.size' | translate }}</legend>
@@ -138,7 +165,7 @@
             {{ productsCountKey() | translate: { count: total() } }}
           </span>
           <label class="sort-wrap">
-            <span class="sr-only">{{ 'shop.catalog.sortLabel' | translate }}</span>
+            <span class="sort-label">{{ 'shop.catalog.sortLabel' | translate }}</span>
             <select class="sort-select"
                     [value]="selectedSort()"
                     (change)="onSortChange($event)"
@@ -232,6 +259,31 @@
       </div>
 
       <div class="mobile-filters-body">
+        @if (!categorySlug && categories().length > 0) {
+          <fieldset class="filter-fieldset filter-fieldset--first">
+            <legend class="filter-legend">{{ 'shop.catalog.filters.category' | translate }}</legend>
+            <div class="filter-category-list">
+              @for (cat of categories(); track cat._id) {
+                <button class="filter-cat-btn"
+                        type="button"
+                        [attr.aria-pressed]="selectedCategories().includes(cat.slug)"
+                        (click)="toggleCategory(cat.slug)">
+                  <span class="filter-cat-check"
+                        [class.checked]="selectedCategories().includes(cat.slug)"
+                        aria-hidden="true">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5"
+                         stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 6 9 17l-5-5"/>
+                    </svg>
+                  </span>
+                  <span>{{ loc(cat.name, lang) }}</span>
+                </button>
+              }
+            </div>
+          </fieldset>
+        }
+
         @if (availableSizes().length > 0) {
           <fieldset class="filter-fieldset">
             <legend class="filter-legend">{{ 'shop.catalog.filters.size' | translate }}</legend>
