@@ -1,47 +1,43 @@
-:host {
-  display: block;
-}
+@use '../../styles/shared' as s;
+
+:host { display: block; }
 
 .order-page {
-  max-width: 820px;
+  max-width: var(--max-w);
   margin: 0 auto;
-  padding: 48px 24px 96px;
+  padding: 32px var(--pad-x) clamp(80px, 9vw, 120px);
   display: flex;
   flex-direction: column;
   gap: 48px;
 }
 
-// -------- State block (paid / pending / failed / loading) --------
+// ── State block (paid / pending / failed / loading) ───────────────────────────
 .order-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 16px;
+  padding-top: 16px;
 
   h1 {
-    font-family: var(--shop-font-display);
-    font-weight: 400;
-    font-size: 36px;
+    @include s.display;
+    font-size: clamp(28px, 3.5vw, 40px);
     margin: 0;
-    color: var(--shop-ink);
+    color: var(--c-ink);
   }
 
   .order-number {
-    font-size: 14px;
-    color: var(--shop-muted);
+    font-size: var(--text-sm);
+    color: var(--c-muted);
     margin: 0;
     letter-spacing: 0.04em;
   }
 
   .order-thanks {
     font-size: 16px;
-    color: var(--shop-ink);
+    color: var(--c-ink);
     margin: 0;
-  }
-
-  &.success {
-    padding-top: 16px;
   }
 }
 
@@ -54,59 +50,50 @@
   justify-content: center;
   font-size: 32px;
   font-weight: 500;
-  color: var(--shop-surface);
+  color: var(--c-surface);
 
-  &.ok {
-    background: var(--shop-ok);
-  }
-
-  &.error {
-    background: var(--shop-tuf);
-  }
+  &.ok    { background: var(--c-ok); }
+  &.error { background: var(--c-accent); }
 }
 
 .state-spinner {
   width: 48px;
   height: 48px;
-  border: 3px solid var(--shop-line);
-  border-top-color: var(--shop-ink);
+  border: 3px solid var(--c-line);
+  border-top-color: var(--c-ink);
   border-radius: 50%;
-  animation: spin 1s linear infinite;
+  animation: order-spin 1s linear infinite;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
+@keyframes order-spin { to { transform: rotate(360deg); } }
 
-// -------- Summary --------
+// ── Order summary card ────────────────────────────────────────────────────────
 .order-summary {
-  background: var(--shop-surface);
+  background: var(--c-surface);
   padding: 24px;
-  border: 1px solid var(--shop-line);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
   display: flex;
   flex-direction: column;
   gap: 16px;
 
   h2 {
-    font-family: var(--shop-font-display);
-    font-weight: 400;
     font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
     margin: 0;
-    color: var(--shop-ink);
+    color: var(--c-ink);
   }
 }
 
 .order-lines {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0 16px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  border-bottom: 1px solid var(--shop-line);
-  padding-bottom: 16px;
+  border-bottom: 1px solid var(--c-line);
 }
 
 .order-line {
@@ -115,12 +102,14 @@
   gap: 12px;
   align-items: flex-start;
   font-size: 14px;
+  color: var(--c-ink);
 
   img {
     width: 64px;
     height: 80px;
     object-fit: cover;
-    background: var(--shop-surface-2);
+    background: var(--c-card);
+    display: block;
   }
 
   .order-line-info {
@@ -138,8 +127,8 @@
 
   .order-line-meta {
     margin: 0;
-    font-size: 12px;
-    color: var(--shop-muted);
+    font-size: var(--text-xs);
+    color: var(--c-muted);
   }
 }
 
@@ -154,20 +143,19 @@
   justify-content: space-between;
   align-items: baseline;
   font-size: 14px;
+  color: var(--c-ink);
 
-  &.discount {
-    color: var(--shop-ok);
-  }
+  &.discount { color: var(--c-ok); }
 
   &.grand {
     padding-top: 12px;
-    border-top: 1px solid var(--shop-line);
+    border-top: 1px solid var(--c-line);
     font-size: 18px;
     font-weight: 500;
   }
 }
 
-// -------- Info cards --------
+// ── Info cards ────────────────────────────────────────────────────────────────
 .order-info-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -179,61 +167,54 @@
 }
 
 .info-card {
-  background: var(--shop-surface);
-  border: 1px solid var(--shop-line);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
   padding: 16px;
 
   h3 {
-    font-family: var(--shop-font-display);
-    font-weight: 400;
     font-size: 16px;
+    font-weight: 500;
     margin: 0 0 8px;
-    color: var(--shop-ink);
+    color: var(--c-ink);
   }
 
   p {
     margin: 0;
     font-size: 14px;
-    color: var(--shop-ink);
+    color: var(--c-ink);
     line-height: 1.4;
   }
 }
 
-// -------- CTA buttons --------
+// ── CTA buttons ───────────────────────────────────────────────────────────────
 .order-cta-row {
   display: flex;
   justify-content: center;
 }
 
 .btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 28px;
-  background: var(--shop-ink);
-  color: var(--shop-surface);
-  border: none;
-  font-size: 14px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
+  @include s.btn-primary;
   text-decoration: none;
-  transition: background var(--shop-transition);
-
-  &:hover,
-  &:focus-visible {
-    background: var(--shop-tuf);
-  }
 }
 
 .btn-link {
-  font-size: 13px;
-  color: var(--shop-muted);
+  font-size: var(--text-sm);
+  color: var(--c-muted);
   text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-stack);
+  padding: 0;
 
-  &:hover,
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { color: var(--c-ink); }
+  }
+
   &:focus-visible {
-    color: var(--shop-ink);
+    outline: var(--focus-ring);
+    outline-offset: 2px;
   }
 }

@@ -15,6 +15,11 @@
   --c-footer-muted: #A8A298;   // footer secondary text (lighter: #C9C3B8)
   --c-accent:       #6E2E2A;   // hover of primary btn, link hover, focus ring,
                                // selection bg, cart badge, progress bar
+  --c-ok:           #2F6B3A;   // success / in-stock green
+  --c-ok-bg:        #E8EDE0;   // success bg tint
+  --c-mto-bg:       #EDE0D0;   // made-to-order bg tint
+  --c-warn-bg:      #FDF3DC;   // warning bg tint
+  --c-warn-border:  #C07C2A;   // warning border
 
   // ── Layout ────────────────────────────────────────────────────────────────
   --radius:   2px;

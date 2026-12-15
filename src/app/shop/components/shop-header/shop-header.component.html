@@ -27,21 +27,23 @@
         </button>
 
         <!-- Category nav — desktop -->
-        @if (categories().length > 0) {
-          <nav class="shop-cat-nav" [attr.aria-label]="'shop.nav.categories' | translate">
-            @for (cat of categories(); track cat._id) {
-              <a class="shop-cat-nav-link"
-                 [routerLink]="'/' + lang() + '/shop/' + cat.slug">
-                {{ cat.name }}
-              </a>
-            }
-            <a class="shop-cat-nav-link shop-cat-nav-link--new"
-               [routerLink]="'/' + lang() + '/shop/catalog'"
-               [queryParams]="{ isNew: 'true' }">
-              {{ 'shop.nav.newArrivals' | translate }}
+        <nav class="shop-cat-nav" [attr.aria-label]="'shop.nav.categories' | translate">
+          <a class="shop-cat-nav-link"
+             [routerLink]="'/' + lang() + '/shop/catalog'">
+            {{ 'shop.catalog.allProducts' | translate }}
+          </a>
+          @for (cat of categories(); track cat._id) {
+            <a class="shop-cat-nav-link"
+               [routerLink]="'/' + lang() + '/shop/' + cat.slug">
+              {{ cat.name }}
             </a>
-          </nav>
-        }
+          }
+          <a class="shop-cat-nav-link shop-cat-nav-link--new"
+             [routerLink]="'/' + lang() + '/shop/catalog'"
+             [queryParams]="{ isNew: 'true' }">
+            {{ 'shop.nav.newArrivals' | translate }}
+          </a>
+        </nav>
       </div>
 
       <!-- CENTER: wordmark -->
@@ -191,24 +193,27 @@
       </div>
 
       <!-- Category links -->
-      @if (categories().length > 0) {
-        <nav class="shop-mobile-cats"
-             [attr.aria-label]="'shop.nav.categories' | translate">
-          @for (cat of categories(); track cat._id) {
-            <a class="shop-mobile-cat-link"
-               [routerLink]="'/' + lang() + '/shop/' + cat.slug"
-               (click)="closeMobileMenu()">
-              {{ cat.name }}
-            </a>
-          }
-          <a class="shop-mobile-cat-link shop-mobile-cat-link--new"
-             [routerLink]="'/' + lang() + '/shop/catalog'"
-             [queryParams]="{ isNew: 'true' }"
+      <nav class="shop-mobile-cats"
+           [attr.aria-label]="'shop.nav.categories' | translate">
+        <a class="shop-mobile-cat-link"
+           [routerLink]="'/' + lang() + '/shop/catalog'"
+           (click)="closeMobileMenu()">
+          {{ 'shop.catalog.allProducts' | translate }}
+        </a>
+        @for (cat of categories(); track cat._id) {
+          <a class="shop-mobile-cat-link"
+             [routerLink]="'/' + lang() + '/shop/' + cat.slug"
              (click)="closeMobileMenu()">
-            {{ 'shop.nav.newArrivals' | translate }}
+            {{ cat.name }}
           </a>
-        </nav>
-      }
+        }
+        <a class="shop-mobile-cat-link shop-mobile-cat-link--new"
+           [routerLink]="'/' + lang() + '/shop/catalog'"
+           [queryParams]="{ isNew: 'true' }"
+           (click)="closeMobileMenu()">
+          {{ 'shop.nav.newArrivals' | translate }}
+        </a>
+      </nav>
 
       <!-- Shop/Corporate switch -->
       <div class="shop-mobile-switch"
