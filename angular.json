@@ -29,19 +29,33 @@
               {
                 "glob": "**/*",
                 "input": "public",
-                "ignore": ["originals/**"]
+                "ignore": [
+                  "originals/**"
+                ]
               },
               {
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "/assets",
-                "ignore": ["originals/**"]
+                "ignore": [
+                  "originals/**"
+                ]
+              },
+              {
+                "glob": "robots.txt",
+                "input": "src",
+                "output": "/"
               }
             ],
             "styles": [
               "src/styles.scss"
             ],
-            "scripts": []
+            "scripts": [],
+            "server": "src/main.server.ts",
+            "outputMode": "server",
+            "ssr": {
+              "entry": "src/server.ts"
+            }
           },
           "configurations": {
             "production": {

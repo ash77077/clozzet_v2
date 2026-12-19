@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser, CommonModule, DOCUMENT } from '@angular/common';
 import { ProductQuoteService } from '../../services/product-quote.service';
 import { ProductsService, Product } from '../../services/products.service';
 import { TranslateModule } from '@ngx-translate/core';
@@ -13,6 +13,8 @@ import {NgxGoogleAnalyticsModule} from "ngx-google-analytics";
   styleUrls: ['./products.component.scss']
 })
 export class ProductsComponent implements OnInit {
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly doc = inject(DOCUMENT);
   selectedProduct: Product | null = null;
   showImageModal: boolean = false;
   showDetailsModal: boolean = false;
@@ -59,9 +61,11 @@ export class ProductsComponent implements OnInit {
     this.closeModal();
 
     // Navigate to quote section
-    const element = document.getElementById('quote-section');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    if (this.isBrowser) {
+      const element = this.doc.getElementById('quote-section');
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
     }
   }
 

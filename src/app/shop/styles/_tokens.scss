@@ -1,0 +1,180 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// SHOP DESIGN TOKENS — single source of truth for the entire shop.
+// Scoped under .shop-layout so nothing leaks into the CRM or the admin.
+// ─────────────────────────────────────────────────────────────────────────────
+.shop-layout {
+
+  // ── Colors ────────────────────────────────────────────────────────────────
+  --c-bg:           #FFFFFF;   // page background
+  --c-surface:      #FFFFFF;   // inputs, size chips, drawer footer, figcaption
+  --c-card:         #F1F1F2;
+  --c-soft:         #F7F7F8;   // sidebar panel / trust strip tint   // image placeholder bg
+  --c-ink:          #111111;   // text, primary button, footer bg, top bar
+  --c-muted:        #6B6B70;   // secondary text, prices
+  --c-line:         #E8E8EA;   // hairlines, chip borders
+  --c-line-dark:    #2C2C2E;   // footer divider
+  --c-footer-muted: #A1A1A6;   // footer secondary text (lighter: #C9C3B8)
+  --c-accent:       #111111;   // hover of primary btn, link hover, focus ring,
+                               // selection bg, cart badge, progress bar
+  --c-ok:           #1F7A3E;   // success / in-stock green
+  --c-ok-bg:        #E9F5EC;   // success bg tint
+  --c-mto-bg:       #F1F1F2;   // made-to-order bg tint
+  --c-warn-bg:      #FDF3DC;   // warning bg tint
+  --c-warn-border:  #C07C2A;   // warning border
+
+  // ── Layout ────────────────────────────────────────────────────────────────
+  --radius:   12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --pad-x:    clamp(20px, 4vw, 56px);
+  --max-w:    1440px;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+
+  // ── Typography ────────────────────────────────────────────────────────────
+  // Font families
+  --font-stack: 'Inter Variable', 'Inter', 'Noto Sans Armenian', system-ui, sans-serif;
+
+  // Display (headings)
+  --text-hero:     clamp(32px, 3.8vw, 52px);
+  --text-page-h1:  clamp(28px, 3.4vw, 40px);
+  --text-pdp-h1:   clamp(30px, 3.2vw, 40px);
+  --text-h2:       clamp(22px, 2.2vw, 28px);
+
+  // Body
+  --text-base:     16px;
+  --lh-base:       1.6;
+
+  // Labels / captions
+  --text-sm:       13px;
+  --text-xs:       12px;
+
+  // Nav
+  --text-nav:      14px;
+
+  // Announcement bar
+  --text-announce: 13px;
+
+  // Wordmark
+  --text-wordmark-header: 18px;
+  --text-wordmark-footer: 22px;
+  --ls-wordmark:          .32em;
+
+  // ── Buttons ───────────────────────────────────────────────────────────────
+  --btn-h:        52px;    // 52–56px range; 54px center
+  --btn-px:       28px;
+  --btn-radius:   12px;
+  --btn-fs:       15px;
+  --btn-fw:       600;
+
+  // ── Spacing (8-pt scale) ──────────────────────────────────────────────────
+  --sp-1:   8px;
+  --sp-2:  16px;
+  --sp-3:  24px;
+  --sp-4:  32px;
+  --sp-5:  40px;
+  --sp-6:  48px;
+  --sp-8:  64px;
+  --sp-10: 80px;
+  --sp-12: 96px;
+  --sp-15: 120px;
+
+  // Section rhythm
+  --section-gap:        clamp(48px, 6vw, 88px);
+  --section-gap-mobile: 56px;
+
+  // ── Grid ──────────────────────────────────────────────────────────────────
+  --grid-gap-row:    16px;
+  --grid-gap-col:    16px;
+  --card-min:        240px;
+
+  // ── Motion ────────────────────────────────────────────────────────────────
+  --transition:      160ms var(--ease-out);
+  --drawer-ease:     cubic-bezier(.32, .72, 0, 1);
+
+  // ── Focus ring ────────────────────────────────────────────────────────────
+  --focus-ring:      2px solid var(--c-accent);
+
+  // ── Delivery config (owner must confirm) ──────────────────────────────────
+  --free-delivery-threshold: 30000;   // AMD
+  --exchange-days:            14;
+  --delivery-days-yerevan-min: 1;
+  --delivery-days-yerevan-max: 2;
+  --delivery-days-region-min:  2;
+  --delivery-days-region-max:  4;
+
+  // ── Legacy aliases (keep until all components are migrated) ───────────────
+  // These map old --shop-* names to new --c-* tokens so existing components
+  // keep working during the phase-by-phase migration.
+  --shop-bg:        var(--c-bg);
+  --shop-surface:   var(--c-surface);
+  --shop-surface-2: var(--c-card);
+  --shop-stone:     var(--c-card);
+  --shop-line:      var(--c-line);
+  --shop-ink:       var(--c-ink);
+  --shop-ink-85:    var(--c-ink);
+  --shop-muted:     var(--c-muted);
+  --shop-tuf:       var(--c-accent);
+  --shop-tuf-dark:  var(--c-accent);
+  --shop-on-tuf:    var(--c-surface);
+  --shop-ok:        #2F6B3A;
+  --shop-ok-bg:     #E8EDE0;
+  --shop-mto-bg:    #EDE0D0;
+  --shop-warn-bg:   #FDF3DC;
+  --shop-warn-border: #C07C2A;
+  --shop-text-hero:     var(--text-hero);
+  --shop-lh-hero:       1.08;
+  --shop-fw-hero:       700;
+  --shop-ls-hero:       -0.02em;
+  --shop-text-page-h1:  var(--text-page-h1);
+  --shop-fw-page-h1:    700;
+  --shop-text-h2:       var(--text-h2);
+  --shop-fw-h2:         700;
+  --shop-ls-h2:         -0.01em;
+  --shop-text-cat-row:  clamp(18px, 2vw, 22px);
+  --shop-text-pdp-h1:   var(--text-pdp-h1);
+  --shop-fw-pdp-h1:     700;
+  --shop-text-price:    16px;
+  --shop-fw-price:      700;
+  --shop-text-compare:  14px;
+  --shop-text-base:     var(--text-base);
+  --shop-lh-base:       var(--lh-base);
+  --shop-text-sm:       var(--text-sm);
+  --shop-text-xs:       var(--text-xs);
+  --shop-text-nav:      var(--text-nav);
+  --shop-fw-nav:        500;
+  --shop-ls-nav:        0.01em;
+  --shop-text-announce: var(--text-announce);
+  --shop-text-label:    11px;
+  --shop-fw-label:      500;
+  --shop-ls-label:      0.08em;
+  --shop-btn-h:         var(--btn-h);
+  --shop-btn-px:        var(--btn-px);
+  --shop-btn-radius:    var(--btn-radius);
+  --shop-btn-fs:        var(--btn-fs);
+  --shop-btn-fw:        var(--btn-fw);
+  --shop-btn-outline-border: 1px solid var(--c-ink);
+  --shop-sp-1:  var(--sp-1);
+  --shop-sp-2:  var(--sp-2);
+  --shop-sp-3:  var(--sp-3);
+  --shop-sp-4:  var(--sp-4);
+  --shop-sp-5:  var(--sp-5);
+  --shop-sp-6:  var(--sp-6);
+  --shop-sp-8:  var(--sp-8);
+  --shop-sp-10: var(--sp-10);
+  --shop-sp-12: var(--sp-12);
+  --shop-sp-15: var(--sp-15);
+  --shop-section-gap:        var(--section-gap);
+  --shop-section-gap-mobile: var(--section-gap-mobile);
+  --shop-max-w:    var(--max-w);
+  --shop-px:       var(--pad-x);
+  --shop-px-mob:   20px;
+  --shop-grid-gap: var(--grid-gap-col);
+  --shop-card-gap: 12px;
+  --shop-ease-out:   var(--ease-out);
+  --shop-transition: var(--transition);
+  --shop-anim-dur:   280ms;
+  --shop-anim-dist:  10px;
+  --shop-focus:      var(--focus-ring);
+  --shop-font-display: var(--font-stack);
+  --shop-font-ui:      var(--font-stack);
+}

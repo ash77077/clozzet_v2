@@ -1,8 +1,9 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { io, Socket } from 'socket.io-client';
 import { environment } from '../../environments/environment';
+import { API_BASE_URL } from '../tokens/api-base-url.token';
 
 export interface Notification {
   _id?: string;
@@ -23,13 +24,14 @@ export interface Notification {
   providedIn: 'root'
 })
 export class NotificationService implements OnDestroy {
-  private apiUrl = environment.apiUrl;
+  private apiUrl = inject(API_BASE_URL);
   private socketUrl = environment.socketUrl;
-  private socket: Socket | null = null;
+  private socket: any | null = null; // typed as `any` to avoid importing socket.io-client at module load on the server
   private connectedUserId: string | null = null;
   private notificationsSubject = new BehaviorSubject<Notification[]>([]);
   private unreadCountSubject = new BehaviorSubject<number>(0);
   private socketReady$ = new Subject<void>();
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   public notifications$ = this.notificationsSubject.asObservable();
   public unreadCount$ = this.unreadCountSubject.asObservable();
@@ -41,8 +43,21 @@ export class NotificationService implements OnDestroy {
     this.socketReady$.complete();
   }
 
+  /** Public alias used by auth.service.ts after login / token restore. */
+  connect(userId: string): void {
+    this.connectSocket(userId);
+  }
+
+  /** Public alias used by auth.service.ts on logout. */
+  disconnect(): void {
+    this.disconnectSocket();
+  }
+
   // Connect to WebSocket for real-time notifications
   connectSocket(userId: string): void {
+    // Socket.io requires a real browser environment.
+    if (!this.isBrowser) return;
+
     if (!userId) {
       console.warn('Cannot connect socket: userId is required');
       return;
@@ -56,13 +71,14 @@ export class NotificationService implements OnDestroy {
     // Disconnect existing socket if any
     this.disconnectSocket();
 
-    // Create new socket connection
-    this.socket = io(`${this.socketUrl}/notifications`, {
-      transports: ['websocket', 'polling'],
-      reconnection: true,
-      reconnectionAttempts: 5,
-      reconnectionDelay: 1000,
-    });
+    // Dynamically import socket.io-client so it is never evaluated on the server.
+    import('socket.io-client').then(({ io }) => {
+      this.socket = io(`${this.socketUrl}/notifications`, {
+        transports: ['websocket', 'polling'],
+        reconnection: true,
+        reconnectionAttempts: 5,
+        reconnectionDelay: 1000,
+      });
 
     // Handle connection
     this.socket.on('connect', () => {
@@ -94,8 +110,8 @@ export class NotificationService implements OnDestroy {
     });
 
     // Handle errors
-    this.socket.on('connect_error', (error) => {
-      console.error('🚫 WebSocket connection error:', error.message);
+    this.socket.on('connect_error', (error: Error) => {
+      console.error('WebSocket connection error:', error.message);
     });
 
     // Handle reconnection
@@ -104,6 +120,7 @@ export class NotificationService implements OnDestroy {
         this.socket.emit('register', { userId });
       }
     });
+    }); // end import('socket.io-client').then
   }
 
   // Disconnect WebSocket

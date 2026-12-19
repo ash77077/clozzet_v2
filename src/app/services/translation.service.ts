@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -11,6 +12,7 @@ export const LANG_TO_BCP47: Record<SupportedLang, string> = { en: 'en', am: 'hy'
 @Injectable({ providedIn: 'root' })
 export class TranslationService {
   private currentLang$ = new BehaviorSubject<SupportedLang>('en');
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /** Emits the active language code ('en' | 'am') on every change and on init */
   readonly langChange$: Observable<SupportedLang> = this.currentLang$.asObservable();
@@ -31,7 +33,9 @@ export class TranslationService {
     if (!this.isValid(lang)) return;
     const code = lang as SupportedLang;
     this.translate.use(code);
-    localStorage.setItem('language', code);
+    if (this.isBrowser) {
+      localStorage.setItem('language', code);
+    }
     this.currentLang$.next(code);
   }
 

@@ -1,0 +1,86 @@
+<div class="shop-admin-page">
+  <p-toast position="top-right"></p-toast>
+
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'shopAdmin.customers.title' | translate }}</h1>
+    </div>
+  </header>
+
+  <div class="filters-bar">
+    <div class="filter-search">
+      <span class="p-input-icon-left" style="width: 100%">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="text"
+          [placeholder]="'shopAdmin.customers.search' | translate"
+          [(ngModel)]="searchDraft"
+          (ngModelChange)="onSearchChange()"
+          style="width: 100%"
+        />
+      </span>
+    </div>
+  </div>
+
+  <p-table
+    [value]="items()"
+    [loading]="loading()"
+    dataKey="_id"
+    styleClass="p-datatable-sm shop-admin-table"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ 'shopAdmin.customers.email' | translate }}</th>
+        <th>{{ 'shopAdmin.customers.name' | translate }}</th>
+        <th>{{ 'shopAdmin.customers.phone' | translate }}</th>
+        <th>{{ 'shopAdmin.customers.lastLogin' | translate }}</th>
+        <th>Created</th>
+        <th style="width: 5rem"></th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-c>
+      <tr>
+        <td class="name-cell">
+          <button type="button" class="name-link" (click)="openCustomer(c)">
+            {{ c.email }}
+          </button>
+        </td>
+        <td>{{ fullName(c) }}</td>
+        <td class="muted">{{ c.phone || '—' }}</td>
+        <td class="muted">
+          {{ c.lastLoginAt ? (c.lastLoginAt | date: 'yyyy-MM-dd HH:mm') : '—' }}
+        </td>
+        <td class="muted">
+          {{ c.createdAt ? (c.createdAt | date: 'yyyy-MM-dd') : '—' }}
+        </td>
+        <td class="actions-cell">
+          <p-button
+            icon="pi pi-eye"
+            [rounded]="true"
+            severity="secondary"
+            size="small"
+            (onClick)="openCustomer(c)"
+          ></p-button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6" class="empty-cell">
+          {{ 'shopAdmin.customers.noCustomers' | translate }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <p-paginator
+    [rows]="limit()"
+    [totalRecords]="total()"
+    [first]="(page() - 1) * limit()"
+    [rowsPerPageOptions]="[10, 20, 50, 100]"
+    (onPageChange)="onPageChange($event)"
+  ></p-paginator>
+</div>

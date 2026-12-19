@@ -1,0 +1,220 @@
+@use '../../styles/shared' as s;
+
+:host { display: block; }
+
+.order-page {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 32px var(--pad-x) clamp(80px, 9vw, 120px);
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+// ── State block (paid / pending / failed / loading) ───────────────────────────
+.order-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding-top: 16px;
+
+  h1 {
+    @include s.display;
+    font-size: clamp(28px, 3.5vw, 40px);
+    margin: 0;
+    color: var(--c-ink);
+  }
+
+  .order-number {
+    font-size: var(--text-sm);
+    color: var(--c-muted);
+    margin: 0;
+    letter-spacing: 0.04em;
+  }
+
+  .order-thanks {
+    font-size: 16px;
+    color: var(--c-ink);
+    margin: 0;
+  }
+}
+
+.state-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--c-surface);
+
+  &.ok    { background: var(--c-ok); }
+  &.error { background: var(--c-accent); }
+}
+
+.state-spinner {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--c-line);
+  border-top-color: var(--c-ink);
+  border-radius: 50%;
+  animation: order-spin 1s linear infinite;
+}
+
+@keyframes order-spin { to { transform: rotate(360deg); } }
+
+// ── Order summary card ────────────────────────────────────────────────────────
+.order-summary {
+  background: var(--c-surface);
+  padding: 24px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  h2 {
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--c-ink);
+  }
+}
+
+.order-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.order-line {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 14px;
+  color: var(--c-ink);
+
+  img {
+    width: 64px;
+    height: 80px;
+    object-fit: cover;
+    background: var(--c-card);
+    display: block;
+  }
+
+  .order-line-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .order-line-name {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: break-word;
+  }
+
+  .order-line-meta {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--c-muted);
+  }
+}
+
+.order-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+  color: var(--c-ink);
+
+  &.discount { color: var(--c-ok); }
+
+  &.grand {
+    padding-top: 12px;
+    border-top: 1px solid var(--c-line);
+    font-size: 18px;
+    font-weight: 500;
+  }
+}
+
+// ── Info cards ────────────────────────────────────────────────────────────────
+.order-info-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.info-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  padding: 16px;
+
+  h3 {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0 0 8px;
+    color: var(--c-ink);
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--c-ink);
+    line-height: 1.4;
+  }
+}
+
+// ── CTA buttons ───────────────────────────────────────────────────────────────
+.order-cta-row {
+  display: flex;
+  justify-content: center;
+}
+
+.btn-primary {
+  @include s.btn-primary;
+  text-decoration: none;
+}
+
+.btn-link {
+  font-size: var(--text-sm);
+  color: var(--c-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-stack);
+  padding: 0;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { color: var(--c-ink); }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}

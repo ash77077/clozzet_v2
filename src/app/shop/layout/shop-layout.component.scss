@@ -1,0 +1,74 @@
+// Design tokens — CSS custom properties scoped under .shop-layout.
+// Must be the first import so all var(--shop-*) are defined before use.
+@use '../styles/tokens';
+
+// Self-hosted shop fonts — scoped to the shop bundle; does NOT touch
+// the global src/styles.scss.
+@use '../styles/shop-fonts';
+
+:host {
+  display: block;
+}
+
+.shop-layout {
+  background: var(--c-bg);
+  min-height: 100vh;
+  font-family: var(--font-stack);
+  font-size: var(--text-base);
+  color: var(--c-ink);
+  line-height: var(--lh-base);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.shop-main {
+  flex: 1;
+  // The main landmark receives focus via the skip link; suppress the
+  // programmatic focus outline so only the surrounding content shows it.
+  &:focus {
+    outline: none;
+  }
+}
+
+// ── Global focus ring ──────────────────────────────────────────────────────
+// Keyboard-only (:focus-visible) so mouse clicks don't flash the ring.
+// ::ng-deep pierces child-component view encapsulation so header,
+// footer, and page content all pick up the same ring.
+:host ::ng-deep .shop-layout *:focus-visible {
+  outline: var(--focus-ring, 2px solid #6E2E2A);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+// ── Skip-to-content ────────────────────────────────────────────────────────
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 9999;
+  background: var(--c-accent, #6E2E2A);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 0 0 4px 4px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:focus {
+    top: 0;
+  }
+}
+
+// ── Motion: prefers-reduced-motion ────────────────────────────────────────
+// Fade + translate 8-12px, 250-350ms. No scale-on-hover, no parallax.
+// When the OS requests reduced motion, disable all custom transitions and
+// animations in the shop in one place.
+@media (prefers-reduced-motion: reduce) {
+  :host ::ng-deep .shop-layout * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

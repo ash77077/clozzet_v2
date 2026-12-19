@@ -1,0 +1,110 @@
+@use '../../styles/shared' as s;
+
+:host { display: block; }
+
+.shop-page-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px var(--pad-x) clamp(80px, 9vw, 120px);
+  color: var(--c-ink);
+}
+
+// ── Loading skeleton ─────────────────────────────────────────────────────────
+.shop-page-skeleton {
+  height: 60vh;
+  border-radius: var(--radius);
+  background: linear-gradient(
+    90deg,
+    var(--c-card) 0%,
+    var(--c-line) 50%,
+    var(--c-card) 100%
+  );
+  background-size: 200% 100%;
+  animation: shop-page-shimmer 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background: var(--c-card);
+  }
+}
+
+@keyframes shop-page-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+// ── Article ──────────────────────────────────────────────────────────────────
+.shop-page-content {
+  font-family: var(--font-stack);
+  line-height: var(--lh-base);
+}
+
+.shop-page-title {
+  @include s.display;
+  font-size: clamp(28px, 3.5vw, 44px);
+  margin: 0 0 32px;
+  color: var(--c-ink);
+}
+
+.shop-page-body {
+  :where(h2) {
+    font-size: clamp(22px, 2.6vw, 30px);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    margin: 2rem 0 0.75rem;
+    color: var(--c-ink);
+  }
+
+  :where(h3) {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.5rem;
+    color: var(--c-ink);
+  }
+
+  :where(p) {
+    margin: 0 0 1rem;
+  }
+
+  :where(ul, ol) {
+    padding-left: 1.25rem;
+    margin: 0 0 1rem;
+  }
+
+  :where(li) {
+    margin: 0.25rem 0;
+  }
+
+  :where(a) {
+    color: var(--c-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  :where(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    margin: 1rem 0;
+    display: block;
+  }
+}
+
+// ── Empty state ──────────────────────────────────────────────────────────────
+.shop-page-empty {
+  text-align: center;
+  padding: clamp(60px, 8vw, 100px) 0;
+}
+
+.shop-page-empty-message {
+  font-size: 15px;
+  line-height: var(--lh-base);
+  color: var(--c-muted);
+  margin: 0 0 32px;
+}
+
+.shop-page-empty-cta {
+  @include s.btn-secondary;
+  display: inline-flex;
+  text-decoration: none;
+}

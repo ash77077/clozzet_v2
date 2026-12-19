@@ -2,11 +2,11 @@ import { Routes } from '@angular/router';
 import { AuthGuard } from './guards/auth.guard';
 import { AdminGuard } from './guards/admin.guard';
 import { ManagerGuard } from './guards/manager.guard';
+import { shopLangGuard } from './shop/guards/shop-lang.guard';
 
 // ─── Shared SEO data per public page ────────────────────────────────────────
 const HOME_SEO   = { title: 'Corporate Clothing & Branded Workwear in Yerevan | Clozzet', description: 'Custom branded apparel for teams and businesses in Armenia. Design, private label and white label manufacturing, from 7-day production. Free quote in 24 hours.' };
 const ABOUT_SEO  = { title: 'About Clozzet | Corporate Apparel Manufacturer in Yerevan', description: 'Learn how Clozzet crafts premium branded workwear for Armenian and international businesses — design, manufacturing and fulfilment under one roof.' };
-const PRODUCTS_SEO = { title: 'Custom Branded Apparel Products | Clozzet', description: 'Browse our range of custom T-shirts, polos, hoodies, caps, jackets and promotional items. All products available for private label and white label manufacturing.' };
 const SERVICES_SEO = { title: 'Custom Apparel Services — Bulk Orders & Design | Clozzet', description: 'End-to-end branded apparel services: bulk order fulfilment, logo embroidery, screen printing, custom design and private label manufacturing in Armenia.' };
 const PORTFOLIO_SEO = { title: 'Portfolio | Clozzet', description: 'See examples of branded workwear, custom apparel and promotional products produced by Clozzet for businesses across Armenia and beyond.' };
 const CONTACT_SEO  = { title: 'Contact Clozzet | Get a Free Quote on Branded Workwear', description: 'Get in touch with the Clozzet team. Request a free custom apparel quote, ask about bulk orders, or visit us in Yerevan. Response within 24 hours.' };
@@ -26,15 +26,6 @@ export const routes: Routes = [
     path: 'about',
     loadComponent: () => import('./pages/about/about.component').then(m => m.AboutComponent),
     data: { seo: { ...ABOUT_SEO, path: '/about' } }
-  },
-  {
-    path: 'products',
-    loadComponent: () => import('./pages/products/products.component').then(m => m.ProductsPageComponent),
-    data: { seo: { ...PRODUCTS_SEO, path: '/products' } }
-  },
-  {
-    path: 'products/:id',
-    loadComponent: () => import('./pages/products/products.component').then(m => m.ProductsPageComponent)
   },
   {
     path: 'services',
@@ -121,11 +112,6 @@ export const routes: Routes = [
     canActivate: [AdminGuard]
   },
   {
-    path: 'product-management',
-    loadComponent: () => import('./dashboard/pages/product-management/product-management.component').then(m => m.ProductManagementComponent),
-    canActivate: [AdminGuard]
-  },
-  {
     path: 'user-management',
     redirectTo: '/users',
     pathMatch: 'full'
@@ -174,11 +160,6 @@ export const routes: Routes = [
     path: 'expo-sales',
     loadComponent: () => import('./pages/expo-sales/expo-sales.component').then(m => m.ExpoSalesComponent),
     canActivate: [AdminGuard]
-  },
-  {
-    path: 'my-orders',
-    loadComponent: () => import('./pages/my-orders/my-orders.component').then(m => m.MyOrdersComponent),
-    canActivate: [AuthGuard]
   },
   {
     path: '3d-preview',
@@ -253,6 +234,44 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent),
     canActivate: [ManagerGuard],
     data: { seo: { noIndex: true } }
+  },
+
+  // ── Shop Admin (CRM) — /shop-admin/** ────────────────────────────────────
+  {
+    path: 'shop-admin',
+    loadChildren: () =>
+      import('./shop-admin/shop-admin.routes').then(m => m.SHOP_ADMIN_ROUTES),
+    canActivate: [AdminGuard],
+    data: { seo: { noIndex: true } },
+  },
+
+  // ── Shop (storefront) — /:lang/shop/** ───────────────────────────────────
+  {
+    path: ':lang/shop',
+    loadComponent: () => import('./shop/layout/shop-layout.component').then(m => m.ShopLayoutComponent),
+    canActivate: [shopLangGuard],
+    children: [
+      { path: '', loadComponent: () => import('./shop/pages/shop-home/shop-home.component').then(m => m.ShopHomeComponent) },
+      { path: 'cart', loadComponent: () => import('./shop/pages/shop-cart/shop-cart.component').then(m => m.ShopCartComponent) },
+      { path: 'checkout', loadComponent: () => import('./shop/pages/shop-checkout/shop-checkout.component').then(m => m.ShopCheckoutComponent) },
+      { path: 'order/:orderNumber', loadComponent: () => import('./shop/pages/shop-order/shop-order.component').then(m => m.ShopOrderComponent) },
+      { path: 'account', loadComponent: () => import('./shop/pages/shop-account/shop-account.component').then(m => m.ShopAccountComponent) },
+      { path: 'account/orders', loadComponent: () => import('./shop/pages/shop-account/shop-account.component').then(m => m.ShopAccountComponent) },
+      { path: 'page/:slug', loadComponent: () => import('./shop/pages/shop-page/shop-page.component').then(m => m.ShopPageComponent) },
+      // Legacy direct links like /:lang/shop/about are kept as CMS redirects so
+      // the home story CTA (and any external bookmarks) never 404.
+      { path: 'about', redirectTo: 'page/about', pathMatch: 'full' },
+      // Catalog route: renders the catalog with no category filter (shows all
+      // products across categories); used by the hero CTA "Browse catalog".
+      { path: 'catalog', loadComponent: () => import('./shop/pages/shop-catalog/shop-catalog.component').then(m => m.ShopCatalogComponent) },
+      // Search route: renders the catalog with no category filter; the `?q=`
+      // query param drives the server-side name/tags regex search.
+      { path: 'search', loadComponent: () => import('./shop/pages/shop-catalog/shop-catalog.component').then(m => m.ShopCatalogComponent) },
+      { path: 'not-found', loadComponent: () => import('./shop/pages/shop-not-found/shop-not-found.component').then(m => m.ShopNotFoundComponent) },
+      { path: ':categorySlug', loadComponent: () => import('./shop/pages/shop-catalog/shop-catalog.component').then(m => m.ShopCatalogComponent) },
+      { path: ':categorySlug/:productSlug', loadComponent: () => import('./shop/pages/shop-product/shop-product.component').then(m => m.ShopProductComponent) },
+      { path: '**', loadComponent: () => import('./shop/pages/shop-not-found/shop-not-found.component').then(m => m.ShopNotFoundComponent) },
+    ],
   },
 
   // ── 404 — must be last ────────────────────────────────────────────────────

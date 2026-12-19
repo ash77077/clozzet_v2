@@ -1,0 +1,89 @@
+<!-- ── HERO BANNER (rounded card: text left, image right) ───────────────── -->
+<section class="home-wrap" aria-label="hero">
+  <div class="home-hero">
+    <div class="home-hero-text">
+      <h1 class="home-hero-h1">
+        @if (heroBanner()?.title) {
+          @for (part of heroHeadline(); track $index) {
+            @if (part.italic) { <em>{{ part.text }}</em>
+            } @else { <span>{{ part.text }}</span> }
+          }
+        } @else {
+          {{ 'shop.home.hero.h1' | translate }}
+        }
+      </h1>
+      <p class="home-hero-sub">
+        @if (heroBanner()?.text) {
+          {{ loc(heroBanner()!.text, lang) }}
+        } @else {
+          {{ 'shop.home.hero.subtitle' | translate }}
+        }
+      </p>
+      <a class="home-hero-cta"
+         [routerLink]="'/' + lang + '/shop/catalog'">
+        {{ loc(heroBanner()?.ctaLabel, lang) || ('shop.home.hero.cta' | translate) }}
+      </a>
+    </div>
+
+    @if (heroBanner()?.image) {
+      <img class="home-hero-img"
+           [src]="heroBanner()!.image!.url"
+           [alt]="heroBanner()!.image!.alt || ''"
+           [width]="heroBanner()!.image!.width || 1920"
+           [height]="heroBanner()!.image!.height || 1080"
+           loading="eager"
+           fetchpriority="high" />
+    }
+  </div>
+
+  <!-- ── CATEGORY PILLS ─────────────────────────────────────────────────── -->
+  @if (categories().length > 0) {
+    <nav class="home-pills" [attr.aria-label]="'shop.home.shopByCategory' | translate">
+      <a class="pill pill--active" [routerLink]="'/' + lang + '/shop/catalog'">
+        {{ 'shop.catalog.allProducts' | translate }}
+      </a>
+      @for (cat of categories(); track cat._id) {
+        <a class="pill" [routerLink]="'/' + lang + '/shop/' + cat.slug">{{ cat.name }}</a>
+      }
+    </nav>
+  }
+
+  <!-- ── NEW THIS SEASON ────────────────────────────────────────────────── -->
+  <section class="home-new">
+    <div class="home-section-header">
+      <h2 class="home-section-h2">{{ 'shop.home.newThisSeason' | translate }}</h2>
+      @if (newArrivals().length > 0) {
+        <a class="home-see-all"
+           [routerLink]="'/' + lang + '/shop/catalog'"
+           [queryParams]="{ isNew: 'true' }">
+          {{ 'shop.home.seeAll' | translate }}
+        </a>
+      }
+    </div>
+
+    @if (newArrivals().length > 0) {
+      <div class="home-product-grid">
+        @for (product of newArrivals().slice(0, 8); track product._id; let i = $index) {
+          <app-shop-product-card
+            [product]="product"
+            [lang]="lang"
+            [categorySlug]="product.categorySlug || ''"
+            [priority]="i < 4" />
+        }
+      </div>
+    } @else {
+      <p class="home-new-empty">{{ 'shop.home.newArrivalsEmpty' | translate }}</p>
+    }
+  </section>
+
+  <!-- ── TEAMS BLOCK ────────────────────────────────────────────────────── -->
+  <section class="home-teams">
+    <h2 class="home-teams-h2">{{ 'shop.home.teams.title' | translate }}</h2>
+    <div class="home-teams-right">
+      <p class="home-teams-text">{{ 'shop.home.teams.text' | translate }}</p>
+      <a class="home-teams-cta" routerLink="/">
+        {{ 'shop.home.teams.cta' | translate }}
+      </a>
+    </div>
+  </section>
+</section>

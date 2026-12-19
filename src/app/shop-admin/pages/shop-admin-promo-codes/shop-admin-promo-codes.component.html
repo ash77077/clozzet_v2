@@ -1,0 +1,153 @@
+<div class="shop-admin-page">
+  <p-toast position="top-right"></p-toast>
+  <p-confirmdialog></p-confirmdialog>
+
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'shopAdmin.promoCodes.title' | translate }}</h1>
+    </div>
+    <p-button
+      icon="pi pi-plus"
+      [label]="'shopAdmin.promoCodes.new' | translate"
+      (onClick)="openCreate()"
+    ></p-button>
+  </header>
+
+  <p-table
+    [value]="items()"
+    [loading]="loading()"
+    dataKey="_id"
+    styleClass="p-datatable-sm shop-admin-table"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ 'shopAdmin.promoCodes.code' | translate }}</th>
+        <th>{{ 'shopAdmin.promoCodes.type' | translate }}</th>
+        <th>{{ 'shopAdmin.promoCodes.value' | translate }}</th>
+        <th>{{ 'shopAdmin.promoCodes.minOrder' | translate }}</th>
+        <th>{{ 'shopAdmin.promoCodes.maxUsages' | translate }}</th>
+        <th>{{ 'shopAdmin.promoCodes.usedCount' | translate }}</th>
+        <th>{{ 'shopAdmin.promoCodes.expiresAt' | translate }}</th>
+        <th style="width: 8rem">{{ 'shopAdmin.promoCodes.active' | translate }}</th>
+        <th style="width: 7rem"></th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-p>
+      <tr>
+        <td class="name-cell">
+          <button type="button" class="name-link" (click)="openEdit(p)">
+            {{ p.code }}
+          </button>
+        </td>
+        <td>{{ p.type }}</td>
+        <td class="price-cell">{{ formatValue(p) }}</td>
+        <td class="price-cell">{{ p.minOrderAmount != null ? p.minOrderAmount : '—' }}</td>
+        <td>{{ p.maxUsages != null ? p.maxUsages : '—' }}</td>
+        <td>{{ p.usedCount }}</td>
+        <td class="muted">
+          {{ p.expiresAt ? (p.expiresAt | date: 'yyyy-MM-dd') : '—' }}
+        </td>
+        <td>
+          <p-toggleswitch
+            [ngModel]="p.isActive"
+            (onChange)="toggleActive(p, $event)"
+          ></p-toggleswitch>
+        </td>
+        <td class="actions-cell">
+          <p-button
+            icon="pi pi-pencil"
+            [rounded]="true"
+            severity="secondary"
+            size="small"
+            styleClass="mr-2"
+            (onClick)="openEdit(p)"
+          ></p-button>
+          <p-button
+            icon="pi pi-trash"
+            [rounded]="true"
+            severity="danger"
+            size="small"
+            (onClick)="askDelete(p, $event)"
+          ></p-button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="9" class="empty-cell">
+          {{ 'shopAdmin.promoCodes.noPromoCodes' | translate }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <p-dialog
+    [(visible)]="dialogOpen"
+    [modal]="true"
+    [style]="{ width: '540px' }"
+    [header]="'shopAdmin.promoCodes.title' | translate"
+    [closeOnEscape]="true"
+    [dismissableMask]="true"
+  >
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="grid-2">
+        <div class="field">
+          <label>{{ 'shopAdmin.promoCodes.code' | translate }}<span class="req">*</span></label>
+          <input pInputText formControlName="code" />
+        </div>
+        <div class="field">
+          <label>{{ 'shopAdmin.promoCodes.type' | translate }}</label>
+          <p-select
+            [options]="typeOptions"
+            optionLabel="label"
+            optionValue="value"
+            formControlName="type"
+            appendTo="body"
+          >
+            <ng-template let-item pTemplate="selectedItem">
+              {{ item.label | translate }}
+            </ng-template>
+            <ng-template let-item pTemplate="item">
+              {{ item.label | translate }}
+            </ng-template>
+          </p-select>
+        </div>
+        <div class="field">
+          <label>{{ 'shopAdmin.promoCodes.value' | translate }}<span class="req">*</span></label>
+          <p-inputnumber formControlName="value" [min]="0"></p-inputnumber>
+        </div>
+        <div class="field">
+          <label>{{ 'shopAdmin.promoCodes.minOrder' | translate }}</label>
+          <p-inputnumber formControlName="minOrderAmount" [min]="0"></p-inputnumber>
+        </div>
+        <div class="field">
+          <label>{{ 'shopAdmin.promoCodes.maxUsages' | translate }}</label>
+          <p-inputnumber formControlName="maxUsages" [min]="0"></p-inputnumber>
+        </div>
+        <div class="field">
+          <label>{{ 'shopAdmin.promoCodes.expiresAt' | translate }}</label>
+          <p-datepicker formControlName="expiresAt" appendTo="body" dateFormat="yy-mm-dd"></p-datepicker>
+        </div>
+      </div>
+      <div class="field inline-field">
+        <label>{{ 'shopAdmin.promoCodes.active' | translate }}</label>
+        <p-toggleswitch formControlName="isActive"></p-toggleswitch>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <p-button
+        [label]="'common.cancel' | translate"
+        severity="secondary"
+        (onClick)="closeDialog()"
+      ></p-button>
+      <p-button
+        [label]="'shopAdmin.promoCodes.save' | translate"
+        [loading]="saving()"
+        (onClick)="save()"
+      ></p-button>
+    </ng-template>
+  </p-dialog>
+</div>
