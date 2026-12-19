@@ -8,7 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Title, Meta } from '@angular/platform-browser';
@@ -36,7 +36,7 @@ interface ActiveFilterChip {
 @Component({
   selector: 'app-shop-catalog',
   standalone: true,
-  imports: [RouterLink, TranslateModule, ShopProductCardComponent],
+  imports: [TranslateModule, ShopProductCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shop-catalog.component.html',
   styleUrls: ['./shop-catalog.component.scss'],
@@ -51,7 +51,16 @@ export class ShopCatalogComponent implements OnInit {
   private translate = inject(TranslateService);
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
-  readonly categorySlug = this.route.snapshot.paramMap.get('categorySlug') ?? '';
+  /** Category from the URL. A signal because Angular reuses this component
+   *  when only the :categorySlug param changes (e.g. header nav clicks). */
+  private readonly categorySlugSig = signal<string>(
+    this.route.snapshot.paramMap.get('categorySlug') ?? '',
+  );
+  get categorySlug(): string { return this.categorySlugSig(); }
+  /** `?isNew=true` — the header's "New arrivals" link. */
+  readonly isNewOnly = signal<boolean>(
+    this.route.snapshot.queryParamMap.get('isNew') === 'true',
+  );
   readonly searchQuery = signal<string>('');
   /**
    * `true` when this instance is serving `/:lang/shop/search` (even with no
@@ -173,6 +182,31 @@ export class ShopCatalogComponent implements OnInit {
         void this.router.navigate(['/', this.lang, 'shop', 'not-found'], { replaceUrl: true });
       }
     });
+
+    // Same component instance, new category (or New ↔ All): reset and reload.
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(pm => {
+      const slug = pm.get('categorySlug') ?? '';
+      if (slug === this.categorySlugSig()) return;
+      this.categorySlugSig.set(slug);
+      this.resetFiltersState();
+      this.loadProducts();
+    });
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(qp => {
+      const isNew = qp.get('isNew') === 'true';
+      if (isNew === this.isNewOnly()) return;
+      this.isNewOnly.set(isNew);
+      this.resetFiltersState();
+      this.loadProducts();
+    });
+  }
+
+  private resetFiltersState(): void {
+    this.selectedSizes.set([]);
+    this.selectedColor.set('');
+    this.selectedAvailability.set('');
+    this.selectedCategories.set([]);
+    this.currentPage.set(1);
+    this.mobileFiltersOpen.set(false);
   }
 
   ngOnInit(): void {
@@ -222,6 +256,7 @@ export class ShopCatalogComponent implements OnInit {
         page: this.currentPage(),
         limit: 24,
         search: this.searchQuery() || undefined,
+        isNew: this.isNewOnly() || undefined,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -272,6 +307,7 @@ export class ShopCatalogComponent implements OnInit {
     if (this.selectedSort() !== 'newest') qp['sort'] = this.selectedSort();
     if (this.currentPage() > 1) qp['page'] = String(this.currentPage());
     if (this.searchQuery()) qp['q'] = this.searchQuery();
+    if (this.isNewOnly()) qp['isNew'] = 'true';
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: qp,
@@ -330,6 +366,7 @@ export class ShopCatalogComponent implements OnInit {
         page: this.currentPage(),
         limit: 24,
         search: this.searchQuery() || undefined,
+        isNew: this.isNewOnly() || undefined,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

@@ -1,5 +1,5 @@
 <a class="product-card"
-   [routerLink]="['/' + lang() + '/shop/' + categorySlug() + '/' + productSlug()]">
+   [routerLink]="productUrl()">
   <div class="product-card-image-wrap">
     @if (primaryImage()) {
       <img class="product-card-img product-card-img--primary"
@@ -19,20 +19,18 @@
     } @else {
       <div class="product-card-placeholder" aria-hidden="true">{{ 'shop.product.imagePlaceholder' | translate }}</div>
     }
-    @if (product().isNew) {
-      <span class="product-card-badge">{{ 'shop.product.new' | translate }}</span>
-    }
   </div>
 
   <div class="product-card-info">
-    <div class="product-card-name-row">
-      <p class="product-card-name">{{ productName() }}</p>
-      <div class="product-card-pricing">
-        <app-shop-price class="product-card-price" [amount]="product().price" />
-        @if (product().compareAtPrice) {
-          <app-shop-price class="product-card-compare" [amount]="product().compareAtPrice!" />
-        }
-      </div>
+    @if (product().isNew) {
+      <span class="product-card-tag">{{ 'shop.product.new' | translate }}</span>
+    }
+    <p class="product-card-name">{{ productName() }}</p>
+    <div class="product-card-pricing">
+      <app-shop-price class="product-card-price" [amount]="product().price" />
+      @if (product().compareAtPrice) {
+        <app-shop-price class="product-card-compare" [amount]="product().compareAtPrice!" />
+      }
     </div>
 
     @if (swatches().length > 0) {

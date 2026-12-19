@@ -28,7 +28,18 @@ export class ShopProductCardComponent {
   readonly madeToOrderDays = input<number>(14);
 
   readonly productName = computed(() => this.product().name);
-  readonly productSlug = computed(() => this.product().slug);
+  readonly productSlug = computed(() => loc(this.product().slug as any, this.lang()));
+  /**
+   * The product's OWN category slug (sent by the API) wins over the page's
+   * category, so cards on /catalog, search and home never link to an empty
+   * or wrong category segment.
+   */
+  readonly linkCategorySlug = computed(
+    () => loc(this.product().categorySlug as any, this.lang()) || this.categorySlug() || 'catalog',
+  );
+  readonly productUrl = computed(() =>
+    ['/', this.lang(), 'shop', this.linkCategorySlug(), this.productSlug()],
+  );
   readonly primaryImage = computed(() => this.product().previewImage);
   readonly secondImage = computed(() => this.product().colors[1]?.image);
   readonly swatches = computed(() => this.product().colors.slice(0, 5));

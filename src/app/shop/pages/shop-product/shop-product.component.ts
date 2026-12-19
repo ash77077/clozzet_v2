@@ -207,11 +207,32 @@ export class ShopProductComponent implements OnInit, OnDestroy {
     const p = this.product();
     if (!p) return '';
     const total = p.price * this.qty();
-    const raw = new Intl.NumberFormat('hy-AM').format(total);
-    return `${raw.replace(/[     ⁠]/g, ' ')} ֏`;
+    return `${String(Math.round(Number(total) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ֏`;
+  });
+
+  readonly freeDeliveryAmount = computed(() => {
+    const t = this.settings()?.freeDeliveryThreshold ?? 0;
+    return String(Math.round(t)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ֏';
   });
 
   readonly compareAtPrice = computed(() => this.product()?.compareAtPrice ?? null);
+
+  /** Discount in whole percent, derived from price vs compare-at price. */
+  readonly discountPercent = computed<number>(() => {
+    const p = this.product();
+    const cmp = p?.compareAtPrice ?? 0;
+    if (!p || !cmp || cmp <= p.price) return 0;
+    return Math.round((1 - p.price / cmp) * 100);
+  });
+
+  /** Active tab of the details section under the fold. */
+  readonly activeTab = signal<'details' | 'materials' | 'delivery'>('details');
+
+  /** Secondary image shown next to the tabs (second photo, else the first). */
+  readonly detailImage = computed(() => {
+    // Only when there is a second photo — never repeat the main image.
+    return this.selectedColorImages()[1] ?? null;
+  });
 
   readonly breadcrumb = computed<BreadcrumbNode[]>(() => {
     const p = this.product();

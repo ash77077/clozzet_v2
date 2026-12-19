@@ -118,7 +118,7 @@ export class ShopHomeComponent implements OnInit {
   readonly loc = loc;
 
   formatPrice(n: number): string {
-    return new Intl.NumberFormat('hy-AM').format(n) + ' ֏';
+    return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ֏';
   }
 
   /**
@@ -126,6 +126,6 @@ export class ShopHomeComponent implements OnInit {
    * Uses hy-AM grouping (space thousands) so the output matches checkout.
    */
   formatAmount(n: number): string {
-    return new Intl.NumberFormat('hy-AM').format(n);
+    return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   }
 }

@@ -1,8 +1,7 @@
-<!-- ── HERO TEXT ROW ─────────────────────────────────────────────────────── -->
-<section class="home-hero-row" aria-label="hero">
-  <div class="home-hero-row-inner">
-    <!-- Left: big display headline -->
-    <div class="home-hero-headline-col">
+<!-- ── HERO BANNER (rounded card: text left, image right) ───────────────── -->
+<section class="home-wrap" aria-label="hero">
+  <div class="home-hero">
+    <div class="home-hero-text">
       <h1 class="home-hero-h1">
         @if (heroBanner()?.title) {
           @for (part of heroHeadline(); track $index) {
@@ -13,10 +12,6 @@
           {{ 'shop.home.hero.h1' | translate }}
         }
       </h1>
-    </div>
-
-    <!-- Right: subtitle + CTA, aligned to bottom -->
-    <div class="home-hero-sub-col">
       <p class="home-hero-sub">
         @if (heroBanner()?.text) {
           {{ loc(heroBanner()!.text, lang) }}
@@ -29,65 +24,32 @@
         {{ loc(heroBanner()?.ctaLabel, lang) || ('shop.home.hero.cta' | translate) }}
       </a>
     </div>
-  </div>
-</section>
 
-<!-- ── HERO IMAGE ────────────────────────────────────────────────────────── -->
-<div class="home-hero-image-wrap">
-  @if (heroBanner()?.image) {
-    <img class="home-hero-img"
-         [src]="heroBanner()!.image!.url"
-         [alt]="heroBanner()!.image!.alt || ''"
-         [width]="heroBanner()!.image!.width || 1920"
-         [height]="heroBanner()!.image!.height || 1080"
-         loading="eager"
-         fetchpriority="high" />
-    <!-- figcaption chip: product name + buy link -->
-    @if (heroBanner()?.ctaLabel || heroBanner()?.title) {
-      <figure class="home-hero-figcaption">
-        <figcaption>
-          @if (heroBanner()?.title) {
-            <span class="home-hero-fig-name">{{ heroBanner()!.title }}</span>
-          }
-          <a class="home-hero-fig-cta"
-             [routerLink]="'/' + lang + '/shop/catalog'">
-            {{ 'shop.home.hero.figcaptionCta' | translate }}
-          </a>
-        </figcaption>
-      </figure>
+    @if (heroBanner()?.image) {
+      <img class="home-hero-img"
+           [src]="heroBanner()!.image!.url"
+           [alt]="heroBanner()!.image!.alt || ''"
+           [width]="heroBanner()!.image!.width || 1920"
+           [height]="heroBanner()!.image!.height || 1080"
+           loading="eager"
+           fetchpriority="high" />
     }
-  } @else {
-    <div class="home-hero-img-placeholder" aria-hidden="true"></div>
+  </div>
+
+  <!-- ── CATEGORY PILLS ─────────────────────────────────────────────────── -->
+  @if (categories().length > 0) {
+    <nav class="home-pills" [attr.aria-label]="'shop.home.shopByCategory' | translate">
+      <a class="pill pill--active" [routerLink]="'/' + lang + '/shop/catalog'">
+        {{ 'shop.catalog.allProducts' | translate }}
+      </a>
+      @for (cat of categories(); track cat._id) {
+        <a class="pill" [routerLink]="'/' + lang + '/shop/' + cat.slug">{{ cat.name }}</a>
+      }
+    </nav>
   }
-</div>
 
-<!-- ── SHOP BY CATEGORY ─────────────────────────────────────────────────── -->
-@if (categories().length > 0) {
-  <section class="home-categories" aria-label="{{ 'shop.home.shopByCategory' | translate }}">
-    <div class="home-section-inner">
-      <h2 class="home-cat-h2">{{ 'shop.home.shopByCategory' | translate }}</h2>
-      <ul class="home-cat-grid" role="list">
-        @for (cat of categories(); track cat._id) {
-          <li class="home-cat-item">
-            <a class="home-cat-link"
-               [routerLink]="'/' + lang + '/shop/' + cat.slug">
-              <span class="home-cat-name">{{ cat.name }}</span>
-              <svg class="home-cat-arrow" width="18" height="18" viewBox="0 0 24 24"
-                   fill="none" stroke="currentColor" stroke-width="1.5"
-                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-              </svg>
-            </a>
-          </li>
-        }
-      </ul>
-    </div>
-  </section>
-}
-
-<!-- ── NEW THIS SEASON ──────────────────────────────────────────────────── -->
-<section class="home-new">
-  <div class="home-section-inner">
+  <!-- ── NEW THIS SEASON ────────────────────────────────────────────────── -->
+  <section class="home-new">
     <div class="home-section-header">
       <h2 class="home-section-h2">{{ 'shop.home.newThisSeason' | translate }}</h2>
       @if (newArrivals().length > 0) {
@@ -101,23 +63,21 @@
 
     @if (newArrivals().length > 0) {
       <div class="home-product-grid">
-        @for (product of newArrivals().slice(0, 4); track product._id; let i = $index) {
+        @for (product of newArrivals().slice(0, 8); track product._id; let i = $index) {
           <app-shop-product-card
             [product]="product"
             [lang]="lang"
             [categorySlug]="product.categorySlug || ''"
-            [priority]="i < 2" />
+            [priority]="i < 4" />
         }
       </div>
     } @else {
       <p class="home-new-empty">{{ 'shop.home.newArrivalsEmpty' | translate }}</p>
     }
-  </div>
-</section>
+  </section>
 
-<!-- ── TEAMS BLOCK ──────────────────────────────────────────────────────── -->
-<section class="home-teams">
-  <div class="home-teams-inner">
+  <!-- ── TEAMS BLOCK ────────────────────────────────────────────────────── -->
+  <section class="home-teams">
     <h2 class="home-teams-h2">{{ 'shop.home.teams.title' | translate }}</h2>
     <div class="home-teams-right">
       <p class="home-teams-text">{{ 'shop.home.teams.text' | translate }}</p>
@@ -125,5 +85,5 @@
         {{ 'shop.home.teams.cta' | translate }}
       </a>
     </div>
-  </div>
+  </section>
 </section>

@@ -1,21 +1,36 @@
+@use '../../styles/shared' as s;
+
 :host {
   display: block;
 }
 
+// FORMA-style card: 1px border, 16px radius, image on top, info below.
 .product-card {
   display: block;
   text-decoration: none;
   color: var(--c-ink);
+  background: var(--c-bg);
+  border: 1px solid var(--c-line);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: #d4d4d8;
+      box-shadow: 0 8px 24px rgba(17, 17, 17, .06);
+    }
+  }
 }
 
 .product-card-image-wrap {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   background: var(--c-card);
   overflow: hidden;
 
   @media (hover: hover) and (pointer: fine) {
-    .product-card:hover & .product-card-img {
+    .product-card:hover & .product-card-img--primary {
       transform: scale(1.03);
     }
   }
@@ -27,7 +42,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 700ms var(--ease-out);
+  object-position: center 20%;
+  transition: transform 600ms var(--ease-out);
 
   &--hover { opacity: 0; }
 }
@@ -39,56 +55,51 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
-  letter-spacing: .12em;
+  font-size: 11px;
+  letter-spacing: .1em;
   color: var(--c-muted);
   text-transform: uppercase;
-}
-
-.product-card-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  background: var(--c-ink);
-  color: var(--c-bg);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 8px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  border-radius: var(--radius);
+  text-align: center;
+  padding: 0 12px;
 }
 
 .product-card-info {
-  padding: 14px 0 0;
+  padding: 12px 14px 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   text-align: left;
 }
 
-.product-card-name-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+.product-card-tag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  line-height: 1.2;
 }
 
 .product-card-name {
-  font-size: 15px;
-  font-weight: 400;
+  font-size: 14px;
+  font-weight: 500;
   margin: 0;
-  line-height: 1.4;
+  line-height: 1.35;
   color: var(--c-ink);
-  flex: 1;
 }
 
 .product-card-pricing {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  flex-shrink: 0;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.product-card-price {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink);
 }
 
 .product-card-compare {
@@ -98,29 +109,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-.product-card-price {
-  font-size: 15px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  color: var(--c-muted);
-}
-
 .product-card-swatches {
   display: flex;
   align-items: center;
   gap: 5px;
+  margin-top: 6px;
 }
 
 .product-card-swatch {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  box-shadow: rgba(29, 28, 26, 0.2) 0 0 0 1px inset;
+  box-shadow: rgba(17, 17, 17, 0.18) 0 0 0 1px inset;
   flex-shrink: 0;
 }
 
 .product-card-swatch-more {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--c-muted);
 }
 
@@ -130,6 +135,6 @@
   color: var(--c-muted);
 
   &.is-ok  { color: var(--c-ok, #2E7D32); }
-  &.is-few { color: var(--c-accent); }
+  &.is-few { color: #B54708; }
   &.is-out { color: var(--c-muted); text-decoration: line-through; }
 }

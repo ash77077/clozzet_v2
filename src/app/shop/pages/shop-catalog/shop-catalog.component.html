@@ -1,35 +1,17 @@
 <div class="catalog-page">
 
-  <!-- BREADCRUMB -->
-  <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a [routerLink]="'/' + lang + '/shop'">{{ 'shop.home.title' | translate }}</a>
-    <span class="sep" aria-hidden="true">/</span>
-    @if (searchQuery()) {
-      <span>{{ 'shop.catalog.searchResults' | translate: { q: searchQuery() } }}</span>
-    } @else {
-      <span>{{ loc(category()?.name, lang) || ('shop.catalog.title' | translate) }}</span>
-    }
-  </nav>
-
-  <!-- PAGE HEADING -->
-  <div class="catalog-heading">
-    @if (searchQuery()) {
-      <h1 class="display">{{ 'shop.catalog.searchResults' | translate: { q: searchQuery() } }}</h1>
-    } @else if (category()) {
-      <h1 class="display">{{ loc(category()!.name, lang) }}</h1>
-      @if (category()?.description) {
-        <p class="catalog-desc">{{ loc(category()!.description!, lang) }}</p>
-      }
-    } @else {
-      <h1 class="display">{{ 'shop.catalog.allProducts' | translate }}</h1>
-    }
-  </div>
-
   <div class="catalog-layout">
 
     <!-- ── SIDEBAR FILTERS (desktop) ───────────────────────────────────────── -->
     <aside class="catalog-filters" aria-label="{{ 'shop.catalog.filters.label' | translate }}">
-      <h2 class="sr-only">{{ 'shop.catalog.filters.label' | translate }}</h2>
+      <div class="filters-head">
+        <h2 class="filters-title">{{ 'shop.catalog.filters.label' | translate }}</h2>
+        @if (activeFilters().length > 0) {
+          <button class="filters-clear" type="button" (click)="clearFilters()">
+            {{ 'shop.catalog.clearAll' | translate }}
+          </button>
+        }
+      </div>
 
       @if (!categorySlug && categories().length > 0) {
         <fieldset class="filter-fieldset filter-fieldset--first">
@@ -140,8 +122,37 @@
         }
       </button>
 
-      <!-- Toolbar -->
+      <!-- Toolbar: title + count (left), sort (right) -->
       <div class="catalog-toolbar">
+        <div class="catalog-title-wrap">
+          @if (searchQuery()) {
+            <h1 class="catalog-title">{{ 'shop.catalog.searchResults' | translate: { q: searchQuery() } }}</h1>
+          } @else if (category()) {
+            <h1 class="catalog-title">{{ loc(category()!.name, lang) }}</h1>
+          } @else if (isNewOnly()) {
+            <h1 class="catalog-title">{{ 'shop.nav.newArrivals' | translate }}</h1>
+          } @else {
+            <h1 class="catalog-title">{{ 'shop.catalog.allProducts' | translate }}</h1>
+          }
+          <span class="product-count" aria-live="polite" aria-atomic="true">
+            {{ productsCountKey() | translate: { count: total() } }}
+          </span>
+        </div>
+
+        <label class="sort-wrap">
+          <span class="sr-only">{{ 'shop.catalog.sortLabel' | translate }}</span>
+          <select class="sort-select"
+                  [value]="selectedSort()"
+                  (change)="onSortChange($event)"
+                  [attr.aria-label]="'shop.catalog.sortLabel' | translate">
+            <option value="newest">{{ 'shop.catalog.filters.newest' | translate }}</option>
+            <option value="price_asc">{{ 'shop.catalog.filters.priceAsc' | translate }}</option>
+            <option value="price_desc">{{ 'shop.catalog.filters.priceDesc' | translate }}</option>
+          </select>
+        </label>
+      </div>
+
+      @if (activeFilters().length > 0) {
         <div class="catalog-active-filters" role="group"
              [attr.aria-label]="'shop.catalog.filters.label' | translate">
           @for (f of activeFilters(); track f.label) {
@@ -153,30 +164,8 @@
               <span aria-hidden="true">×</span>
             </button>
           }
-          @if (activeFilters().length > 1) {
-            <button class="clear-all-btn" type="button" (click)="clearFilters()">
-              {{ 'shop.catalog.clearAll' | translate }}
-            </button>
-          }
         </div>
-
-        <div class="toolbar-right">
-          <span class="product-count" aria-live="polite" aria-atomic="true">
-            {{ productsCountKey() | translate: { count: total() } }}
-          </span>
-          <label class="sort-wrap">
-            <span class="sort-label">{{ 'shop.catalog.sortLabel' | translate }}</span>
-            <select class="sort-select"
-                    [value]="selectedSort()"
-                    (change)="onSortChange($event)"
-                    [attr.aria-label]="'shop.catalog.sortLabel' | translate">
-              <option value="newest">{{ 'shop.catalog.filters.newest' | translate }}</option>
-              <option value="price_asc">{{ 'shop.catalog.filters.priceAsc' | translate }}</option>
-              <option value="price_desc">{{ 'shop.catalog.filters.priceDesc' | translate }}</option>
-            </select>
-          </label>
-        </div>
-      </div>
+      }
 
       <!-- Empty / no-query states -->
       @if (isSearchPage && !searchQuery() && !loading()) {
@@ -188,9 +177,11 @@
           @if (searchQuery()) {
             <p class="empty-title">{{ 'shop.search.noResults' | translate: { q: searchQuery() } }}</p>
             <p class="empty-hint">{{ 'shop.search.noResultsHint' | translate }}</p>
-          } @else {
+          } @else if (activeFilters().length > 0) {
             <p class="empty-title">{{ 'shop.catalog.emptyTitle' | translate }}</p>
             <p class="empty-hint">{{ 'shop.catalog.emptyHint' | translate }}</p>
+          } @else {
+            <p class="empty-title">{{ 'shop.catalog.empty' | translate }}</p>
           }
           @if (activeFilters().length > 0) {
             <button class="btn-primary empty-clear-btn" type="button" (click)="clearFilters()">

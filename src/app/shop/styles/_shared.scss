@@ -26,7 +26,7 @@
   &:active { transform: scale(.97); }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover { background: var(--c-accent); }
+    &:hover { background: #2B2B2E; }
   }
 
   &:focus-visible {
@@ -105,7 +105,7 @@
   background: none;
   cursor: pointer;
   color: var(--c-ink);
-  border-radius: var(--btn-radius, 2px);
+  border-radius: 50%;
   transition: background 160ms var(--ease-out);
   flex-shrink: 0;
   text-decoration: none;
@@ -124,9 +124,9 @@
 
 // ── Display heading ───────────────────────────────────────────────────────────
 @mixin display {
-  font-weight: 400;
-  letter-spacing: -0.035em;
-  line-height: .92;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 // ── Breadcrumb ────────────────────────────────────────────────────────────────

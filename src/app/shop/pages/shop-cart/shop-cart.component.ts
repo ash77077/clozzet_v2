@@ -68,6 +68,15 @@ export class ShopCartComponent implements OnInit {
     Math.max(0, this.freeDeliveryThreshold() - cartTotal()),
   );
 
+  /** "5 000" — formatted, without the currency sign (the i18n string adds ֏). */
+  readonly freeDeliveryRemainingText = computed(() =>
+    String(Math.round(this.freeDeliveryRemaining())).replace(/\B(?=(\d{3})+(?!\d))/g, ' '),
+  );
+
+  readonly freeDeliveryPct = computed(() =>
+    Math.min(100, (cartTotal() / Math.max(1, this.freeDeliveryThreshold())) * 100),
+  );
+
   readonly freeDeliveryReached = computed(
     () => cartTotal() >= this.freeDeliveryThreshold(),
   );

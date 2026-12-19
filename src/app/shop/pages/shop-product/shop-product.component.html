@@ -40,6 +40,12 @@
                    [alt]="loc(img.alt) || productName()"
                    [width]="img.width || 800"
                    [height]="img.height || 1000" />
+              <span class="gallery-zoom" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+              </span>
             </button>
           </div>
         } @else {
@@ -82,19 +88,9 @@
       <!-- ═══════════════════════ INFO ═══════════════════════ -->
       <aside class="product-info">
 
-        <!-- Breadcrumb -->
-        <nav class="pdp-breadcrumb" aria-label="Breadcrumb">
-          @for (node of breadcrumb(); track node.label; let last = $last) {
-            @if (node.url) {
-              <a [routerLink]="node.url">{{ node.label }}</a>
-            } @else {
-              <span aria-current="page">{{ node.label }}</span>
-            }
-            @if (!last) {
-              <span class="sep" aria-hidden="true">/</span>
-            }
-          }
-        </nav>
+        @if (p.isNew) {
+          <span class="pdp-badge">{{ 'shop.product.new' | translate }}</span>
+        }
 
         <!-- Product name -->
         <h1 class="pdp-name">{{ productName() }}</h1>
@@ -104,8 +100,15 @@
           <app-shop-price class="pdp-price" [amount]="p.price" />
           @if (compareAtPrice(); as cmp) {
             <s class="pdp-compare"><app-shop-price [amount]="cmp" /></s>
+            @if (discountPercent() > 0) {
+              <span class="pdp-discount">-{{ discountPercent() }}%</span>
+            }
           }
         </div>
+
+        @if (loc(p.description)) {
+          <p class="pdp-blurb">{{ loc(p.description) }}</p>
+        }
 
         <!-- Color fieldset -->
         @if (p.colors.length) {
@@ -200,6 +203,9 @@
                   [disabled]="availability() === 'sold_out'"
                   [attr.aria-disabled]="!canAddToCart() && availability() !== 'sold_out'"
                   (click)="addToCart()">
+            <svg class="add-btn-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
+            </svg>
             @if (availability() === 'made_to_order') {
               {{ 'shop.pdp.orderMadeToOrder' | translate: { price: ctaPrice() } }}
             } @else if (availability() === 'sold_out') {
@@ -220,66 +226,90 @@
           </div>
         }
 
-        <!-- Delivery line -->
+        <!-- Trust row -->
+        <ul class="pdp-trust" role="list">
+          <li>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+            <span><b>{{ 'shop.trust.delivery.title' | translate }}</b>{{ 'shop.trust.delivery.short' | translate: { amount: freeDeliveryAmount() } }}</span>
+          </li>
+          <li>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>
+            <span><b>{{ 'shop.trust.returns.title' | translate }}</b>{{ 'shop.trust.returns.short' | translate: { days: 14 } }}</span>
+          </li>
+          <li>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span><b>{{ 'shop.trust.payment.title' | translate }}</b>{{ 'shop.trust.payment.short' | translate }}</span>
+          </li>
+        </ul>
+
         <p class="delivery-line">
-          <svg class="delivery-icon" width="18" height="18" viewBox="0 0 24 24"
-               fill="none" stroke="currentColor" stroke-width="1.5"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
-            <path d="M15 18H9"/>
-            <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
-            <circle cx="17" cy="18" r="2"/>
-            <circle cx="7" cy="18" r="2"/>
-          </svg>
           {{ 'shop.pdp.deliveryLine' | translate: { a: '1–2', b: '2–4' } }}
         </p>
-
-        <!-- Accordions (native <details> for SSR + no JS) -->
-        <div class="pdp-accordions">
-          @if (loc(p.description)) {
-            <details #accDesc class="pdp-accordion" open (toggle)="syncAria(accDesc)">
-              <summary [attr.aria-expanded]="accDesc.open">
-                <span>{{ 'shop.pdp.details' | translate }}</span>
-                <span class="acc-icon" aria-hidden="true"></span>
-              </summary>
-              <div class="acc-body"><p>{{ loc(p.description) }}</p></div>
-            </details>
-          }
-
-          @if (loc(p.composition) || loc(p.care)) {
-            <details #accComp class="pdp-accordion" (toggle)="syncAria(accComp)">
-              <summary [attr.aria-expanded]="accComp.open">
-                <span>{{ 'shop.pdp.compositionCare' | translate }}</span>
-                <span class="acc-icon" aria-hidden="true"></span>
-              </summary>
-              <div class="acc-body">
-                @if (loc(p.composition)) { <p>{{ loc(p.composition) }}</p> }
-                @if (loc(p.care)) { <p>{{ loc(p.care) }}</p> }
-              </div>
-            </details>
-          }
-
-          <details #accDelivery class="pdp-accordion" (toggle)="syncAria(accDelivery)">
-            <summary [attr.aria-expanded]="accDelivery.open">
-              <span>{{ 'shop.pdp.deliveryReturns' | translate }}</span>
-              <span class="acc-icon" aria-hidden="true"></span>
-            </summary>
-            <div class="acc-body">
-              <p>{{ 'shop.services.courier.desc' | translate }}</p>
-              <p>{{ 'shop.services.haypost.desc' | translate }}</p>
-            </div>
-          </details>
-        </div>
 
       </aside>
     </div>
 
+    <!-- Tabs: details / materials / delivery + detail image -->
+    <section class="pdp-tabs-section" [class.pdp-tabs-section--solo]="!detailImage()">
+      <div class="pdp-tabs-col">
+        <div class="pdp-tabs" role="tablist">
+          <button type="button" role="tab" class="pdp-tab"
+                  [class.is-active]="activeTab() === 'details'"
+                  [attr.aria-selected]="activeTab() === 'details'"
+                  (click)="activeTab.set('details')">{{ 'shop.pdp.details' | translate }}</button>
+          <button type="button" role="tab" class="pdp-tab"
+                  [class.is-active]="activeTab() === 'materials'"
+                  [attr.aria-selected]="activeTab() === 'materials'"
+                  (click)="activeTab.set('materials')">{{ 'shop.pdp.compositionCare' | translate }}</button>
+          <button type="button" role="tab" class="pdp-tab"
+                  [class.is-active]="activeTab() === 'delivery'"
+                  [attr.aria-selected]="activeTab() === 'delivery'"
+                  (click)="activeTab.set('delivery')">{{ 'shop.pdp.deliveryReturns' | translate }}</button>
+        </div>
+        <div class="pdp-tab-panel" role="tabpanel">
+          @switch (activeTab()) {
+            @case ('details') {
+              @if (loc(p.description)) { <p>{{ loc(p.description) }}</p> }
+              <p class="pdp-tab-status" [attr.data-state]="availability()">
+                @switch (availability()) {
+                  @case ('in_stock') { {{ 'shop.pdp.inStock' | translate }} }
+                  @case ('few') { {{ 'shop.pdp.onlyLeft' | translate: { n: availableCount() } }} }
+                  @case ('made_to_order') { {{ 'shop.pdp.madeToOrderStatus' | translate: { days: madeToOrderDays() } }} }
+                  @case ('sold_out') { {{ 'shop.product.soldOut' | translate }} }
+                }
+              </p>
+            }
+            @case ('materials') {
+              @if (loc(p.composition)) { <p>{{ loc(p.composition) }}</p> }
+              @if (loc(p.care)) { <p>{{ loc(p.care) }}</p> }
+            }
+            @case ('delivery') {
+              <p>{{ 'shop.services.courier.desc' | translate }}</p>
+              <p>{{ 'shop.services.haypost.desc' | translate }}</p>
+            }
+          }
+        </div>
+      </div>
+
+      @if (detailImage(); as dimg) {
+        <div class="pdp-tabs-image">
+          <img [src]="dimg.url" [alt]="loc(dimg.alt) || productName()" loading="lazy" />
+        </div>
+      }
+    </section>
+
     <!-- Related products -->
     @if (relatedProducts().length) {
       <section class="related-section" aria-labelledby="related-title">
-        <h2 id="related-title" class="related-title">
-          {{ 'shop.product.relatedTitle' | translate }}
-        </h2>
+        <div class="related-head">
+          <h2 id="related-title" class="related-title">
+            {{ 'shop.product.relatedTitle' | translate }}
+          </h2>
+          <a class="related-all" [routerLink]="['/', lang, 'shop', categorySlug || 'catalog']">
+            {{ 'shop.home.seeAll' | translate }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
         <div class="related-grid">
           @for (rp of relatedProducts(); track rp._id) {
             <app-shop-product-card

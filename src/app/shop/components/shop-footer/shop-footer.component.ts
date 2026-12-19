@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ShopApiService, ShopCategory } from '../../services/shop-api.service';
+import { formatAmd } from '../../utils/money';
 
 @Component({
   selector: 'app-shop-footer',
@@ -22,4 +23,7 @@ export class ShopFooterComponent {
   readonly categories = toSignal(this.api.getCategories(this.lang), {
     initialValue: [] as ShopCategory[],
   });
+
+  private readonly settings = toSignal(this.api.getPublicSettings(), { initialValue: null });
+  readonly freeDeliveryAmount = () => formatAmd(this.settings()?.freeDeliveryThreshold ?? 0);
 }

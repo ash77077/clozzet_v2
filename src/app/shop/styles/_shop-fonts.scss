@@ -3,9 +3,7 @@
 // the global src/styles.scss or any other bundle.
 
 // ── Instrument Sans — primary UI font (Latin) ─────────────────────────────
-@import '@fontsource/instrument-sans/400.css';
-@import '@fontsource/instrument-sans/500.css';
-@import '@fontsource/instrument-sans/600.css';
+@import '@fontsource-variable/inter/index.css';
 
 // ── Noto Sans Armenian — Armenian body / UI text ──────────────────────────
 // Weights 400 / 500; covers the Armenian Unicode block U+0530–058F.
@@ -21,6 +19,6 @@
 
 // ── Selection highlight ───────────────────────────────────────────────────
 .shop-layout ::selection {
-  background: #6E2E2A;
-  color: #FBF9F5;
+  background: #111111;
+  color: #FFFFFF;
 }

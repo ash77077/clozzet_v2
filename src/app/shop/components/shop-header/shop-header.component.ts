@@ -8,7 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs/operators';
 import { TranslateModule } from '@ngx-translate/core';
@@ -16,11 +16,12 @@ import { cartCount, loadCartFromStorage } from '../../store/cart.store';
 import { ShopAuthService, isShopLoggedIn } from '../../services/shop-auth.service';
 import { ShopApiService, ShopCategory } from '../../services/shop-api.service';
 import { ShopLangSlugService } from '../../services/shop-lang-slug.service';
+import { formatAmd } from '../../utils/money';
 
 @Component({
   selector: 'app-shop-header',
   standalone: true,
-  imports: [RouterLink, TranslateModule],
+  imports: [RouterLink, RouterLinkActive, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shop-header.component.html',
   styleUrls: ['./shop-header.component.scss'],
@@ -49,6 +50,11 @@ export class ShopHeaderComponent {
     toObservable(this.lang).pipe(switchMap(l => this.api.getCategories(l))),
     { initialValue: [] as ShopCategory[] },
   );
+
+  /** Free-delivery threshold from the admin settings (single source of truth). */
+  private readonly settings = toSignal(this.api.getPublicSettings(), { initialValue: null });
+  readonly freeDeliveryAmount = () => formatAmd(this.settings()?.freeDeliveryThreshold ?? 0);
+  readonly hasFreeDelivery = () => (this.settings()?.freeDeliveryThreshold ?? 0) > 0;
 
   constructor() {
     // Determine lang from URL segment

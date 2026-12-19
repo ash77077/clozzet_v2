@@ -2113,6 +2113,28 @@
       "contact": "Contact",
       "privacy": "Privacy Policy"
     },
+    "trust": {
+      "label": "Our service",
+      "delivery": {
+        "title": "Free delivery",
+        "text": "In Yerevan on orders over {{amount}}",
+        "short": "Over {{amount}}"
+      },
+      "returns": {
+        "title": "Easy exchange",
+        "text": "Within {{days}} days",
+        "short": "Within {{days}} days"
+      },
+      "quality": {
+        "title": "Quality guarantee",
+        "text": "We check every item"
+      },
+      "payment": {
+        "title": "Secure payment",
+        "text": "Pay by ACBA bank card",
+        "short": "ACBA bank card"
+      }
+    },
     "pdp": {
       "color": "Colour: ",
       "size": "Size: ",

@@ -152,7 +152,7 @@
                     <span class="order-date">{{ order.createdAt | date: 'dd MMM yyyy' }}</span>
                   </div>
                   <div class="order-row-right">
-                    <span class="order-total">{{ order.total | number }} ֏</span>
+                    <span class="order-total">{{ order.total | number: '1.0-0' }} ֏</span>
                     <span class="order-status" [class]="orderStatusClass(order.status)">
                       {{ ('shop.order.status.' + order.status) | translate }}
                     </span>
@@ -183,7 +183,7 @@
             }
           </ul>
           <p class="order-total-detail">
-            {{ 'shop.checkout.total' | translate }}: <strong>{{ selectedOrder()!.total | number }} ֏</strong>
+            {{ 'shop.checkout.total' | translate }}: <strong>{{ selectedOrder()!.total | number: '1.0-0' }} ֏</strong>
           </p>
         }
 

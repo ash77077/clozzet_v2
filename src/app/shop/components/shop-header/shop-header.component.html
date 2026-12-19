@@ -1,61 +1,21 @@
 <header class="shop-header">
 
-  <!-- Announcement bar -->
+  <!-- Announcement bar (free delivery text left-centered, language + site switch right) -->
   <div class="shop-announcement" role="banner">
-    <span>{{ 'shop.announcement' | translate: { amount: '30 000 ֏', days: 14 } }}</span>
-  </div>
+    <div class="shop-announcement-inner">
+      <span class="shop-announcement-spacer" aria-hidden="true"></span>
+      <span class="shop-announcement-text">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+          <path d="M15 18H9"/>
+          <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+          <circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>
+        </svg>
+        <span>{{ 'shop.announcement' | translate: { amount: freeDeliveryAmount(), days: 14 } }}</span>
+      </span>
 
-  <!-- Main header row -->
-  <div class="shop-header-main">
-    <div class="shop-header-inner">
-
-      <!-- LEFT: category nav (desktop) / hamburger (mobile) -->
-      <div class="shop-left">
-        <!-- Hamburger — mobile / tablet -->
-        <button
-          class="shop-hamburger"
-          [attr.aria-label]="'shop.nav.menu' | translate"
-          [attr.aria-expanded]="mobileMenuOpen()"
-          aria-controls="shop-mobile-drawer"
-          (click)="toggleMobileMenu()"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <line x1="3" y1="6"  x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-        </button>
-
-        <!-- Category nav — desktop -->
-        <nav class="shop-cat-nav" [attr.aria-label]="'shop.nav.categories' | translate">
-          <a class="shop-cat-nav-link"
-             [routerLink]="'/' + lang() + '/shop/catalog'">
-            {{ 'shop.catalog.allProducts' | translate }}
-          </a>
-          @for (cat of categories(); track cat._id) {
-            <a class="shop-cat-nav-link"
-               [routerLink]="'/' + lang() + '/shop/' + cat.slug">
-              {{ cat.name }}
-            </a>
-          }
-          <a class="shop-cat-nav-link shop-cat-nav-link--new"
-             [routerLink]="'/' + lang() + '/shop/catalog'"
-             [queryParams]="{ isNew: 'true' }">
-            {{ 'shop.nav.newArrivals' | translate }}
-          </a>
-        </nav>
-      </div>
-
-      <!-- CENTER: wordmark -->
-      <a [routerLink]="'/' + lang() + '/shop'"
-         class="shop-wordmark"
-         aria-label="Clozzet Shop">
-        CLOZZET
-      </a>
-
-      <!-- RIGHT: switch + lang + icons -->
-      <div class="shop-right">
-
+      <div class="shop-announcement-right">
         <!-- Shop/Corporate switch — desktop -->
         <div class="shop-switch"
              role="tablist"
@@ -100,32 +60,83 @@
              lang="ru" hreflang="ru"
              [attr.aria-current]="lang() === 'ru' ? 'true' : null">РУС</a>
         </div>
+      </div>
+    </div>
+  </div>
 
-        <!-- Search icon -->
+  <!-- Main header row: [hamburger] LOGO · nav · icons -->
+  <div class="shop-header-main">
+    <div class="shop-header-inner">
+
+      <div class="shop-left">
+        <button
+          class="shop-hamburger"
+          [attr.aria-label]="'shop.nav.menu' | translate"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          aria-controls="shop-mobile-drawer"
+          (click)="toggleMobileMenu()"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7"  x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+
+        <a [routerLink]="'/' + lang() + '/shop'"
+           class="shop-wordmark"
+           aria-label="Clozzet Shop">
+          CLOZZET
+        </a>
+      </div>
+
+      <!-- Category nav — desktop (centered) -->
+      <nav class="shop-cat-nav" [attr.aria-label]="'shop.nav.categories' | translate">
+        <a class="shop-cat-nav-link"
+           [routerLink]="'/' + lang() + '/shop/catalog'"
+           routerLinkActive="is-active"
+           [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' }">
+          {{ 'shop.catalog.allProducts' | translate }}
+        </a>
+        @for (cat of categories(); track cat._id) {
+          <a class="shop-cat-nav-link"
+             [routerLink]="'/' + lang() + '/shop/' + cat.slug"
+             routerLinkActive="is-active">
+            {{ cat.name }}
+          </a>
+        }
+        <a class="shop-cat-nav-link shop-cat-nav-link--new"
+           [routerLink]="'/' + lang() + '/shop/catalog'"
+           [queryParams]="{ isNew: 'true' }"
+           routerLinkActive="is-active"
+           [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'subset', matrixParams: 'ignored', fragment: 'ignored' }">
+          {{ 'shop.nav.newArrivals' | translate }}
+        </a>
+      </nav>
+
+      <div class="shop-right">
         <button class="shop-icon-btn"
                 [attr.aria-label]="'shop.nav.search' | translate"
                 (click)="openSearch()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
         </button>
 
-        <!-- Account icon -->
         <a class="shop-icon-btn"
            [routerLink]="'/' + lang() + '/shop/account'"
            [attr.aria-label]="'shop.nav.account' | translate">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
             <circle cx="12" cy="7" r="4" />
           </svg>
         </a>
 
-        <!-- Cart icon -->
         <a class="shop-icon-btn shop-cart-btn"
            [routerLink]="'/' + lang() + '/shop/cart'"
            [attr.aria-label]="'shop.cart.cartLabel' | translate: { count: cartCount() }">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
             <line x1="3" y1="6" x2="21" y2="6" />
             <path d="M16 10a4 4 0 01-8 0" />
@@ -134,10 +145,9 @@
             <span class="shop-cart-count" aria-hidden="true">{{ cartCount() }}</span>
           }
         </a>
-
-      </div><!-- /shop-right -->
-    </div><!-- /shop-header-inner -->
-  </div><!-- /shop-header-main -->
+      </div>
+    </div>
+  </div>
 
   <!-- Search overlay -->
   @if (searchOpen()) {
@@ -203,6 +213,7 @@
         @for (cat of categories(); track cat._id) {
           <a class="shop-mobile-cat-link"
              [routerLink]="'/' + lang() + '/shop/' + cat.slug"
+             routerLinkActive="is-active"
              (click)="closeMobileMenu()">
             {{ cat.name }}
           </a>

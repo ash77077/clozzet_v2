@@ -5,37 +5,40 @@
 .shop-layout {
 
   // ── Colors ────────────────────────────────────────────────────────────────
-  --c-bg:           #F4F1EB;   // page background
-  --c-surface:      #FBF9F5;   // inputs, size chips, drawer footer, figcaption
-  --c-card:         #EFEAE1;   // image placeholder bg
-  --c-ink:          #1D1C1A;   // text, primary button, footer bg, top bar
-  --c-muted:        #5C5852;   // secondary text, prices
-  --c-line:         #DDD7CC;   // hairlines, chip borders
-  --c-line-dark:    #3A3835;   // footer divider
-  --c-footer-muted: #A8A298;   // footer secondary text (lighter: #C9C3B8)
-  --c-accent:       #6E2E2A;   // hover of primary btn, link hover, focus ring,
+  --c-bg:           #FFFFFF;   // page background
+  --c-surface:      #FFFFFF;   // inputs, size chips, drawer footer, figcaption
+  --c-card:         #F1F1F2;
+  --c-soft:         #F7F7F8;   // sidebar panel / trust strip tint   // image placeholder bg
+  --c-ink:          #111111;   // text, primary button, footer bg, top bar
+  --c-muted:        #6B6B70;   // secondary text, prices
+  --c-line:         #E8E8EA;   // hairlines, chip borders
+  --c-line-dark:    #2C2C2E;   // footer divider
+  --c-footer-muted: #A1A1A6;   // footer secondary text (lighter: #C9C3B8)
+  --c-accent:       #111111;   // hover of primary btn, link hover, focus ring,
                                // selection bg, cart badge, progress bar
-  --c-ok:           #2F6B3A;   // success / in-stock green
-  --c-ok-bg:        #E8EDE0;   // success bg tint
-  --c-mto-bg:       #EDE0D0;   // made-to-order bg tint
+  --c-ok:           #1F7A3E;   // success / in-stock green
+  --c-ok-bg:        #E9F5EC;   // success bg tint
+  --c-mto-bg:       #F1F1F2;   // made-to-order bg tint
   --c-warn-bg:      #FDF3DC;   // warning bg tint
   --c-warn-border:  #C07C2A;   // warning border
 
   // ── Layout ────────────────────────────────────────────────────────────────
-  --radius:   2px;
+  --radius:   12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
   --pad-x:    clamp(20px, 4vw, 56px);
   --max-w:    1440px;
   --ease-out: cubic-bezier(.23, 1, .32, 1);
 
   // ── Typography ────────────────────────────────────────────────────────────
   // Font families
-  --font-stack: 'Instrument Sans', 'Noto Sans Armenian', system-ui, sans-serif;
+  --font-stack: 'Inter Variable', 'Inter', 'Noto Sans Armenian', system-ui, sans-serif;
 
   // Display (headings)
-  --text-hero:     clamp(56px, 8.4vw, 128px);
-  --text-page-h1:  clamp(44px, 5.6vw, 76px);
-  --text-pdp-h1:   clamp(40px, 4vw, 56px);
-  --text-h2:       clamp(32px, 3.4vw, 44px);
+  --text-hero:     clamp(32px, 3.8vw, 52px);
+  --text-page-h1:  clamp(28px, 3.4vw, 40px);
+  --text-pdp-h1:   clamp(30px, 3.2vw, 40px);
+  --text-h2:       clamp(22px, 2.2vw, 28px);
 
   // Body
   --text-base:     16px;
@@ -57,11 +60,11 @@
   --ls-wordmark:          .32em;
 
   // ── Buttons ───────────────────────────────────────────────────────────────
-  --btn-h:        54px;    // 52–56px range; 54px center
+  --btn-h:        52px;    // 52–56px range; 54px center
   --btn-px:       28px;
-  --btn-radius:   2px;
+  --btn-radius:   12px;
   --btn-fs:       15px;
-  --btn-fw:       500;
+  --btn-fw:       600;
 
   // ── Spacing (8-pt scale) ──────────────────────────────────────────────────
   --sp-1:   8px;
@@ -76,12 +79,12 @@
   --sp-15: 120px;
 
   // Section rhythm
-  --section-gap:        clamp(80px, 9vw, 136px);
+  --section-gap:        clamp(48px, 6vw, 88px);
   --section-gap-mobile: 56px;
 
   // ── Grid ──────────────────────────────────────────────────────────────────
-  --grid-gap-row:    44px;
-  --grid-gap-col:    20px;
+  --grid-gap-row:    16px;
+  --grid-gap-col:    16px;
   --card-min:        240px;
 
   // ── Motion ────────────────────────────────────────────────────────────────
@@ -119,19 +122,19 @@
   --shop-warn-bg:   #FDF3DC;
   --shop-warn-border: #C07C2A;
   --shop-text-hero:     var(--text-hero);
-  --shop-lh-hero:       .92;
-  --shop-fw-hero:       400;
-  --shop-ls-hero:       -0.035em;
+  --shop-lh-hero:       1.08;
+  --shop-fw-hero:       700;
+  --shop-ls-hero:       -0.02em;
   --shop-text-page-h1:  var(--text-page-h1);
-  --shop-fw-page-h1:    400;
+  --shop-fw-page-h1:    700;
   --shop-text-h2:       var(--text-h2);
-  --shop-fw-h2:         400;
+  --shop-fw-h2:         700;
   --shop-ls-h2:         -0.01em;
-  --shop-text-cat-row:  clamp(20px, 2.6vw, 28px);
+  --shop-text-cat-row:  clamp(18px, 2vw, 22px);
   --shop-text-pdp-h1:   var(--text-pdp-h1);
-  --shop-fw-pdp-h1:     400;
-  --shop-text-price:    18px;
-  --shop-fw-price:      500;
+  --shop-fw-pdp-h1:     700;
+  --shop-text-price:    16px;
+  --shop-fw-price:      700;
   --shop-text-compare:  14px;
   --shop-text-base:     var(--text-base);
   --shop-lh-base:       var(--lh-base);

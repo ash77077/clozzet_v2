@@ -34,7 +34,7 @@
         </p>
       } @else {
         <p class="bag-delivery-msg">
-          {{ 'shop.bag.freeDeliveryProgress' | translate: { amount: remaining() + ' ֏' } }}
+          {{ 'shop.bag.freeDeliveryProgress' | translate: { amount: remainingText() } }}
         </p>
       }
       <div class="bag-delivery-track" role="progressbar"

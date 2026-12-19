@@ -18,9 +18,9 @@ export class ShopPriceComponent {
 
   readonly formatted = computed(() => {
     // Format as "12 500 ֏" — regular space as thousands separator per design spec.
-    const raw = new Intl.NumberFormat('hy-AM').format(this.amount());
-    // Replace any whitespace-class separator the locale may insert with a plain space.
-    const num = raw.replace(/[     ⁠]/g, ' ');
+    const n = Math.round(Number(this.amount()) || 0);
+    const num = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    if (n < 0) return `-${num} ֏`;
     return `${num} ֏`;
   });
 }

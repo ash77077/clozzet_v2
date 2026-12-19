@@ -316,7 +316,7 @@ export class ShopCheckoutComponent implements OnInit {
   }
 
   formatAmt(amount: number): string {
-    return `${new Intl.NumberFormat('hy-AM').format(amount)} ֏`;
+    return `${String(Math.round(Number(amount) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ֏`;
   }
 
   trackBySku(_: number, item: CartItem): string {

@@ -12,6 +12,9 @@ import { RouterLink } from '@angular/router';
 import { NgOptimizedImage } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { ActivatedRoute } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ShopApiService } from '../../services/shop-api.service';
+import { formatAmd } from '../../utils/money';
 import { BagDrawerService } from '../../services/bag-drawer.service';
 import { ShopPriceComponent } from '../../ui/shop-price/shop-price.component';
 import {
@@ -21,8 +24,6 @@ import {
   updateCartQuantity,
 } from '../../store/cart.store';
 
-/** Free-delivery threshold in AMD. Owner must confirm. */
-const FREE_DELIVERY_THRESHOLD = 30_000;
 
 @Component({
   selector: 'app-shop-bag-drawer',
@@ -42,19 +43,23 @@ export class ShopBagDrawerComponent implements OnDestroy {
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
 
-  readonly freeDeliveryThreshold = FREE_DELIVERY_THRESHOLD;
+  /** Threshold comes from the admin settings (same value the cart uses). */
+  private readonly settings = toSignal(inject(ShopApiService).getPublicSettings(), { initialValue: null });
+  readonly freeDeliveryThreshold = computed(() => this.settings()?.freeDeliveryThreshold ?? 0);
 
   readonly remaining = computed(() =>
-    Math.max(0, FREE_DELIVERY_THRESHOLD - this.total()),
+    Math.max(0, this.freeDeliveryThreshold() - this.total()),
   );
+  readonly remainingText = computed(() => formatAmd(this.remaining()));
 
   readonly freeDeliveryUnlocked = computed(
-    () => this.total() >= FREE_DELIVERY_THRESHOLD,
+    () => this.freeDeliveryThreshold() > 0 && this.total() >= this.freeDeliveryThreshold(),
   );
 
-  readonly progressPct = computed(() =>
-    Math.min(100, (this.total() / FREE_DELIVERY_THRESHOLD) * 100),
-  );
+  readonly progressPct = computed(() => {
+    const t = this.freeDeliveryThreshold();
+    return t > 0 ? Math.min(100, (this.total() / t) * 100) : 0;
+  });
 
   // Focus management: element to return focus to after drawer closes.
   private triggerEl: HTMLElement | null = null;
