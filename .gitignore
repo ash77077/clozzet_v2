@@ -47,4 +47,5 @@ Thumbs.db
 ./task.txt
 ./task.md
 /nul
-/docs/*
+/docs/design
+!/docs/seo
