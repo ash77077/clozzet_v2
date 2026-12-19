@@ -1,0 +1,43 @@
+@use '../../styles/shared' as s;
+
+:host { display: block; }
+
+.shop-not-found {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  padding: clamp(60px, 8vw, 100px) var(--pad-x);
+  color: var(--c-ink);
+}
+
+.shop-not-found-inner {
+  text-align: center;
+  max-width: 480px;
+}
+
+.shop-not-found-eyebrow {
+  @include s.display;
+  font-size: 3.5rem;
+  margin: 0 0 8px;
+  color: var(--c-accent);
+}
+
+.shop-not-found-title {
+  @include s.display;
+  font-size: clamp(28px, 3.5vw, 40px);
+  margin: 0 0 16px;
+  color: var(--c-ink);
+}
+
+.shop-not-found-message {
+  margin: 0 0 32px;
+  color: var(--c-muted);
+  font-size: 15px;
+  line-height: var(--lh-base);
+}
+
+.shop-not-found-cta {
+  @include s.btn-primary;
+  display: inline-flex;
+  text-decoration: none;
+}

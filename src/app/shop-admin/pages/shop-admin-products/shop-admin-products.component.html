@@ -1,0 +1,175 @@
+<div class="shop-admin-page">
+  <p-toast position="top-right"></p-toast>
+  <p-confirmdialog></p-confirmdialog>
+
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'shopAdmin.products.title' | translate }}</h1>
+    </div>
+    <p-button
+      icon="pi pi-plus"
+      [label]="'shopAdmin.products.new' | translate"
+      (onClick)="gotoNew()"
+    ></p-button>
+  </header>
+
+  <!-- Filters bar -->
+  <div class="filters-bar">
+    <div class="filter-search">
+      <span class="p-input-icon-left" style="width: 100%">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="text"
+          [placeholder]="'shopAdmin.products.searchPlaceholder' | translate"
+          [(ngModel)]="searchDraft"
+          (ngModelChange)="onSearchChange()"
+          style="width: 100%"
+        />
+      </span>
+    </div>
+    <p-select
+      class="filter-item"
+      [options]="categoryOptions()"
+      optionLabel="label"
+      optionValue="value"
+      [(ngModel)]="filters().category"
+      (onChange)="onFilterChange('category', $event.value)"
+      [placeholder]="'shopAdmin.products.categoryAll' | translate"
+    ></p-select>
+    <p-select
+      class="filter-item"
+      [options]="statusOptions()"
+      optionLabel="label"
+      optionValue="value"
+      [(ngModel)]="filters().status"
+      (onChange)="onFilterChange('status', $event.value)"
+      [placeholder]="'shopAdmin.products.statusAll' | translate"
+    ></p-select>
+    <p-select
+      class="filter-item"
+      [options]="availabilityOptions()"
+      optionLabel="label"
+      optionValue="value"
+      [(ngModel)]="filters().availability"
+      (onChange)="onFilterChange('availability', $event.value)"
+      [placeholder]="'shopAdmin.products.availabilityAll' | translate"
+    ></p-select>
+  </div>
+
+  <!-- Bulk toolbar -->
+  @if (selected().length > 0) {
+    <div class="bulk-bar">
+      <span>{{ 'shopAdmin.products.selected' | translate: { count: selected().length } }}</span>
+      <p-select
+        [options]="bulkStatusOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="bulkStatus"
+        [placeholder]="'shopAdmin.products.bulkStatus' | translate"
+      ></p-select>
+      <p-button
+        size="small"
+        [label]="'shopAdmin.products.apply' | translate"
+        [disabled]="!bulkStatus"
+        (onClick)="applyBulkStatus()"
+      ></p-button>
+    </div>
+  }
+
+  <!-- Table -->
+  <p-table
+    [value]="items()"
+    [loading]="loading()"
+    [(selection)]="selected"
+    dataKey="_id"
+    styleClass="p-datatable-sm shop-admin-table"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 3rem">
+          <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+        </th>
+        <th style="width: 60px"></th>
+        <th>{{ 'shopAdmin.products.name' | translate }}</th>
+        <th>{{ 'shopAdmin.products.category' | translate }}</th>
+        <th style="width: 8rem">{{ 'shopAdmin.products.price' | translate }}</th>
+        <th style="width: 7rem">{{ 'shopAdmin.products.status' | translate }}</th>
+        <th style="width: 6rem">{{ 'shopAdmin.products.stock' | translate }}</th>
+        <th style="width: 10rem"></th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-p>
+      <tr>
+        <td>
+          <p-tableCheckbox [value]="p"></p-tableCheckbox>
+        </td>
+        <td>
+          @if (thumbnailFor(p); as url) {
+            <img [src]="url" alt="" class="thumb" />
+          } @else {
+            <span class="thumb"></span>
+          }
+        </td>
+        <td class="name-cell">
+          <button type="button" class="name-link" (click)="gotoEdit(p)">
+            {{ p.name?.hy || '—' }}
+          </button>
+        </td>
+        <td class="muted">{{ categoryNameFor(p) }}</td>
+        <td class="price-cell">{{ formatPrice(p.price) }}</td>
+        <td>
+          <p-tag
+            [value]="statusLabel(p.status)"
+            [severity]="statusSeverity(p.status)"
+          ></p-tag>
+        </td>
+        <td>{{ totalStockFor(p) }}</td>
+        <td class="actions-cell">
+          <p-button
+            icon="pi pi-pencil"
+            [rounded]="true"
+            severity="secondary"
+            size="small"
+            styleClass="mr-2"
+            (onClick)="gotoEdit(p)"
+          ></p-button>
+          <p-button
+            icon="pi pi-copy"
+            [rounded]="true"
+            severity="info"
+            size="small"
+            styleClass="mr-2"
+            [pTooltip]="'shopAdmin.products.duplicate' | translate"
+            (onClick)="duplicate(p, $event)"
+          ></p-button>
+          <p-button
+            icon="pi pi-trash"
+            [rounded]="true"
+            severity="danger"
+            size="small"
+            (onClick)="askDelete(p, $event)"
+          ></p-button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="8" class="empty-cell">
+          {{ 'shopAdmin.products.empty' | translate }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <!-- Pagination -->
+  <p-paginator
+    [rows]="limit()"
+    [totalRecords]="total()"
+    [first]="(page() - 1) * limit()"
+    [rowsPerPageOptions]="[10, 20, 50, 100]"
+    (onPageChange)="onPageChange($event)"
+  ></p-paginator>
+</div>

@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { API_BASE_URL } from '../tokens/api-base-url.token';
 
 export interface ProductVariant {
   name: string;
@@ -33,7 +33,8 @@ export interface Product {
   providedIn: 'root'
 })
 export class ProductsService {
-  private apiUrl = `${environment.apiUrl}/products`;
+  private readonly baseUrl = inject(API_BASE_URL);
+  private get apiUrl() { return `${this.baseUrl}/products`; }
 
   constructor(private http: HttpClient) {}
 
@@ -77,6 +78,6 @@ export class ProductsService {
   }
 
   getVariantImageUrl(filename: string): string {
-    return `${environment.apiUrl}/products/variant-image/${filename}`;
+    return `${this.baseUrl}/products/variant-image/${filename}`;
   }
 }

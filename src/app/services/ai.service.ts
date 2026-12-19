@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -10,17 +11,23 @@ export class AiService {
   private readonly STORAGE_KEY = 'crm_ai_enabled';
   private readonly cache = new Map<string, CustomerAiResult>();
   private readonly apiBase = environment.aiApiBase;
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  aiEnabled$ = new BehaviorSubject<boolean>(
-    localStorage.getItem(this.STORAGE_KEY) === 'true'
-  );
+  // Initialised to false; updated from localStorage in constructor (browser-only).
+  aiEnabled$ = new BehaviorSubject<boolean>(false);
   isAnalyzing$ = new BehaviorSubject<boolean>(false);
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) {
+    if (this.isBrowser) {
+      this.aiEnabled$.next(localStorage.getItem(this.STORAGE_KEY) === 'true');
+    }
+  }
 
   toggleAI(enabled: boolean): void {
     this.aiEnabled$.next(enabled);
-    localStorage.setItem(this.STORAGE_KEY, String(enabled));
+    if (this.isBrowser) {
+      localStorage.setItem(this.STORAGE_KEY, String(enabled));
+    }
   }
 
   analyzeCustomer(customer: CustomerAiPayload): Observable<CustomerAiResult> {

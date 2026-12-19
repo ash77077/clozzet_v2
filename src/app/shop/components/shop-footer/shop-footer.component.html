@@ -1,0 +1,138 @@
+<!-- Trust strip -->
+<section class="shop-trust" aria-label="{{ 'shop.trust.label' | translate }}">
+  <ul class="shop-trust-list" role="list">
+    <li class="shop-trust-item">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+      <div><p class="shop-trust-title">{{ 'shop.trust.delivery.title' | translate }}</p>
+      <p class="shop-trust-text">{{ 'shop.trust.delivery.text' | translate: { amount: freeDeliveryAmount() } }}</p></div>
+    </li>
+    <li class="shop-trust-item">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>
+      <div><p class="shop-trust-title">{{ 'shop.trust.returns.title' | translate }}</p>
+      <p class="shop-trust-text">{{ 'shop.trust.returns.text' | translate: { days: 14 } }}</p></div>
+    </li>
+    <li class="shop-trust-item">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+      <div><p class="shop-trust-title">{{ 'shop.trust.quality.title' | translate }}</p>
+      <p class="shop-trust-text">{{ 'shop.trust.quality.text' | translate }}</p></div>
+    </li>
+    <li class="shop-trust-item">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <div><p class="shop-trust-title">{{ 'shop.trust.payment.title' | translate }}</p>
+      <p class="shop-trust-text">{{ 'shop.trust.payment.text' | translate }}</p></div>
+    </li>
+  </ul>
+</section>
+
+<footer class="shop-footer">
+  <div class="shop-footer-inner">
+
+    <!-- Top section: brand + 3 link columns -->
+    <div class="shop-footer-top">
+
+      <!-- Brand block: wordmark + blurb + newsletter -->
+      <div class="shop-footer-brand">
+        <a [routerLink]="'/' + lang + '/shop'" class="shop-footer-wordmark">CLOZZET</a>
+        <p class="shop-footer-blurb">{{ 'shop.footer.blurbShort' | translate }}</p>
+        <form class="shop-footer-newsletter-form" (submit)="$event.preventDefault()">
+          <label class="sr-only" for="ft-email">{{ 'shop.footer.newsletter.placeholder' | translate }}</label>
+          <input
+            id="ft-email"
+            type="email"
+            class="shop-footer-newsletter-input"
+            [placeholder]="'shop.footer.newsletter.placeholder' | translate"
+          />
+          <button type="submit" class="shop-footer-newsletter-btn">
+            {{ 'shop.footer.newsletter.cta' | translate }}
+          </button>
+        </form>
+      </div>
+
+      <!-- 3 link columns: SHOP / HELP / CLOZZET -->
+      <div class="shop-footer-cols">
+
+        <!-- SHOP column: category links -->
+        <nav class="shop-footer-col" [attr.aria-label]="'shop.footer.cols.shop' | translate">
+          <p class="shop-footer-col-title">{{ 'shop.footer.cols.shop' | translate }}</p>
+          <div class="shop-footer-links">
+            @for (cat of categories(); track cat._id) {
+              <a [routerLink]="'/' + lang + '/shop/' + cat.slug" class="shop-footer-link">
+                {{ cat.name }}
+              </a>
+            }
+          </div>
+        </nav>
+
+        <!-- HELP column -->
+        <nav class="shop-footer-col" [attr.aria-label]="'shop.footer.cols.help' | translate">
+          <p class="shop-footer-col-title">{{ 'shop.footer.cols.help' | translate }}</p>
+          <div class="shop-footer-links">
+            <a [routerLink]="'/' + lang + '/shop/page/size-guide'" class="shop-footer-link">
+              {{ 'shop.footer.links.sizeGuide' | translate }}
+            </a>
+            <a [routerLink]="'/' + lang + '/shop/page/delivery'" class="shop-footer-link">
+              {{ 'shop.footer.links.delivery' | translate }}
+            </a>
+            <a [routerLink]="'/' + lang + '/shop/page/delivery'" class="shop-footer-link">
+              {{ 'shop.footer.links.returnsExchange' | translate }}
+            </a>
+            <a [routerLink]="'/' + lang + '/shop/page/delivery'" class="shop-footer-link">
+              {{ 'shop.footer.links.care' | translate }}
+            </a>
+          </div>
+        </nav>
+
+        <!-- CLOZZET column -->
+        <nav class="shop-footer-col" [attr.aria-label]="'shop.footer.cols.company' | translate">
+          <p class="shop-footer-col-title">{{ 'shop.footer.cols.company' | translate }}</p>
+          <div class="shop-footer-links">
+            <a [routerLink]="'/' + lang + '/shop/page/about'" class="shop-footer-link">
+              {{ 'shop.footer.links.about' | translate }}
+            </a>
+            <a [routerLink]="'/' + lang + '/shop/page/about'" class="shop-footer-link">
+              {{ 'shop.footer.links.workshop' | translate }}
+            </a>
+            <a routerLink="/" class="shop-footer-link">
+              {{ 'shop.footer.links.teams' | translate }}
+            </a>
+            <a [routerLink]="'/' + lang + '/shop/page/contact'" class="shop-footer-link">
+              {{ 'shop.footer.links.contact' | translate }}
+            </a>
+          </div>
+        </nav>
+
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="shop-footer-divider" aria-hidden="true"></div>
+
+    <!-- Bottom row: © + social links -->
+    <div class="shop-footer-bottom">
+      <p class="shop-footer-copy">© {{ currentYear }} Clozzet, Yerevan</p>
+      <div class="shop-footer-social">
+        <a [href]="'shop.footer.contact.instagramUrl' | translate"
+           target="_blank" rel="noopener noreferrer"
+           class="shop-footer-social-link"
+           [attr.aria-label]="'shop.footer.contact.instagramLabel' | translate">
+          {{ 'shop.footer.contact.instagram' | translate }}
+        </a>
+        <span class="shop-footer-social-sep" aria-hidden="true">·</span>
+        <a [href]="'shop.footer.contact.facebookUrl' | translate"
+           target="_blank" rel="noopener noreferrer"
+           class="shop-footer-social-link"
+           [attr.aria-label]="'shop.footer.contact.facebookLabel' | translate">
+          {{ 'shop.footer.contact.facebook' | translate }}
+        </a>
+        <span class="shop-footer-social-sep" aria-hidden="true">·</span>
+        <a [href]="'shop.footer.contact.telegramUrl' | translate"
+           target="_blank" rel="noopener noreferrer"
+           class="shop-footer-social-link"
+           [attr.aria-label]="'shop.footer.contact.telegramLabel' | translate">
+          {{ 'shop.footer.contact.telegram' | translate }}
+        </a>
+      </div>
+    </div>
+
+  </div>
+</footer>

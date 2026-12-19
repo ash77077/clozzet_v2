@@ -1,0 +1,145 @@
+<div class="order-page">
+  @if (loading() && !order()) {
+    <div class="order-state" role="status" aria-live="polite">
+      <div class="state-spinner" aria-hidden="true"></div>
+      <p>{{ 'shop.order.loading' | translate }}</p>
+    </div>
+  }
+
+  @if (!loading() && error()) {
+    <div class="order-state" role="alert">
+      <div class="state-icon error" aria-hidden="true">✕</div>
+      <h1>{{ 'shop.order.notFoundTitle' | translate }}</h1>
+      <p>{{ error() | translate }}</p>
+      <a [routerLink]="['/', lang, 'shop']" class="btn-primary">
+        {{ 'shop.order.continueShopping' | translate }}
+      </a>
+    </div>
+  }
+
+  @if (order(); as ord) {
+    <!-- =============== PAID =============== -->
+    @if (paymentStatus() === 'paid') {
+      <div class="order-state success" role="status" aria-live="polite">
+        <div class="state-icon ok" aria-hidden="true">✓</div>
+        <h1>{{ 'shop.order.confirmed' | translate }}</h1>
+        <p class="order-number">
+          {{ 'shop.order.orderNumber' | translate: { number: ord.orderNumber } }}
+        </p>
+        <p class="order-thanks">{{ 'shop.order.thankYou' | translate }}</p>
+      </div>
+
+      <section class="order-summary">
+        <h2>{{ 'shop.order.linesTitle' | translate }}</h2>
+        <ul class="order-lines">
+          @for (line of ord.lines; track line.sku) {
+            <li class="order-line">
+              @if (line.image?.url) {
+                <img
+                  [src]="line.image!.url"
+                  [alt]="loc(line.productName, lang)"
+                  width="64"
+                  height="80"
+                />
+              }
+              <div class="order-line-info">
+                <p class="order-line-name">
+                  {{ loc(line.productName, lang) }}
+                </p>
+                <p class="order-line-meta">
+                  {{ loc(line.colorName, lang) }} / {{ line.size }} ×
+                  {{ line.quantity }}
+                </p>
+              </div>
+              <app-shop-price [amount]="line.unitPrice * line.quantity" />
+            </li>
+          }
+        </ul>
+
+        <div class="order-totals">
+          <div class="total-row">
+            <span>{{ 'shop.cart.subtotal' | translate }}</span>
+            <app-shop-price [amount]="ord.subtotal" />
+          </div>
+          <div class="total-row">
+            <span>{{ 'shop.checkout.delivery' | translate }}</span>
+            @if (ord.deliveryPrice === 0) {
+              <span>{{ 'shop.checkout.free' | translate }}</span>
+            } @else {
+              <app-shop-price [amount]="ord.deliveryPrice" />
+            }
+          </div>
+          @if (ord.discountAmount > 0) {
+            <div class="total-row discount">
+              <span>{{ 'shop.checkout.discount' | translate }}</span>
+              <span>− <app-shop-price [amount]="ord.discountAmount" /></span>
+            </div>
+          }
+          <div class="total-row grand">
+            <span>{{ 'shop.checkout.total' | translate }}</span>
+            <app-shop-price [amount]="ord.total" />
+          </div>
+        </div>
+      </section>
+
+      <section class="order-info-grid">
+        <div class="info-card">
+          <h3>{{ 'shop.checkout.contact' | translate }}</h3>
+          <p>{{ ord.contact.firstName }} {{ ord.contact.lastName }}</p>
+          <p>{{ ord.contact.phone }}</p>
+          <p>{{ ord.contact.email }}</p>
+        </div>
+        <div class="info-card">
+          <h3>{{ 'shop.checkout.delivery' | translate }}</h3>
+          <p>{{ deliveryLabelKey(ord.delivery.method) | translate }}</p>
+          @if (ord.delivery.region) {
+            <p>{{ marzLabelKey(ord.delivery.region) | translate }}</p>
+          }
+          @if (ord.delivery.city) {
+            <p>{{ ord.delivery.city }}</p>
+          }
+          @if (ord.delivery.address) {
+            <p>{{ ord.delivery.address }}</p>
+          }
+        </div>
+      </section>
+
+      <div class="order-cta-row">
+        <a [routerLink]="['/', lang, 'shop']" class="btn-primary">
+          {{ 'shop.order.continueShopping' | translate }}
+        </a>
+      </div>
+    }
+
+    <!-- =============== PENDING =============== -->
+    @if (paymentStatus() === 'pending') {
+      <div class="order-state" role="status" aria-live="polite">
+        <div class="state-spinner" aria-hidden="true"></div>
+        <h1>{{ 'shop.order.processing' | translate }}</h1>
+        <p class="order-number">
+          {{ 'shop.order.orderNumber' | translate: { number: ord.orderNumber } }}
+        </p>
+        <p class="order-thanks">{{ 'shop.order.processingNote' | translate }}</p>
+      </div>
+    }
+
+    <!-- =============== FAILED / CANCELLED =============== -->
+    @if (paymentStatus() === 'failed' || paymentStatus() === 'refunded') {
+      <div class="order-state" role="alert">
+        <div class="state-icon error" aria-hidden="true">✕</div>
+        <h1>{{ 'shop.order.failed' | translate }}</h1>
+        <p class="order-number">
+          {{ 'shop.order.orderNumber' | translate: { number: ord.orderNumber } }}
+        </p>
+        @if (ord.payment.redirectUrl) {
+          <button type="button" class="btn-primary" (click)="retryPayment()">
+            {{ 'shop.order.retryPayment' | translate }}
+          </button>
+        }
+        <a [routerLink]="['/', lang, 'shop']" class="btn-link">
+          {{ 'shop.order.continueShopping' | translate }}
+        </a>
+      </div>
+    }
+  }
+</div>

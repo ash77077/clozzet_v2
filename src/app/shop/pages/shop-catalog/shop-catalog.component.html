@@ -1,0 +1,351 @@
+<div class="catalog-page">
+
+  <div class="catalog-layout">
+
+    <!-- ── SIDEBAR FILTERS (desktop) ───────────────────────────────────────── -->
+    <aside class="catalog-filters" aria-label="{{ 'shop.catalog.filters.label' | translate }}">
+      <div class="filters-head">
+        <h2 class="filters-title">{{ 'shop.catalog.filters.label' | translate }}</h2>
+        @if (activeFilters().length > 0) {
+          <button class="filters-clear" type="button" (click)="clearFilters()">
+            {{ 'shop.catalog.clearAll' | translate }}
+          </button>
+        }
+      </div>
+
+      @if (!categorySlug && categories().length > 0) {
+        <fieldset class="filter-fieldset filter-fieldset--first">
+          <legend class="filter-legend">{{ 'shop.catalog.filters.category' | translate }}</legend>
+          <div class="filter-category-list">
+            @for (cat of categories(); track cat._id) {
+              <button class="filter-cat-btn"
+                      type="button"
+                      [attr.aria-pressed]="selectedCategories().includes(cat.slug)"
+                      (click)="toggleCategory(cat.slug)">
+                <span class="filter-cat-left">
+                  <span class="filter-cat-check"
+                        [class.checked]="selectedCategories().includes(cat.slug)"
+                        aria-hidden="true">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5"
+                         stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 6 9 17l-5-5"/>
+                    </svg>
+                  </span>
+                  <span>{{ loc(cat.name, lang) }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </fieldset>
+      }
+
+      @if (availableSizes().length > 0) {
+        <fieldset class="filter-fieldset">
+          <legend class="filter-legend">{{ 'shop.catalog.filters.size' | translate }}</legend>
+          <div class="filter-chips">
+            @for (size of availableSizes(); track size) {
+              <button class="size-chip"
+                      type="button"
+                      [class.active]="selectedSizes().includes(size)"
+                      (click)="toggleSize(size)"
+                      [attr.aria-pressed]="selectedSizes().includes(size)">
+                {{ size }}
+              </button>
+            }
+          </div>
+        </fieldset>
+      }
+
+      @if (availableColors().length > 0) {
+        <fieldset class="filter-fieldset">
+          <legend class="filter-legend">{{ 'shop.catalog.filters.color' | translate }}</legend>
+          <div class="filter-colors">
+            @for (color of availableColors(); track color.key) {
+              <label class="filter-color-item">
+                <input type="checkbox"
+                       [checked]="selectedColor() === color.key"
+                       (change)="setColor(color.key)"
+                       class="sr-only" />
+                <span class="filter-swatch"
+                      [style.background]="color.hex"
+                      [class.active]="selectedColor() === color.key"
+                      [attr.aria-label]="color.name"></span>
+                <span class="filter-color-name">{{ color.name }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+      }
+
+      <fieldset class="filter-fieldset">
+        <legend class="filter-legend">{{ 'shop.catalog.filters.availability' | translate }}</legend>
+        <div class="filter-radios">
+          @for (opt of availabilityOptions; track opt) {
+            <label class="filter-radio-item">
+              <input type="radio"
+                     name="availability"
+                     [value]="opt"
+                     [checked]="selectedAvailability() === opt"
+                     (change)="setAvailability(opt)"
+                     class="sr-only" />
+              <span class="filter-radio-dot" [class.active]="selectedAvailability() === opt"></span>
+              <span>
+                @switch (opt) {
+                  @case ('') { {{ 'shop.catalog.filters.all' | translate }} }
+                  @case ('in_stock') { {{ 'shop.catalog.filters.inStock' | translate }} }
+                  @case ('made_to_order') { {{ 'shop.catalog.filters.madeToOrder' | translate }} }
+                }
+              </span>
+            </label>
+          }
+        </div>
+      </fieldset>
+    </aside>
+
+    <!-- ── PRODUCTS AREA ────────────────────────────────────────────────────── -->
+    <div class="catalog-main">
+
+      <!-- Mobile filter button -->
+      <button class="mobile-filter-btn"
+              type="button"
+              (click)="mobileFiltersOpen.set(true)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="8" y1="12" x2="16" y2="12" />
+          <line x1="11" y1="18" x2="13" y2="18" />
+        </svg>
+        {{ 'shop.catalog.filters.label' | translate }}
+        @if (activeFilters().length > 0) {
+          <span class="mobile-filter-badge">{{ activeFilters().length }}</span>
+        }
+      </button>
+
+      <!-- Toolbar: title + count (left), sort (right) -->
+      <div class="catalog-toolbar">
+        <div class="catalog-title-wrap">
+          @if (searchQuery()) {
+            <h1 class="catalog-title">{{ 'shop.catalog.searchResults' | translate: { q: searchQuery() } }}</h1>
+          } @else if (category()) {
+            <h1 class="catalog-title">{{ loc(category()!.name, lang) }}</h1>
+          } @else if (isNewOnly()) {
+            <h1 class="catalog-title">{{ 'shop.nav.newArrivals' | translate }}</h1>
+          } @else {
+            <h1 class="catalog-title">{{ 'shop.catalog.allProducts' | translate }}</h1>
+          }
+          <span class="product-count" aria-live="polite" aria-atomic="true">
+            {{ productsCountKey() | translate: { count: total() } }}
+          </span>
+        </div>
+
+        <label class="sort-wrap">
+          <span class="sr-only">{{ 'shop.catalog.sortLabel' | translate }}</span>
+          <select class="sort-select"
+                  [value]="selectedSort()"
+                  (change)="onSortChange($event)"
+                  [attr.aria-label]="'shop.catalog.sortLabel' | translate">
+            <option value="newest">{{ 'shop.catalog.filters.newest' | translate }}</option>
+            <option value="price_asc">{{ 'shop.catalog.filters.priceAsc' | translate }}</option>
+            <option value="price_desc">{{ 'shop.catalog.filters.priceDesc' | translate }}</option>
+          </select>
+        </label>
+      </div>
+
+      @if (activeFilters().length > 0) {
+        <div class="catalog-active-filters" role="group"
+             [attr.aria-label]="'shop.catalog.filters.label' | translate">
+          @for (f of activeFilters(); track f.label) {
+            <button class="active-chip"
+                    type="button"
+                    [attr.aria-label]="('shop.catalog.removeFilter' | translate) + f.label"
+                    (click)="f.remove()">
+              {{ f.label }}
+              <span aria-hidden="true">×</span>
+            </button>
+          }
+        </div>
+      }
+
+      <!-- Empty / no-query states -->
+      @if (isSearchPage && !searchQuery() && !loading()) {
+        <div class="catalog-empty">
+          <p class="empty-title">{{ 'shop.search.emptyQuery' | translate }}</p>
+        </div>
+      } @else if (!loading() && products().length === 0) {
+        <div class="catalog-empty">
+          @if (searchQuery()) {
+            <p class="empty-title">{{ 'shop.search.noResults' | translate: { q: searchQuery() } }}</p>
+            <p class="empty-hint">{{ 'shop.search.noResultsHint' | translate }}</p>
+          } @else if (activeFilters().length > 0) {
+            <p class="empty-title">{{ 'shop.catalog.emptyTitle' | translate }}</p>
+            <p class="empty-hint">{{ 'shop.catalog.emptyHint' | translate }}</p>
+          } @else {
+            <p class="empty-title">{{ 'shop.catalog.empty' | translate }}</p>
+          }
+          @if (activeFilters().length > 0) {
+            <button class="btn-primary empty-clear-btn" type="button" (click)="clearFilters()">
+              {{ 'shop.catalog.clearFilters' | translate }}
+            </button>
+          }
+        </div>
+      }
+
+      <!-- Product grid -->
+      <div class="catalog-grid" [class.loading]="loading()">
+        @for (product of products(); track product._id; let i = $index) {
+          <app-shop-product-card
+            [product]="product"
+            [lang]="lang"
+            [categorySlug]="categorySlug"
+            [priority]="i < 4" />
+        }
+        @if (loading()) {
+          @for (s of skeletonKeys; track s) {
+            <div class="product-skeleton">
+              <div class="product-skeleton-img"></div>
+              <div class="product-skeleton-line"></div>
+              <div class="product-skeleton-line product-skeleton-line--short"></div>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Load more -->
+      @if (currentPage() < totalPages()) {
+        <div class="load-more-row">
+          <button class="btn-secondary"
+                  type="button"
+                  (click)="loadMore()"
+                  [disabled]="loading()">
+            {{ 'shop.catalog.loadMore' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- ── MOBILE FILTER DRAWER ─────────────────────────────────────────────── -->
+  @if (mobileFiltersOpen()) {
+    <div class="mobile-filters-scrim"
+         (click)="mobileFiltersOpen.set(false)"
+         aria-hidden="true"></div>
+    <div class="mobile-filters-drawer"
+         role="dialog"
+         aria-modal="true"
+         [attr.aria-label]="'shop.catalog.filters.label' | translate">
+
+      <div class="mobile-filters-head">
+        <h2>{{ 'shop.catalog.filters.label' | translate }}</h2>
+        <button type="button"
+                class="mobile-filters-close"
+                (click)="mobileFiltersOpen.set(false)"
+                [attr.aria-label]="'shop.nav.close' | translate">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mobile-filters-body">
+        @if (!categorySlug && categories().length > 0) {
+          <fieldset class="filter-fieldset filter-fieldset--first">
+            <legend class="filter-legend">{{ 'shop.catalog.filters.category' | translate }}</legend>
+            <div class="filter-category-list">
+              @for (cat of categories(); track cat._id) {
+                <button class="filter-cat-btn"
+                        type="button"
+                        [attr.aria-pressed]="selectedCategories().includes(cat.slug)"
+                        (click)="toggleCategory(cat.slug)">
+                  <span class="filter-cat-check"
+                        [class.checked]="selectedCategories().includes(cat.slug)"
+                        aria-hidden="true">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5"
+                         stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 6 9 17l-5-5"/>
+                    </svg>
+                  </span>
+                  <span>{{ loc(cat.name, lang) }}</span>
+                </button>
+              }
+            </div>
+          </fieldset>
+        }
+
+        @if (availableSizes().length > 0) {
+          <fieldset class="filter-fieldset">
+            <legend class="filter-legend">{{ 'shop.catalog.filters.size' | translate }}</legend>
+            <div class="filter-chips">
+              @for (size of availableSizes(); track size) {
+                <button class="size-chip"
+                        type="button"
+                        [class.active]="selectedSizes().includes(size)"
+                        (click)="toggleSize(size)"
+                        [attr.aria-pressed]="selectedSizes().includes(size)">
+                  {{ size }}
+                </button>
+              }
+            </div>
+          </fieldset>
+        }
+
+        @if (availableColors().length > 0) {
+          <fieldset class="filter-fieldset">
+            <legend class="filter-legend">{{ 'shop.catalog.filters.color' | translate }}</legend>
+            <div class="filter-colors">
+              @for (color of availableColors(); track color.key) {
+                <label class="filter-color-item">
+                  <input type="checkbox"
+                         [checked]="selectedColor() === color.key"
+                         (change)="setColor(color.key)"
+                         class="sr-only" />
+                  <span class="filter-swatch"
+                        [style.background]="color.hex"
+                        [class.active]="selectedColor() === color.key"
+                        [attr.aria-label]="color.name"></span>
+                  <span class="filter-color-name">{{ color.name }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+        }
+
+        <fieldset class="filter-fieldset">
+          <legend class="filter-legend">{{ 'shop.catalog.filters.availability' | translate }}</legend>
+          <div class="filter-radios">
+            @for (opt of availabilityOptions; track opt) {
+              <label class="filter-radio-item">
+                <input type="radio"
+                       name="mobile-availability"
+                       [value]="opt"
+                       [checked]="selectedAvailability() === opt"
+                       (change)="setAvailability(opt)"
+                       class="sr-only" />
+                <span class="filter-radio-dot" [class.active]="selectedAvailability() === opt"></span>
+                <span>
+                  @switch (opt) {
+                    @case ('') { {{ 'shop.catalog.filters.all' | translate }} }
+                    @case ('in_stock') { {{ 'shop.catalog.filters.inStock' | translate }} }
+                    @case ('made_to_order') { {{ 'shop.catalog.filters.madeToOrder' | translate }} }
+                  }
+                </span>
+              </label>
+            }
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="mobile-filters-foot">
+        <button class="btn-primary mobile-filters-apply"
+                type="button"
+                (click)="mobileFiltersOpen.set(false)">
+          {{ 'shop.catalog.showResults' | translate: { count: total() } }}
+        </button>
+      </div>
+    </div>
+  }
+
+</div>

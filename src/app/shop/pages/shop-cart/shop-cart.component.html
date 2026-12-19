@@ -1,0 +1,121 @@
+<div class="cart-page">
+  <div class="cart-head">
+    <h1 class="cart-title">{{ 'shop.cart.title' | translate }}</h1>
+    @if (items().length) {
+      <span class="cart-count">{{ (count() === 1 ? 'shop.catalog.productsCount_one' : 'shop.catalog.productsCount_other') | translate: { count: count() } }}</span>
+    }
+  </div>
+
+  @if (!items().length) {
+    <div class="cart-empty" role="status" aria-live="polite">
+      <div class="cart-empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
+        </svg>
+      </div>
+      <p class="cart-empty-text">{{ 'shop.cart.empty' | translate }}</p>
+      <a [routerLink]="['/', lang, 'shop', 'catalog']" class="btn-primary">
+        {{ 'shop.cart.continueShopping' | translate }}
+      </a>
+    </div>
+  }
+
+  @if (items().length) {
+    <div class="cart-layout">
+      <div class="cart-main">
+        <ul class="cart-lines" role="list">
+          @for (item of items(); track trackBySku($index, item)) {
+            <li class="cart-line">
+              <div class="cart-line-image">
+                @if (item.image?.url) {
+                  <img [src]="item.image!.url" [alt]="loc(item.productName, lang)" width="96" height="96" />
+                }
+              </div>
+
+              <div class="cart-line-info">
+                <div class="cart-line-top">
+                  <div>
+                    <p class="cart-line-name">{{ loc(item.productName, lang) }}</p>
+                    <p class="cart-line-meta">
+                      @if (item.colorHex) {
+                        <span class="cart-line-dot" [style.background]="item.colorHex" aria-hidden="true"></span>
+                      }
+                      {{ loc(item.colorName, lang) }} · {{ item.size }}
+                    </p>
+                  </div>
+                  <button type="button" class="line-remove" (click)="remove(item.sku)"
+                          [attr.aria-label]="('shop.cart.remove' | translate) + ': ' + loc(item.productName, lang)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="cart-line-bottom">
+                  <div class="cart-line-stepper" role="group"
+                       [attr.aria-label]="('shop.cart.qty' | translate) + ': ' + loc(item.productName, lang)">
+                    <button type="button" class="step-btn" (click)="decrement(item)"
+                            [disabled]="item.quantity <= 1"
+                            [attr.aria-label]="'shop.cart.decreaseQty' | translate">−</button>
+                    <span class="step-value" aria-live="polite">{{ item.quantity }}</span>
+                    <button type="button" class="step-btn" (click)="increment(item)"
+                            [attr.aria-label]="'shop.cart.increaseQty' | translate">+</button>
+                  </div>
+                  <div class="cart-line-price">
+                    <app-shop-price [amount]="item.price * item.quantity" />
+                    @if (item.quantity > 1) {
+                      <span class="cart-line-unit"><app-shop-price [amount]="item.price" /> × {{ item.quantity }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+
+        <a class="cart-continue" [routerLink]="['/', lang, 'shop', 'catalog']">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          {{ 'shop.cart.continueShopping' | translate }}
+        </a>
+      </div>
+
+      <aside class="cart-summary" aria-label="Order summary">
+        <div class="free-delivery-box" [class.is-reached]="freeDeliveryReached()">
+          @if (freeDeliveryReached()) {
+            <p class="free-delivery" role="status">{{ 'shop.cart.freeDeliveryReached' | translate }}</p>
+          } @else {
+            <p class="free-delivery" role="status">
+              {{ 'shop.cart.freeDeliveryProgress' | translate: { remaining: freeDeliveryRemainingText() } }}
+            </p>
+          }
+          <div class="free-delivery-track" aria-hidden="true">
+            <div class="free-delivery-fill" [style.width.%]="freeDeliveryPct()"></div>
+          </div>
+        </div>
+
+        <div class="summary-row">
+          <span>{{ 'shop.cart.subtotal' | translate }}</span>
+          <app-shop-price [amount]="total()" />
+        </div>
+        <div class="summary-row summary-row--muted">
+          <span>{{ 'shop.cart.delivery' | translate }}</span>
+          <span>{{ 'shop.cart.deliveryNote' | translate }}</span>
+        </div>
+        <div class="summary-row summary-row--total">
+          <span>{{ 'shop.cart.total' | translate }}</span>
+          <app-shop-price [amount]="total()" />
+        </div>
+
+        <a [routerLink]="['/', lang, 'shop', 'checkout']" class="btn-checkout">
+          {{ 'shop.cart.checkout' | translate }}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+
+        <p class="summary-secure">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          {{ 'shop.trust.payment.text' | translate }}
+        </p>
+      </aside>
+    </div>
+  }
+</div>

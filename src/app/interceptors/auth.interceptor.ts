@@ -2,9 +2,10 @@ import { inject } from '@angular/core';
 import { HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpErrorResponse } from '@angular/common/http';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { ShopAuthService } from '../shop/services/shop-auth.service';
 import { Router } from '@angular/router';
 
-// Public endpoints that never need an auth header or refresh logic
+// Public endpoints that never need a staff auth header
 const PUBLIC_ENDPOINTS = [
   '/auth/login',
   '/auth/register',
@@ -14,8 +15,14 @@ const PUBLIC_ENDPOINTS = [
   '/assets/',
 ];
 
+// Shop customer endpoints — use shop JWT, not staff JWT
+function isShopCustomerEndpoint(url: string): boolean {
+  return url.includes('/shop/me') || url.includes('/shop/auth/refresh');
+}
+
 function isPublic(url: string): boolean {
-  return PUBLIC_ENDPOINTS.some(e => url.includes(e) && !url.includes('/admin/'));
+  if (url.includes('/shop-admin/') || url.includes('/admin/')) return false;
+  return PUBLIC_ENDPOINTS.some(e => url.includes(e));
 }
 
 function addToken(req: HttpRequest<unknown>, token: string): HttpRequest<unknown> {
@@ -27,7 +34,26 @@ export const AuthInterceptor: HttpInterceptorFn = (
   next: HttpHandlerFn
 ) => {
   const authService = inject(AuthService);
+  const shopAuthService = inject(ShopAuthService);
   const router = inject(Router);
+
+  // Shop customer routes: attach shop JWT and handle refresh separately
+  if (isShopCustomerEndpoint(request.url)) {
+    const shopToken = shopAuthService.getAccessToken();
+    const authed = shopToken ? addToken(request, shopToken) : request;
+    return next(authed).pipe(
+      catchError((error: HttpErrorResponse) => {
+        if (error.status !== 401) return throwError(() => error);
+        return shopAuthService.refreshToken().pipe(
+          switchMap(res => next(addToken(request, res.accessToken))),
+          catchError(refreshError => {
+            shopAuthService.logout();
+            return throwError(() => refreshError);
+          }),
+        );
+      }),
+    );
+  }
 
   if (isPublic(request.url)) {
     return next(request);
@@ -38,24 +64,18 @@ export const AuthInterceptor: HttpInterceptorFn = (
 
   return next(authedRequest).pipe(
     catchError((error: HttpErrorResponse) => {
-      // Only attempt refresh on 401 from non-refresh endpoints
       if (error.status !== 401 || isPublic(request.url)) {
         return throwError(() => error);
       }
 
-      // Try to refresh the access token
       return authService.refreshToken().pipe(
-        switchMap(tokens => {
-          // Retry the original request with the new access token
-          return next(addToken(request, tokens.accessToken));
-        }),
+        switchMap(tokens => next(addToken(request, tokens.accessToken))),
         catchError(refreshError => {
-          // Refresh failed — token is truly expired or invalid; log out
           authService.logout();
           router.navigate(['/login']);
           return throwError(() => refreshError);
-        })
+        }),
       );
-    })
+    }),
   );
 };

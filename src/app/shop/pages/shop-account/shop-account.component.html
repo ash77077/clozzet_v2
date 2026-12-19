@@ -1,0 +1,194 @@
+<div class="account-page">
+
+  <!-- ── Sign-in view ─────────────────────────────────────── -->
+  @if (view() === 'sign-in') {
+    <div class="account-card">
+      <h1 class="account-title">{{ 'shop.account.title' | translate }}</h1>
+      <p class="account-subtitle">{{ 'shop.account.subtitle' | translate }}</p>
+
+      <form [formGroup]="emailForm" (ngSubmit)="requestCode()" novalidate>
+        <div class="field">
+          <label for="email">{{ 'shop.account.email' | translate }}</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            [placeholder]="'shop.account.emailPlaceholder' | translate"
+          />
+          @if (emailForm.get('email')?.invalid && emailForm.get('email')?.touched) {
+            <span class="field-error">{{ 'shop.checkout.invalidEmail' | translate }}</span>
+          }
+        </div>
+
+        @if (error()) {
+          <p class="form-error">{{ error() | translate }}</p>
+        }
+
+        <button type="submit" class="btn-primary" [disabled]="loading()">
+          @if (loading()) { <span class="spinner"></span> }
+          {{ 'shop.account.sendCode' | translate }}
+        </button>
+      </form>
+    </div>
+  }
+
+  <!-- ── Code input view ──────────────────────────────────── -->
+  @if (view() === 'code-input') {
+    <div class="account-card">
+      <button class="btn-back" type="button" (click)="backToSignIn()">← {{ 'common.back' | translate }}</button>
+      <h1 class="account-title">{{ 'shop.account.enterCode' | translate }}</h1>
+      <p class="account-subtitle">
+        {{ 'shop.account.codeSentTo' | translate }} <strong>{{ codeEmail() }}</strong>
+      </p>
+
+      <form [formGroup]="codeForm" (ngSubmit)="verifyCode()" novalidate>
+        <div class="field">
+          <label for="code">{{ 'shop.account.code' | translate }}</label>
+          <input
+            id="code"
+            type="text"
+            inputmode="numeric"
+            formControlName="code"
+            autocomplete="one-time-code"
+            maxlength="6"
+            [placeholder]="'shop.account.codePlaceholder' | translate"
+          />
+        </div>
+
+        @if (error()) {
+          <p class="form-error">{{ error() | translate }}</p>
+        }
+
+        <button type="submit" class="btn-primary" [disabled]="loading() || codeForm.invalid">
+          @if (loading()) { <span class="spinner"></span> }
+          {{ 'shop.account.verify' | translate }}
+        </button>
+      </form>
+
+      <div class="resend-row">
+        @if (resendCooldown() > 0) {
+          <span class="resend-timer">
+            {{ 'shop.account.resendIn' | translate: { seconds: resendCooldown() } }}
+          </span>
+        } @else {
+          <button type="button" class="btn-link" (click)="resendCode()">
+            {{ 'shop.account.resend' | translate }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ── Logged-in views ──────────────────────────────────── -->
+  @if (view() === 'profile' || view() === 'orders' || view() === 'order-detail') {
+    <div class="account-layout">
+
+      <!-- Sidebar nav -->
+      <nav class="account-nav">
+        <div class="account-nav-user">
+          @if (customer()?.firstName) {
+            <p class="nav-name">{{ customer()!.firstName }} {{ customer()!.lastName }}</p>
+          }
+          <p class="nav-email">{{ customer()?.email }}</p>
+        </div>
+        <button
+          class="nav-item"
+          [class.active]="view() === 'profile'"
+          (click)="goToProfile()"
+        >{{ 'shop.account.profile' | translate }}</button>
+        <button
+          class="nav-item"
+          [class.active]="view() === 'orders' || view() === 'order-detail'"
+          (click)="goToOrders()"
+        >{{ 'shop.account.orders' | translate }}</button>
+        <button class="nav-item nav-signout" (click)="signOut()">
+          {{ 'shop.account.signOut' | translate }}
+        </button>
+      </nav>
+
+      <!-- Content -->
+      <div class="account-content">
+
+        <!-- Profile -->
+        @if (view() === 'profile') {
+          <h2 class="section-title">{{ 'shop.account.profile' | translate }}</h2>
+          <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+            <div class="fields-grid">
+              <div class="field">
+                <label for="firstName">{{ 'shop.checkout.firstName' | translate }}</label>
+                <input id="firstName" type="text" formControlName="firstName" autocomplete="given-name" />
+              </div>
+              <div class="field">
+                <label for="lastName">{{ 'shop.checkout.lastName' | translate }}</label>
+                <input id="lastName" type="text" formControlName="lastName" autocomplete="family-name" />
+              </div>
+              <div class="field">
+                <label for="phone">{{ 'shop.checkout.phone' | translate }}</label>
+                <input id="phone" type="tel" formControlName="phone" autocomplete="tel" />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" [disabled]="loading()">
+              @if (loading()) { <span class="spinner"></span> }
+              {{ 'common.save' | translate }}
+            </button>
+          </form>
+        }
+
+        <!-- Orders list -->
+        @if (view() === 'orders') {
+          <h2 class="section-title">{{ 'shop.account.orders' | translate }}</h2>
+          @if (loading()) {
+            <p class="loading-text">{{ 'common.loading' | translate }}</p>
+          } @else if (orders().length === 0) {
+            <p class="empty-orders">{{ 'shop.account.noOrders' | translate }}</p>
+          } @else {
+            <ul class="orders-list">
+              @for (order of orders(); track order._id) {
+                <li class="order-row" (click)="viewOrder(order)" role="button" tabindex="0"
+                    (keydown.enter)="viewOrder(order)">
+                  <div class="order-row-left">
+                    <span class="order-number">{{ 'shop.order.orderNumber' | translate: { number: order.orderNumber } }}</span>
+                    <span class="order-date">{{ order.createdAt | date: 'dd MMM yyyy' }}</span>
+                  </div>
+                  <div class="order-row-right">
+                    <span class="order-total">{{ order.total | number: '1.0-0' }} ֏</span>
+                    <span class="order-status" [class]="orderStatusClass(order.status)">
+                      {{ ('shop.order.status.' + order.status) | translate }}
+                    </span>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        }
+
+        <!-- Order detail -->
+        @if (view() === 'order-detail' && selectedOrder()) {
+          <button class="btn-back" type="button" (click)="backToOrders()">
+            ← {{ 'shop.account.backToOrders' | translate }}
+          </button>
+          <h2 class="section-title">
+            {{ 'shop.order.orderNumber' | translate: { number: selectedOrder()!.orderNumber } }}
+          </h2>
+          <span class="order-status" [class]="orderStatusClass(selectedOrder()!.status)">
+            {{ ('shop.order.status.' + selectedOrder()!.status) | translate }}
+          </span>
+          <p class="order-date-detail">
+            {{ selectedOrder()!.createdAt | date: 'dd MMM yyyy, HH:mm' }}
+          </p>
+          <ul class="order-lines">
+            @for (line of selectedOrder()!.lines; track $index) {
+              <li>{{ line.productName['hy'] || line.productName['en'] }} × {{ line.quantity }}</li>
+            }
+          </ul>
+          <p class="order-total-detail">
+            {{ 'shop.checkout.total' | translate }}: <strong>{{ selectedOrder()!.total | number: '1.0-0' }} ֏</strong>
+          </p>
+        }
+
+      </div>
+    </div>
+  }
+
+</div>

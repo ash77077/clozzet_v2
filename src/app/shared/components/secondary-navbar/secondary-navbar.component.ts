@@ -1,5 +1,5 @@
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, OnDestroy, HostListener, inject, PLATFORM_ID, afterNextRender } from '@angular/core';
+import { isPlatformBrowser, CommonModule, DOCUMENT } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
@@ -43,6 +43,11 @@ interface UserOrderStats {
 })
 export class SecondaryNavbarComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly doc = inject(DOCUMENT);
+
+  /** Prevents hydration mismatch: server renders nothing; client shows UI after hydration. */
+  showUserUI = false;
 
   currentUser: User | null = null;
   isAuthenticated = false;
@@ -73,6 +78,10 @@ export class SecondaryNavbarComponent implements OnInit, OnDestroy {
     public themeService: ThemeService
   ) {
     this.currentLanguage = this.translationService.getCurrentLanguage();
+    // Show user-specific UI only after the first browser render to avoid hydration mismatch
+    afterNextRender(() => {
+      this.showUserUI = true;
+    });
   }
 
   ngOnInit(): void {
@@ -166,12 +175,16 @@ export class SecondaryNavbarComponent implements OnInit, OnDestroy {
   openDrawer(event: Event): void {
     event.stopPropagation();
     this.showDrawer = true;
-    document.body.style.overflow = 'hidden';
+    if (this.isBrowser) {
+      this.doc.body.style.overflow = 'hidden';
+    }
   }
 
   closeDrawer(): void {
     this.showDrawer = false;
-    document.body.style.overflow = '';
+    if (this.isBrowser) {
+      this.doc.body.style.overflow = '';
+    }
   }
 
   toggleOtherSection(event: Event): void {

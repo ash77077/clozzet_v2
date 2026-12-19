@@ -1,0 +1,342 @@
+:host {
+  // The host renders inside the layout; it uses fixed positioning so it
+  // doesn't need to be in any particular DOM position.
+  display: contents;
+}
+
+// ── Scrim ─────────────────────────────────────────────────────────────────────
+.bag-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(29, 28, 26, .4);
+  z-index: 290;
+}
+
+// ── Drawer panel ──────────────────────────────────────────────────────────────
+.bag-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(440px, 100%);
+  background: var(--c-bg);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  // Slide in from the right
+  animation: bag-slide-in 420ms cubic-bezier(.32, .72, 0, 1) both;
+
+  &:focus { outline: none; }
+}
+
+@keyframes bag-slide-in {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bag-drawer { animation: none; }
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+.bag-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--c-line);
+  flex-shrink: 0;
+}
+
+.bag-title {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  color: var(--c-ink);
+  margin: 0;
+}
+
+.bag-close {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--c-muted);
+  border-radius: 2px;
+  transition: color 160ms;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { color: var(--c-ink); }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+// ── Free-delivery bar ─────────────────────────────────────────────────────────
+.bag-delivery-bar {
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--c-line);
+  flex-shrink: 0;
+}
+
+.bag-delivery-msg {
+  font-size: 12px;
+  color: var(--c-muted);
+  margin: 0 0 8px;
+
+  &--ok { color: var(--c-ink); }
+}
+
+.bag-delivery-track {
+  height: 3px;
+  background: var(--c-line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bag-delivery-fill {
+  height: 100%;
+  background: var(--c-accent);
+  border-radius: 2px;
+  transition: width 400ms var(--ease-out);
+}
+
+// ── Line items ────────────────────────────────────────────────────────────────
+.bag-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.bag-empty {
+  font-size: 14px;
+  color: var(--c-muted);
+  padding: 24px 0;
+  text-align: center;
+  margin: 0;
+}
+
+.bag-item {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--c-line);
+
+  &:last-child { border-bottom: none; }
+}
+
+.bag-item-img-wrap {
+  flex-shrink: 0;
+  width: 88px;
+  height: 110px;
+  display: block;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bag-item-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bag-item-img-placeholder {
+  width: 100%;
+  height: 100%;
+  background: var(--c-card);
+}
+
+.bag-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bag-item-name {
+  font-size: 14px;
+  color: var(--c-ink);
+  text-decoration: none;
+  line-height: 1.4;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { color: var(--c-accent); }
+  }
+}
+
+.bag-item-variant {
+  font-size: 12px;
+  color: var(--c-muted);
+  margin: 0;
+}
+
+.bag-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+// Qty stepper
+.bag-item-qty {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--c-line);
+  border-radius: 2px;
+  background: var(--c-surface);
+  height: 32px;
+}
+
+.bag-qty-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--c-ink);
+  transition: color 160ms;
+
+  &:disabled { opacity: .3; cursor: default; }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:not(:disabled):hover { background: var(--c-card); }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -1px;
+  }
+}
+
+.bag-qty-val {
+  font-size: 13px;
+  color: var(--c-ink);
+  min-width: 24px;
+  text-align: center;
+}
+
+.bag-item-price {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-muted);
+}
+
+.bag-item-remove {
+  margin-top: 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  padding: 0;
+  font-family: var(--font-stack);
+  transition: color 160ms;
+  align-self: flex-start;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { color: var(--c-accent); }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+// ── Footer ────────────────────────────────────────────────────────────────────
+.bag-footer {
+  flex-shrink: 0;
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-line);
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bag-subtotal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--c-ink);
+}
+
+.bag-shipping-note {
+  font-size: 12px;
+  color: var(--c-muted);
+  margin: 0;
+}
+
+// Checkout CTA — full-width primary button style
+.bag-checkout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--btn-h, 54px);
+  background: var(--c-ink);
+  color: var(--c-bg);
+  font-family: var(--font-stack);
+  font-size: var(--btn-fs, 15px);
+  font-weight: var(--btn-fw, 500);
+  border-radius: var(--btn-radius, 2px);
+  text-decoration: none;
+  transition: background 160ms var(--ease-out);
+  margin-top: 4px;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { background: var(--c-accent); }
+  }
+
+  &:active { transform: scale(.97); }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.bag-continue-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-stack);
+  font-size: 13px;
+  color: var(--c-muted);
+  transition: color 160ms;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { color: var(--c-ink); }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}

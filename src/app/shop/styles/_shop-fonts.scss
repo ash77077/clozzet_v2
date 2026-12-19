@@ -1,0 +1,24 @@
+// Self-hosted fonts for the shop bundle only.
+// Loaded via @use from shop-layout.component.scss so they do NOT touch
+// the global src/styles.scss or any other bundle.
+
+// ── Instrument Sans — primary UI font (Latin) ─────────────────────────────
+@import '@fontsource-variable/inter/index.css';
+
+// ── Noto Sans Armenian — Armenian body / UI text ──────────────────────────
+// Weights 400 / 500; covers the Armenian Unicode block U+0530–058F.
+@import '@fontsource/noto-sans-armenian/400.css';
+@import '@fontsource/noto-sans-armenian/500.css';
+
+// ── Global rendering ──────────────────────────────────────────────────────
+// Applied once here so all shop text benefits from subpixel rendering.
+.shop-layout {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// ── Selection highlight ───────────────────────────────────────────────────
+.shop-layout ::selection {
+  background: #111111;
+  color: #FFFFFF;
+}

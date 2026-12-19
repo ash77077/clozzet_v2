@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { AuthService, User } from '../../../services/auth.service';
@@ -15,12 +16,13 @@ const LS_KEY = 'kpi_badge_hidden';
 })
 export class KpiBadgeComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   currentUser: User | null = null;
   kpi: MonthlyKpi | null = null;
   isExpanded = false;
   isLoading = false;
-  isHidden = localStorage.getItem(LS_KEY) === 'true';
+  isHidden = false; // set from localStorage in ngOnInit (browser-only)
 
   readonly TIER_COLORS: Record<string, { color: string; bg: string; gradient: string }> = {
     Legend:   { color: '#d97706', bg: '#fef3c7', gradient: 'linear-gradient(135deg, #f59e0b, #d97706)' },
@@ -40,6 +42,9 @@ export class KpiBadgeComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    if (this.isBrowser) {
+      this.isHidden = localStorage.getItem(LS_KEY) === 'true';
+    }
     this.authService.currentUser$.pipe(takeUntil(this.destroy$)).subscribe(user => {
       this.currentUser = user;
       if (user?.role === 'manager') {
@@ -73,12 +78,12 @@ export class KpiBadgeComponent implements OnInit, OnDestroy {
   hide(): void {
     this.isHidden = true;
     this.isExpanded = false;
-    localStorage.setItem(LS_KEY, 'true');
+    if (this.isBrowser) localStorage.setItem(LS_KEY, 'true');
   }
 
   show(): void {
     this.isHidden = false;
-    localStorage.removeItem(LS_KEY);
+    if (this.isBrowser) localStorage.removeItem(LS_KEY);
   }
 
   pct(actual: number, target: number): number {

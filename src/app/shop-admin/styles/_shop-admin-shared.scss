@@ -1,0 +1,334 @@
+// Shared styles for the shop-admin CRM pages.
+
+.shop-admin-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--p-text-color, #111827);
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: var(--p-text-muted-color, #6b7280);
+  margin: 0.25rem 0 0;
+}
+
+.shop-admin-table {
+  background: var(--p-surface-0, #ffffff);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--p-text-muted-color, #9ca3af);
+  cursor: grab;
+  &:hover { color: var(--p-primary-color, #6366f1); }
+}
+
+.name-cell .name-link {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--p-primary-color, #6366f1);
+  cursor: pointer;
+  font-weight: 600;
+  text-align: left;
+  &:hover { text-decoration: underline; }
+}
+
+.muted {
+  color: var(--p-text-muted-color, #6b7280);
+  font-size: 0.8125rem;
+}
+
+.actions-cell {
+  white-space: nowrap;
+}
+
+.empty-cell {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--p-text-muted-color, #9ca3af);
+}
+
+// ─── Forms ────────────────────────────────────────────────────────────────
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+
+  label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--p-text-color, #374151);
+  }
+
+  .req {
+    color: var(--p-red-500, #ef4444);
+    margin-left: 2px;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+  }
+
+  small.muted {
+    margin-top: 2px;
+  }
+}
+
+.inline-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+
+.section-head {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin: 1.5rem 0 0.75rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--p-surface-200, #e5e7eb);
+  color: var(--p-text-color, #111827);
+}
+
+.lang-pane {
+  padding: 1rem 0 0;
+}
+
+// ─── Filters toolbar ─────────────────────────────────────────────────────
+.filters-bar {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  background: var(--p-surface-0, #ffffff);
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  .filter-item {
+    min-width: 180px;
+  }
+
+  .filter-search {
+    flex: 1 1 240px;
+    min-width: 200px;
+  }
+}
+
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--p-primary-50, #eef2ff);
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: var(--p-primary-700, #4338ca);
+}
+
+.thumb {
+  width: 48px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--p-surface-100, #f3f4f6);
+  display: inline-block;
+}
+
+.price-cell { font-variant-numeric: tabular-nums; }
+
+// ─── Editor layout ───────────────────────────────────────────────────────
+
+.editor-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.editor-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--p-surface-0, #ffffff);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+
+  .editor-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+    flex: 1 1 auto;
+  }
+}
+
+.editor-card {
+  background: var(--p-surface-0, #ffffff);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  padding: 1rem 1.25rem;
+}
+
+.editor-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1rem;
+  @media (max-width: 720px) { grid-template-columns: 1fr; }
+}
+
+.color-row,
+.size-chip,
+.variant-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.color-row {
+  padding: 0.5rem;
+  border: 1px solid var(--p-surface-200, #e5e7eb);
+  border-radius: 8px;
+  background: var(--p-surface-50, #f9fafb);
+  margin-bottom: 0.5rem;
+
+  .color-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.1);
+    flex-shrink: 0;
+  }
+
+  .color-fields {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    flex: 1;
+    @media (max-width: 720px) { grid-template-columns: 1fr; }
+  }
+}
+
+.size-chip {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--p-surface-300, #d1d5db);
+  border-radius: 999px;
+  background: var(--p-surface-0, #ffffff);
+  cursor: pointer;
+  font-size: 0.875rem;
+  user-select: none;
+
+  &.active {
+    background: var(--p-primary-color, #6366f1);
+    color: #ffffff;
+    border-color: var(--p-primary-color, #6366f1);
+  }
+}
+
+.size-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.variant-low {
+  background: rgba(245, 158, 11, 0.08) !important;
+}
+
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+.image-tile {
+  background: var(--p-surface-100, #f3f4f6);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    display: block;
+    background: #e5e7eb;
+  }
+
+  .image-controls {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.4rem;
+    align-items: center;
+  }
+
+  .image-alt {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.not-translated-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  padding: 0 0.4rem;
+  margin-left: 0.3rem;
+  border-radius: 10px;
+  background: var(--p-surface-200, #e5e7eb);
+  color: var(--p-text-muted-color, #6b7280);
+  font-weight: 500;
+}
+
+.char-counter {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color, #9ca3af);
+  text-align: right;
+  display: block;
+  margin-top: 2px;
+}
+
+.slug-preview {
+  font-size: 0.8125rem;
+  color: var(--p-text-muted-color, #6b7280);
+  word-break: break-all;
+  margin-top: 0.25rem;
+}

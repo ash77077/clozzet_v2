@@ -1,0 +1,14 @@
+@use '../../styles/shop-admin-shared' as *;
+
+:host {
+  display: block;
+  padding: 1.5rem;
+  background: var(--p-surface-50, #f9fafb);
+  min-height: 100%;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
