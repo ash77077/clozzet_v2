@@ -18,8 +18,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title, Meta, DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { RESPONSE_INIT } from '@angular/core';
 
 import {
   ShopApiService,
@@ -31,6 +32,7 @@ import { ShopPriceComponent } from '../../ui/shop-price/shop-price.component';
 import { ShopProductCardComponent } from '../../components/shop-product-card/shop-product-card.component';
 import { ShopLangSlugService } from '../../services/shop-lang-slug.service';
 import { loc } from '../../utils/localize';
+import { BASE } from '../../utils/shop-seo';
 import { addToCart } from '../../store/cart.store';
 import { BagDrawerService } from '../../services/bag-drawer.service';
 
@@ -76,11 +78,23 @@ export class ShopProductComponent implements OnInit, OnDestroy {
   readonly productSlug = this.route.snapshot.paramMap.get('productSlug') ?? '';
 
   // --- Data signals ------------------------------------------------------
+  // On the server: set HTTP 404 and return null so SSR emits the page at the
+  // same URL without a redirect (a redirect from SSR would be a 302, which
+  // Google treats as a soft 404 and wastes crawl budget).
+  // On the browser: navigate to the shop not-found page as before.
+  private readonly responseInit = inject(RESPONSE_INIT, { optional: true });
+
   readonly product = toSignal<ShopProductDetail | null, ShopProductDetail | null>(
     this.api.getProduct(this.productSlug, this.lang).pipe(
       catchError(() => {
-        this.router.navigate(['/', this.lang, 'shop', 'not-found'], { replaceUrl: true });
-        return EMPTY;
+        if (this.responseInit) {
+          // SSR path: set 404 status, stay at the current URL.
+          this.responseInit.status = 404;
+        } else {
+          // Browser path: navigate to the dedicated not-found page.
+          this.router.navigate(['/', this.lang, 'shop', 'not-found'], { replaceUrl: true });
+        }
+        return of(null);
       }),
     ),
     { initialValue: null },
@@ -552,7 +566,7 @@ export class ShopProductComponent implements OnInit, OnDestroy {
   private applyCanonicalAndHreflang(p: ShopProductDetail): void {
     const head = this.doc?.head;
     if (!head) return;
-    const origin = 'https://clozzet.am';
+    const origin = BASE;
     // `p.slug` and `p.category.slug` are Localized maps on the detail API —
     // resolve per language for hreflang alternates. Fall back to the active
     // route segment when a given language is missing.
@@ -603,7 +617,7 @@ export class ShopProductComponent implements OnInit, OnDestroy {
   ): void {
     const head = this.doc?.head;
     if (!head) return;
-    const origin = 'https://clozzet.am';
+    const origin = BASE;
     const availability = this.availability();
     const schemaAvailability =
       availability === 'in_stock' || availability === 'few'

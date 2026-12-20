@@ -38,6 +38,7 @@ export const serverRoutes: ServerRoute[] = [
 
   // ── Public / marketing routes — render on the server for SEO ───────────────
   { path: '',                       renderMode: RenderMode.Server },
+  { path: 'corporate',              renderMode: RenderMode.Server },
   { path: 'about',                  renderMode: RenderMode.Server },
   { path: 'services',               renderMode: RenderMode.Server },
   { path: 'services/**',            renderMode: RenderMode.Server },
@@ -56,5 +57,6 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'shop-admin/**',          renderMode: RenderMode.Client },
 
   // ── Fallback ────────────────────────────────────────────────────────────────
-  { path: '**',                     renderMode: RenderMode.Client },
+  // SSR so the not-found component can set an HTTP 404 response status.
+  { path: '**',                     renderMode: RenderMode.Server },
 ];

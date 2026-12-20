@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  RESPONSE_INIT,
   inject,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -23,6 +24,14 @@ export class ShopNotFoundComponent implements OnInit {
   private i18n = inject(TranslateService);
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
+
+  constructor() {
+    // SSR: set real HTTP 404 status so bots don't index the page.
+    const responseInit = inject(RESPONSE_INIT, { optional: true });
+    if (responseInit) {
+      responseInit.status = 404;
+    }
+  }
 
   ngOnInit(): void {
     // Use the localized tab title — the key value already contains
