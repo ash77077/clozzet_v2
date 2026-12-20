@@ -13,16 +13,124 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
+ * SEO constants — overridable via env for dev / preview environments.
  */
+const SITE_ORIGIN = process.env['SITE_ORIGIN'] ?? 'https://clozzet.am';
+const INTERNAL_API = process.env['INTERNAL_API_URL'] ?? 'http://127.0.0.1:3000/api';
+const SHOP_LANGS = ['hy', 'en', 'ru'] as const;
+
+/**
+ * Build a `<url>` entry for a sitemap. Escapes ampersands in the URL
+ * (the only XML-sensitive char that survives `encodeURI`) and truncates
+ * the lastmod timestamp to the date portion.
+ */
+function xmlUrl(loc: string, lastmod?: string): string {
+  const escaped = encodeURI(loc).replace(/&/g, '&amp;');
+  const lm = lastmod ? `<lastmod>${lastmod.slice(0, 10)}</lastmod>` : '';
+  return `<url><loc>${escaped}</loc>${lm}</url>`;
+}
+
+/**
+ * 301 redirects for language canonicalisation.
+ *   `/`      → `/hy/` (default language)
+ *   `/am/*`  → `/hy/*` (legacy internal lang code → BCP47)
+ * Query strings are preserved.
+ */
+app.use((req, res, next) => {
+  // /am/* → /hy/* (legacy internal language code → BCP-47).
+  // The / → /hy/ redirect is deferred until corporate pages exist at /hy/.
+  if (/^\/am(\/|$)/.test(req.path)) {
+    return res.redirect(301, req.originalUrl.replace(/^\/am/, '/hy'));
+  }
+  next();
+});
+
+/**
+ * Sitemap routes — declared BEFORE express.static so they override
+ * any static `sitemap.xml` left in the public/ folder.
+ */
+app.get('/sitemap.xml', (_req, res) => {
+  res
+    .type('application/xml')
+    .send(
+      `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` +
+      `<sitemap><loc>${SITE_ORIGIN}/sitemap-pages.xml</loc></sitemap>` +
+      `<sitemap><loc>${SITE_ORIGIN}/sitemap-products.xml</loc></sitemap>` +
+      `</sitemapindex>`,
+    );
+});
+
+/**
+ * Pages sitemap — corporate pages + shop landing per language.
+ */
+app.get('/sitemap-pages.xml', (_req, res) => {
+  const corporatePaths = ['', '/corporate', '/about', '/services', '/portfolio', '/contact'];
+  const urls: string[] = [];
+
+  for (const path of corporatePaths) {
+    const loc = path === '' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${path}`;
+    urls.push(xmlUrl(loc));
+  }
+  for (const lang of SHOP_LANGS) {
+    urls.push(xmlUrl(`${SITE_ORIGIN}/${lang}/shop`));
+  }
+
+  res
+    .type('application/xml')
+    .send(
+      `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`,
+    );
+});
+
+/**
+ * Products sitemap — pulled live from the internal API. If the API is
+ * unreachable we respond with an empty urlset instead of 500, so the
+ * sitemap index stays valid.
+ */
+app.get('/sitemap-products.xml', async (_req, res) => {
+  type ApiProduct = { _id: string; slug: string; categorySlug: string; updatedAt?: string };
+  try {
+    // Fetch once per supported language so each URL uses the slug that
+    // matches the actual URL for that language (the public list API
+    // pre-resolves localized slugs to a plain string for the requested lang).
+    const perLang = await Promise.all(
+      SHOP_LANGS.map(async (l) => {
+        const r = await fetch(
+          `${INTERNAL_API}/shop/products?limit=1000&page=1&lang=${l}`,
+        );
+        if (!r.ok) throw new Error(`API ${r.status} for lang=${l}`);
+        const data = (await r.json()) as { items: ApiProduct[] };
+        return { lang: l, items: data.items ?? [] };
+      }),
+    );
+
+    // Build one <url> per (lang, product). No cross-lang deduplication
+    // needed here — each lang produces its own slug.
+    const urls: string[] = [];
+    for (const { lang, items } of perLang) {
+      for (const p of items) {
+        if (!p.slug || !p.categorySlug) continue;
+        urls.push(xmlUrl(`${SITE_ORIGIN}/${lang}/shop/${p.categorySlug}/${p.slug}`, p.updatedAt));
+      }
+    }
+
+    res
+      .type('application/xml')
+      .send(
+        `<?xml version="1.0" encoding="UTF-8"?>\n` +
+        `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`,
+      );
+  } catch {
+    res
+      .type('application/xml')
+      .send(
+        `<?xml version="1.0" encoding="UTF-8"?>` +
+        `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`,
+      );
+  }
+});
 
 /**
  * Serve static files from /browser
