@@ -38,6 +38,20 @@ export const serverRoutes: ServerRoute[] = [
 
   // ── Public / marketing routes — render on the server for SEO ───────────────
   { path: '',                       renderMode: RenderMode.Server },
+
+  // Language-prefixed corporate pages
+  { path: ':lang',                  renderMode: RenderMode.Server },
+  { path: ':lang/corporate',        renderMode: RenderMode.Server },
+  { path: ':lang/about',            renderMode: RenderMode.Server },
+  { path: ':lang/services',         renderMode: RenderMode.Server },
+  { path: ':lang/portfolio',        renderMode: RenderMode.Server },
+  { path: ':lang/contact',          renderMode: RenderMode.Server },
+  { path: ':lang/privacy',          renderMode: RenderMode.Server },
+  { path: ':lang/terms',            renderMode: RenderMode.Server },
+  { path: ':lang/cookies',          renderMode: RenderMode.Server },
+
+  // Legacy unprefixed routes — handled by server.ts 301 redirect before Angular;
+  // kept here as Server mode so the redirect fires from SSR if Angular sees them.
   { path: 'corporate',              renderMode: RenderMode.Server },
   { path: 'about',                  renderMode: RenderMode.Server },
   { path: 'services',               renderMode: RenderMode.Server },

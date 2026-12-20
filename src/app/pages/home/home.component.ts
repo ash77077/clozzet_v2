@@ -1,10 +1,23 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, EnvironmentInjector } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { HeroComponent } from '../../components/hero/hero.component';
 import { ServicesComponent } from '../../components/services/services.component';
 import { QuoteFormComponent } from '../../components/quote-form/quote-form.component';
 import { TrustedBrandsComponent } from '../../shared/components/trusted-brands/trusted-brands.component';
 import { environment } from '../../../environments/environment';
+import { applyCorporateSeo, isCorpLang } from '../corporate-seo';
+
+const HOME_SEO: Record<string, { title: string; description: string }> = {
+  hy: {
+    title: 'Կորպորատիվ հագուստ և համազգեստ Երևանում | Clozzet',
+    description: 'Կարում ենք համազգեստ, արտահագուստ և լոգոյով շապիկներ, պոլոներ, հուդիներ ընկերությունների համար։ Սեփական արտադրամաս Երևանում, նմուշ՝ մինչև պատվերը։',
+  },
+  en: {
+    title: 'Corporate Clothing & Uniforms in Yerevan, Armenia | Clozzet',
+    description: 'Custom uniforms, workwear and logo T-shirts, polos and hoodies for companies. Made in our own Yerevan workshop, with a sample before the full order.',
+  },
+};
 
 @Component({
   selector: 'app-home',
@@ -20,12 +33,20 @@ import { environment } from '../../../environments/environment';
   styleUrls: ['./home.component.scss']
 })
 export class HomeComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private injector = inject(EnvironmentInjector);
+
   showChristmasTheme = environment.features.christmasTheme;
   snowflakes: number[] = [];
 
   ngOnInit(): void {
+    const lang = this.route.snapshot.paramMap.get('lang');
+    if (lang && isCorpLang(lang)) {
+      const seo = HOME_SEO[lang] ?? HOME_SEO['en'];
+      applyCorporateSeo(this.injector, { lang, path: '', ...seo });
+    }
+
     if (this.showChristmasTheme) {
-      // Generate 50 snowflakes with random properties
       this.snowflakes = Array.from({ length: 50 }, (_, i) => i);
     }
   }

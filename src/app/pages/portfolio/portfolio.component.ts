@@ -1,7 +1,19 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, EnvironmentInjector } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
+import { applyCorporateSeo, isCorpLang } from '../corporate-seo';
+
+const PORTFOLIO_SEO: Record<string, { title: string; description: string }> = {
+  hy: {
+    title: 'Պordpolio | Clozzet',
+    description: 'Clozzet-ի կatarrumad korrporattiv hagustı: hamazgest, artahagust, logoyov shapikner — hotel, resttorran, grrasenyak ev IT entkerrutyunnerneri hamar.',
+  },
+  en: {
+    title: 'Portfolio | Clozzet',
+    description: 'See examples of branded corporate apparel, custom uniforms and logo clothing produced by Clozzet for businesses across Armenia.',
+  },
+};
 
 interface PortfolioItem {
   titleKey: string;
@@ -33,7 +45,18 @@ interface PortfolioItem {
   templateUrl: './portfolio.component.html',
   styleUrls: ['./portfolio.component.scss']
 })
-export class PortfolioComponent {
+export class PortfolioComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private injector = inject(EnvironmentInjector);
+
+  ngOnInit(): void {
+    const lang = this.route.snapshot.paramMap.get('lang');
+    if (lang && isCorpLang(lang)) {
+      const seo = PORTFOLIO_SEO[lang] ?? PORTFOLIO_SEO['en'];
+      applyCorporateSeo(this.injector, { lang, path: '/portfolio', ...seo });
+    }
+  }
+
   portfolioItems: PortfolioItem[] = [
     {
       titleKey: 'portfolio.items.techStartup.title',

@@ -151,3 +151,57 @@ Since July 2025, Cloudflare blocks AI crawlers on new domains by default. After 
 Phase 1: SSR fixes — `server.ts` redirects, `robots.txt` AI bot entries, per-route head tags via a new `SeoService`, and real HTTP 404 responses from not-found components.
 
 Prompt: `Do Phases 1-4 from docs/seo/SEO-IMPLEMENTATION.md. After each phase, run docs/seo/verify-seo.sh, fix every FAIL, then commit.`
+
+---
+
+## Phase 5 — Mapping: existing /services pages → SEO-PLAN.md Phase 5 targets
+
+_Date: 2026-12-20_
+
+### Existing corporate pages vs. plan's target pages
+
+The SEO-PLAN.md Phase 5 calls for the following new service pages:
+`/uniforms`, `/workwear`, `/logo-apparel`, `/branding`, `/welcome-kits`
+
+The current codebase has **one** services page — `/services` (served by `ServicesPageComponent`) — which renders a generic "Custom Apparel Services" overview using the `ServicesComponent` showcase. It lists all service types together: bulk orders, embroidery, printing, design, private label.
+
+| Plan page | Plan URL | Existing equivalent | Status |
+|---|---|---|---|
+| Uniforms | `/uniforms` | Partial — `/services` lists uniform manufacturing | No dedicated page. `/services/bulk-orders` exists as a route stub but loads the same `ServicesPageComponent`. |
+| Workwear | `/workwear` | Partial — `/services` covers workwear implicitly | No dedicated page. |
+| Logo apparel | `/logo-apparel` | Partial — `/services/embroidery`, `/services/printing` are route stubs | No dedicated page. These stubs load `ServicesPageComponent` without specific content. |
+| Branding | `/branding` | Same as `/services/embroidery` and `/services/printing` stubs | No dedicated page. |
+| Welcome kits | `/welcome-kits` | Not present | No page at all. |
+
+**All five service sub-pages are absent as distinct content.** The existing `/services` page is the closest match — it is a generic services overview, not a targeted page for any single service.
+
+### What is being done in Phase 5 (this session)
+
+Phase 5 as implemented here covers only the items within scope:
+- Moving all existing corporate pages (`/`, `/corporate`, `/about`, `/services`, `/portfolio`, `/contact`, `/privacy`, `/terms`, `/cookies`) to language-prefixed URLs (`/hy/`, `/en/`).
+- 301 redirects from old unprefixed corporate URLs to their `/hy/` equivalents.
+- Restoring `/ → /hy/` redirect.
+- Per-page, per-language title, description, H1, canonical, hreflang and `html[lang]`.
+- Service and FAQPage JSON-LD on the services page (using existing copy).
+- Language switcher on corporate pages updated to `<a href>` to the same page in the other language.
+- Sitemap and verify-seo.sh updated for the new URLs.
+
+The new service content pages (`/uniforms`, `/workwear`, `/logo-apparel`, `/branding`, `/welcome-kits`) require new page copy approved by the owner (SEO-PLAN.md §4 has the SEO metadata but the full 600-1,200 word body text has not been written). These are deferred and will be built per the weekly schedule in SEO-PLAN.md §9 (starting week 3, Jan 18 2027).
+
+### Owner TODO: missing copy for new service pages
+
+Before the new service pages can be built and published, the owner must supply or approve:
+- Full body text for each service page (600-1,200 words per SEO-PLAN.md §4 structure), or confirm that SEO-PLAN.md copy is sufficient as a starting point.
+- MOQ (minimum order quantity) — appears as `[MOQ]` in SEO-PLAN.md §4 intro paragraphs.
+- Lead time in working days — appears as `[X]` in SEO-PLAN.md §4.
+- Fabric composition and weight per product — appears as `[Գործվածք, խտություն]`.
+- Russian translations of the new service page copy (SEO-PLAN.md §4 has hy and en, ru is flagged "needs native review").
+- Written permission from clients (Team Telecom Armenia, UWC Dilijan, Holiday Inn, Courtyard by Marriott, ՏՏ ձեռնարկությունների միություն) before their names appear on a published page.
+
+### Note on Russian for corporate pages
+
+The existing `TranslationService` for corporate pages only loads `en.json` and `am.json`. There is no `ru.json` corporate translation file. The shop already has `ru.json` for shop keys.
+
+For Phase 5, the `/ru/` corporate pages are **deferred**: the `/:lang/` router accepts `ru` as a valid parameter (so links and hreflang can reference it), but the `ru` corporate translation content does not exist yet. When a user navigates to `/ru/about`, the page will fall back to English text. The plan's `/ru/` corporate hreflang links will be omitted until the Russian corporate copy exists.
+
+This is flagged as an owner task: provide Russian translations of all corporate page titles, descriptions and body text (SEO-PLAN.md §4 has the hy and en copy).

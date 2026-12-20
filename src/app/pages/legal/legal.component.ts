@@ -1,6 +1,22 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, EnvironmentInjector } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { applyCorporateSeo, isCorpLang } from '../corporate-seo';
+
+const LEGAL_SEO: Record<string, Record<string, { title: string; description: string; path: string }>> = {
+  privacy: {
+    hy: { title: 'Andznayin Tvalyalneri Pashttpanuttyun | Clozzet', description: 'Inch angdznayin tvalyalner enk havatakum, inchpes kirarrumek ev kochu iravunknerı:', path: '/privacy' },
+    en: { title: 'Privacy Policy | Clozzet', description: 'How Clozzet collects, uses and protects your personal data.', path: '/privacy' },
+  },
+  terms: {
+    hy: { title: 'Tsarrayluttyun | Clozzet', description: 'Clozzet kayqi ev pattvarrrutyunneri vyababanumı karregavorogh batannerre:', path: '/terms' },
+    en: { title: 'Terms of Service | Clozzet', description: 'The terms that govern your use of the Clozzet website and any order placed with Clozzet.', path: '/terms' },
+  },
+  cookies: {
+    hy: { title: 'Cookie-nerrri Kayser | Clozzet', description: 'Inch cookie-ner enk kirarrumek Clozzet kayqum:', path: '/cookies' },
+    en: { title: 'Cookie Policy | Clozzet', description: 'How Clozzet uses cookies and similar technologies on this website.', path: '/cookies' },
+  },
+};
 
 type LegalDoc = 'privacy' | 'terms' | 'cookies';
 
@@ -125,13 +141,19 @@ const DOCS: Record<LegalDoc, Doc> = {
 })
 export class LegalComponent implements OnInit {
   doc: Doc | null = null;
-
-  constructor(private route: ActivatedRoute) {}
+  private route = inject(ActivatedRoute);
+  private injector = inject(EnvironmentInjector);
 
   ngOnInit(): void {
     this.route.data.subscribe(data => {
       const key = data['doc'] as LegalDoc;
       this.doc = DOCS[key] ?? null;
+
+      const lang = this.route.snapshot.paramMap.get('lang');
+      if (lang && isCorpLang(lang) && key && LEGAL_SEO[key]?.[lang]) {
+        const seo = LEGAL_SEO[key][lang];
+        applyCorporateSeo(this.injector, { lang, ...seo, noindex: true });
+      }
     });
   }
 }

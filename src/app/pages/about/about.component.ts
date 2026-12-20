@@ -1,7 +1,19 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, EnvironmentInjector } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
+import { applyCorporateSeo, isCorpLang } from '../corporate-seo';
+
+const ABOUT_SEO: Record<string, { title: string; description: string }> = {
+  hy: {
+    title: 'Clozzet-ի մասին | Կորպորատիվ հագուստի արտադրող Երևանում',
+    description: 'Clozzet-ը 2025-ից կարում է կորպորատիվ հագուստ Երևանի սեփական արտադրամասում — դիզայն, արտադրություն և առաքում մեկ գործընկերոջ միջոցով։',
+  },
+  en: {
+    title: 'About Clozzet | Corporate Apparel Manufacturer in Yerevan',
+    description: 'Learn how Clozzet crafts branded corporate apparel for businesses in Armenia — design, manufacturing and delivery under one roof, since 2025.',
+  },
+};
 
 @Component({
   selector: 'app-about',
@@ -10,8 +22,19 @@ import { TranslateModule } from '@ngx-translate/core';
   templateUrl: './about.component.html',
   styleUrls: ['./about.component.scss']
 })
-export class AboutComponent {
+export class AboutComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private injector = inject(EnvironmentInjector);
+
   constructor(private router: Router) {}
+
+  ngOnInit(): void {
+    const lang = this.route.snapshot.paramMap.get('lang');
+    if (lang && isCorpLang(lang)) {
+      const seo = ABOUT_SEO[lang] ?? ABOUT_SEO['en'];
+      applyCorporateSeo(this.injector, { lang, path: '/about', ...seo });
+    }
+  }
 
   getQuote(): void {
     this.router.navigate(['/contact']);

@@ -31,16 +31,51 @@ function xmlUrl(loc: string, lastmod?: string): string {
 }
 
 /**
- * 301 redirects for language canonicalisation.
- *   `/`      → `/hy/` (default language)
- *   `/am/*`  → `/hy/*` (legacy internal lang code → BCP47)
- * Query strings are preserved.
+ * 301 redirects for language canonicalisation and legacy corporate URLs.
+ *
+ *   `/`             → `/hy/`      (root → Armenian home)
+ *   `/am/*`         → `/hy/*`     (legacy internal lang code → BCP-47)
+ *   `/corporate`    → `/hy/corporate`
+ *   `/about`        → `/hy/about`
+ *   `/services`     → `/hy/services`
+ *   `/services/*`   → `/hy/services`
+ *   `/portfolio`    → `/hy/portfolio`
+ *   `/contact`      → `/hy/contact`
+ *   `/privacy`      → `/hy/privacy`
+ *   `/terms`        → `/hy/terms`
+ *   `/cookies`      → `/hy/cookies`
+ *
+ * Query strings are preserved for the language redirects.
  */
+const CORP_REDIRECTS: Record<string, string> = {
+  '/corporate': '/hy/corporate',
+  '/about': '/hy/about',
+  '/services': '/hy/services',
+  '/portfolio': '/hy/portfolio',
+  '/contact': '/hy/contact',
+  '/privacy': '/hy/privacy',
+  '/terms': '/hy/terms',
+  '/cookies': '/hy/cookies',
+};
+
 app.use((req, res, next) => {
-  // /am/* → /hy/* (legacy internal language code → BCP-47).
-  // The / → /hy/ redirect is deferred until corporate pages exist at /hy/.
+  // / → /hy/ (root → Armenian corporate home)
+  if (req.path === '/') {
+    const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+    return res.redirect(301, `/hy/${qs}`);
+  }
+  // /am/* → /hy/* (legacy internal language code → BCP-47)
   if (/^\/am(\/|$)/.test(req.path)) {
     return res.redirect(301, req.originalUrl.replace(/^\/am/, '/hy'));
+  }
+  // /services/* → /hy/services (sub-routes redirect to parent — no sub-pages exist yet)
+  if (/^\/services\/.+$/.test(req.path)) {
+    return res.redirect(301, '/hy/services');
+  }
+  // Exact unprefixed corporate paths → /hy/ equivalent
+  const target = CORP_REDIRECTS[req.path];
+  if (target) {
+    return res.redirect(301, target);
   }
   next();
 });
@@ -62,15 +97,26 @@ app.get('/sitemap.xml', (_req, res) => {
 });
 
 /**
- * Pages sitemap — corporate pages + shop landing per language.
+ * Pages sitemap — language-prefixed corporate pages + shop landing per language.
+ * Only 'hy' and 'en' for corporate pages (Russian corporate content not yet available).
+ * Shop includes hy, en, ru.
  */
 app.get('/sitemap-pages.xml', (_req, res) => {
-  const corporatePaths = ['', '/corporate', '/about', '/services', '/portfolio', '/contact'];
+  const CORP_LANGS_SITEMAP = ['hy', 'en'] as const;
+  const corpPaths = [
+    '',           // /:lang/   (home)
+    '/about',
+    '/services',
+    '/portfolio',
+    '/contact',
+  ];
   const urls: string[] = [];
 
-  for (const path of corporatePaths) {
-    const loc = path === '' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${path}`;
-    urls.push(xmlUrl(loc));
+  for (const lang of CORP_LANGS_SITEMAP) {
+    for (const path of corpPaths) {
+      const loc = path === '' ? `${SITE_ORIGIN}/${lang}/` : `${SITE_ORIGIN}/${lang}${path}`;
+      urls.push(xmlUrl(loc));
+    }
   }
   for (const lang of SHOP_LANGS) {
     urls.push(xmlUrl(`${SITE_ORIGIN}/${lang}/shop`));

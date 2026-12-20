@@ -3,78 +3,35 @@ import { AuthGuard } from './guards/auth.guard';
 import { AdminGuard } from './guards/admin.guard';
 import { ManagerGuard } from './guards/manager.guard';
 import { shopLangGuard } from './shop/guards/shop-lang.guard';
+import { corpLangGuard } from './guards/corp-lang.guard';
 
-// ─── Shared SEO data per public page ────────────────────────────────────────
-const HOME_SEO   = { title: 'Corporate Clothing & Branded Workwear in Yerevan | Clozzet', description: 'Custom branded apparel for teams and businesses in Armenia. Design, private label and white label manufacturing, from 7-day production. Free quote in 24 hours.' };
-const ABOUT_SEO  = { title: 'About Clozzet | Corporate Apparel Manufacturer in Yerevan', description: 'Learn how Clozzet crafts premium branded workwear for Armenian and international businesses — design, manufacturing and fulfilment under one roof.' };
-const SERVICES_SEO = { title: 'Custom Apparel Services — Bulk Orders & Design | Clozzet', description: 'End-to-end branded apparel services: bulk order fulfilment, logo embroidery, screen printing, custom design and private label manufacturing in Armenia.' };
-const PORTFOLIO_SEO = { title: 'Portfolio | Clozzet', description: 'See examples of branded workwear, custom apparel and promotional products produced by Clozzet for businesses across Armenia and beyond.' };
-const CONTACT_SEO  = { title: 'Contact Clozzet | Get a Free Quote on Branded Workwear', description: 'Get in touch with the Clozzet team. Request a free custom apparel quote, ask about bulk orders, or visit us in Yerevan. Response within 24 hours.' };
-const PRIVACY_SEO  = { title: 'Privacy Policy | Clozzet', description: 'How Clozzet collects, uses and protects your personal data.' };
-const TERMS_SEO    = { title: 'Terms of Service | Clozzet', description: 'The terms that govern your use of the Clozzet website and any order placed with Clozzet.' };
-const COOKIES_SEO  = { title: 'Cookie Policy | Clozzet', description: 'How Clozzet uses cookies and similar technologies on this website.' };
+const LANDING_SEO = { title: 'Clozzet — Online Clothing Shop & Corporate Apparel in Yerevan', description: 'Shop everyday clothing made in Yerevan, or order branded corporate apparel for your team with logo embroidery and printing. Choose your Clozzet.' };
 
 export const routes: Routes = [
 
-  // ── Public routes ────────────────────────────────────────────────────────
+  // ── Root landing (/) ─────────────────────────────────────────────────────
   {
     path: '',
-    loadComponent: () => import('./pages/home/home.component').then(m => m.HomeComponent),
-    data: { seo: { ...HOME_SEO, path: '/' } }
-  },
-  {
-    path: 'about',
-    loadComponent: () => import('./pages/about/about.component').then(m => m.AboutComponent),
-    data: { seo: { ...ABOUT_SEO, path: '/about' } }
-  },
-  {
-    path: 'services',
-    loadComponent: () => import('./pages/services/services.component').then(m => m.ServicesPageComponent),
-    data: { seo: { ...SERVICES_SEO, path: '/services' } }
-  },
-  {
-    path: 'services/bulk-orders',
-    loadComponent: () => import('./pages/services/services.component').then(m => m.ServicesPageComponent)
-  },
-  {
-    path: 'services/design',
-    loadComponent: () => import('./pages/services/services.component').then(m => m.ServicesPageComponent)
-  },
-  {
-    path: 'services/embroidery',
-    loadComponent: () => import('./pages/services/services.component').then(m => m.ServicesPageComponent)
-  },
-  {
-    path: 'services/printing',
-    loadComponent: () => import('./pages/services/services.component').then(m => m.ServicesPageComponent)
-  },
-  {
-    path: 'portfolio',
-    loadComponent: () => import('./pages/portfolio/portfolio.component').then(m => m.PortfolioComponent),
-    data: { seo: { ...PORTFOLIO_SEO, path: '/portfolio' } }
-  },
-  {
-    path: 'contact',
-    loadComponent: () => import('./pages/contact/contact.component').then(m => m.ContactComponent),
-    data: { seo: { ...CONTACT_SEO, path: '/contact' } }
-  },
-  {
-    path: 'privacy',
-    loadComponent: () => import('./pages/legal/legal.component').then(m => m.LegalComponent),
-    data: { doc: 'privacy', seo: { ...PRIVACY_SEO, path: '/privacy' } }
-  },
-  {
-    path: 'terms',
-    loadComponent: () => import('./pages/legal/legal.component').then(m => m.LegalComponent),
-    data: { doc: 'terms', seo: { ...TERMS_SEO, path: '/terms' } }
-  },
-  {
-    path: 'cookies',
-    loadComponent: () => import('./pages/legal/legal.component').then(m => m.LegalComponent),
-    data: { doc: 'cookies', seo: { ...COOKIES_SEO, path: '/cookies' } }
+    pathMatch: 'full',
+    loadComponent: () => import('./pages/landing/landing.component').then(m => m.LandingComponent),
+    data: { seo: { ...LANDING_SEO, path: '/' } }
   },
 
+  // ── Legacy unprefixed corporate routes — 301 handled by server.ts ─────────
+  // Angular redirectTo is a client-side safety net; the Express middleware handles
+  // it server-side before Angular sees the request.
+  { path: 'corporate',       redirectTo: '/hy/corporate', pathMatch: 'full' },
+  { path: 'about',           redirectTo: '/hy/about',     pathMatch: 'full' },
+  { path: 'services',        redirectTo: '/hy/services',  pathMatch: 'full' },
+  { path: 'services/:sub',   redirectTo: '/hy/services',  pathMatch: 'full' },
+  { path: 'portfolio',       redirectTo: '/hy/portfolio', pathMatch: 'full' },
+  { path: 'contact',         redirectTo: '/hy/contact',   pathMatch: 'full' },
+  { path: 'privacy',         redirectTo: '/hy/privacy',   pathMatch: 'full' },
+  { path: 'terms',           redirectTo: '/hy/terms',     pathMatch: 'full' },
+  { path: 'cookies',         redirectTo: '/hy/cookies',   pathMatch: 'full' },
+
   // ── Authenticated & admin routes ─────────────────────────────────────────
+  // These are static paths and must come BEFORE the :lang wildcard routes.
   {
     path: 'dashboard',
     loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent),
@@ -182,46 +139,16 @@ export const routes: Routes = [
     canActivate: [AdminGuard],
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      {
-        path: 'dashboard',
-        loadComponent: () => import('./pages/hr/hr-dashboard/hr-dashboard.component').then(m => m.HrDashboardComponent),
-      },
-      {
-        path: 'employees',
-        loadComponent: () => import('./pages/hr/hr-employees/hr-employees.component').then(m => m.HrEmployeesComponent),
-      },
-      {
-        path: 'employees/new',
-        loadComponent: () => import('./pages/hr/hr-employee-form/hr-employee-form.component').then(m => m.HrEmployeeFormComponent),
-      },
-      {
-        path: 'employees/:id',
-        loadComponent: () => import('./pages/hr/hr-employee-profile/hr-employee-profile.component').then(m => m.HrEmployeeProfileComponent),
-      },
-      {
-        path: 'employees/:id/edit',
-        loadComponent: () => import('./pages/hr/hr-employee-form/hr-employee-form.component').then(m => m.HrEmployeeFormComponent),
-      },
-      {
-        path: 'attendance',
-        loadComponent: () => import('./pages/hr/hr-attendance/hr-attendance.component').then(m => m.HrAttendanceComponent),
-      },
-      {
-        path: 'payroll',
-        loadComponent: () => import('./pages/hr/hr-payroll/hr-payroll.component').then(m => m.HrPayrollComponent),
-      },
-      {
-        path: 'taxes',
-        loadComponent: () => import('./pages/hr/hr-taxes/hr-taxes.component').then(m => m.HrTaxesComponent),
-      },
-      {
-        path: 'reports',
-        loadComponent: () => import('./pages/hr/hr-reports/hr-reports.component').then(m => m.HrReportsComponent),
-      },
-      {
-        path: 'settings',
-        loadComponent: () => import('./pages/hr/hr-settings/hr-settings.component').then(m => m.HrSettingsComponent),
-      },
+      { path: 'dashboard',    loadComponent: () => import('./pages/hr/hr-dashboard/hr-dashboard.component').then(m => m.HrDashboardComponent) },
+      { path: 'employees',    loadComponent: () => import('./pages/hr/hr-employees/hr-employees.component').then(m => m.HrEmployeesComponent) },
+      { path: 'employees/new', loadComponent: () => import('./pages/hr/hr-employee-form/hr-employee-form.component').then(m => m.HrEmployeeFormComponent) },
+      { path: 'employees/:id', loadComponent: () => import('./pages/hr/hr-employee-profile/hr-employee-profile.component').then(m => m.HrEmployeeProfileComponent) },
+      { path: 'employees/:id/edit', loadComponent: () => import('./pages/hr/hr-employee-form/hr-employee-form.component').then(m => m.HrEmployeeFormComponent) },
+      { path: 'attendance',   loadComponent: () => import('./pages/hr/hr-attendance/hr-attendance.component').then(m => m.HrAttendanceComponent) },
+      { path: 'payroll',      loadComponent: () => import('./pages/hr/hr-payroll/hr-payroll.component').then(m => m.HrPayrollComponent) },
+      { path: 'taxes',        loadComponent: () => import('./pages/hr/hr-taxes/hr-taxes.component').then(m => m.HrTaxesComponent) },
+      { path: 'reports',      loadComponent: () => import('./pages/hr/hr-reports/hr-reports.component').then(m => m.HrReportsComponent) },
+      { path: 'settings',     loadComponent: () => import('./pages/hr/hr-settings/hr-settings.component').then(m => m.HrSettingsComponent) },
     ]
   },
   {
@@ -246,6 +173,8 @@ export const routes: Routes = [
   },
 
   // ── Shop (storefront) — /:lang/shop/** ───────────────────────────────────
+  // This must come BEFORE the :lang corporate routes to avoid the shop's
+  // /:lang/shop being consumed by the broader :lang/corporate pattern.
   {
     path: ':lang/shop',
     loadComponent: () => import('./shop/layout/shop-layout.component').then(m => m.ShopLayoutComponent),
@@ -258,20 +187,68 @@ export const routes: Routes = [
       { path: 'account', loadComponent: () => import('./shop/pages/shop-account/shop-account.component').then(m => m.ShopAccountComponent) },
       { path: 'account/orders', loadComponent: () => import('./shop/pages/shop-account/shop-account.component').then(m => m.ShopAccountComponent) },
       { path: 'page/:slug', loadComponent: () => import('./shop/pages/shop-page/shop-page.component').then(m => m.ShopPageComponent) },
-      // Legacy direct links like /:lang/shop/about are kept as CMS redirects so
-      // the home story CTA (and any external bookmarks) never 404.
       { path: 'about', redirectTo: 'page/about', pathMatch: 'full' },
-      // Catalog route: renders the catalog with no category filter (shows all
-      // products across categories); used by the hero CTA "Browse catalog".
       { path: 'catalog', loadComponent: () => import('./shop/pages/shop-catalog/shop-catalog.component').then(m => m.ShopCatalogComponent) },
-      // Search route: renders the catalog with no category filter; the `?q=`
-      // query param drives the server-side name/tags regex search.
       { path: 'search', loadComponent: () => import('./shop/pages/shop-catalog/shop-catalog.component').then(m => m.ShopCatalogComponent) },
+      { path: 'unsubscribe', loadComponent: () => import('./shop/pages/shop-unsubscribe/shop-unsubscribe.component').then(m => m.ShopUnsubscribeComponent) },
       { path: 'not-found', loadComponent: () => import('./shop/pages/shop-not-found/shop-not-found.component').then(m => m.ShopNotFoundComponent) },
       { path: ':categorySlug', loadComponent: () => import('./shop/pages/shop-catalog/shop-catalog.component').then(m => m.ShopCatalogComponent) },
       { path: ':categorySlug/:productSlug', loadComponent: () => import('./shop/pages/shop-product/shop-product.component').then(m => m.ShopProductComponent) },
       { path: '**', loadComponent: () => import('./shop/pages/shop-not-found/shop-not-found.component').then(m => m.ShopNotFoundComponent) },
     ],
+  },
+
+  // ── Language-prefixed corporate routes: /:lang/... ───────────────────────
+  // Guard validates :lang is 'hy' or 'en'; anything else falls through to 404.
+  // These come AFTER all static routes and /:lang/shop so they don't shadow them.
+  {
+    path: ':lang',
+    pathMatch: 'full',
+    canActivate: [corpLangGuard],
+    loadComponent: () => import('./pages/home/home.component').then(m => m.HomeComponent),
+  },
+  {
+    path: ':lang/corporate',
+    canActivate: [corpLangGuard],
+    loadComponent: () => import('./pages/home/home.component').then(m => m.HomeComponent),
+  },
+  {
+    path: ':lang/about',
+    canActivate: [corpLangGuard],
+    loadComponent: () => import('./pages/about/about.component').then(m => m.AboutComponent),
+  },
+  {
+    path: ':lang/services',
+    canActivate: [corpLangGuard],
+    loadComponent: () => import('./pages/services/services.component').then(m => m.ServicesPageComponent),
+  },
+  {
+    path: ':lang/portfolio',
+    canActivate: [corpLangGuard],
+    loadComponent: () => import('./pages/portfolio/portfolio.component').then(m => m.PortfolioComponent),
+  },
+  {
+    path: ':lang/contact',
+    canActivate: [corpLangGuard],
+    loadComponent: () => import('./pages/contact/contact.component').then(m => m.ContactComponent),
+  },
+  {
+    path: ':lang/privacy',
+    canActivate: [corpLangGuard],
+    loadComponent: () => import('./pages/legal/legal.component').then(m => m.LegalComponent),
+    data: { doc: 'privacy' },
+  },
+  {
+    path: ':lang/terms',
+    canActivate: [corpLangGuard],
+    loadComponent: () => import('./pages/legal/legal.component').then(m => m.LegalComponent),
+    data: { doc: 'terms' },
+  },
+  {
+    path: ':lang/cookies',
+    canActivate: [corpLangGuard],
+    loadComponent: () => import('./pages/legal/legal.component').then(m => m.LegalComponent),
+    data: { doc: 'cookies' },
   },
 
   // ── 404 — must be last ────────────────────────────────────────────────────
