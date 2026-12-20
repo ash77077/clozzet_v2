@@ -413,7 +413,8 @@
     "shopBanners": "Banners",
     "shopPages": "Pages",
     "shopSettings": "Settings",
-    "shopReports": "Reports"
+    "shopReports": "Reports",
+    "shopNewsletter": "Newsletter"
   },
   "shopAdmin": {
     "categories": {
@@ -671,6 +672,66 @@
       "from": "From",
       "to": "To",
       "apply": "Apply"
+    },
+    "newsletter": {
+      "title": "Newsletter",
+      "subtitle": "Subscribers from the shop footer and emails about new products",
+      "newCampaign": "New email",
+      "editCampaign": "Edit email",
+      "subscribers": "Subscribers",
+      "campaigns": "Emails",
+      "all": "All",
+      "statusActive": "Subscribed",
+      "statusUnsubscribed": "Unsubscribed",
+      "searchEmail": "Search by email",
+      "exportCsv": "Export CSV",
+      "addPlaceholder": "Add an email manually",
+      "add": "Add",
+      "email": "Email",
+      "lang": "Language",
+      "status": "Status",
+      "source": "Source",
+      "date": "Date",
+      "noSubscribers": "No subscribers yet",
+      "noCampaigns": "No emails yet — create the first one",
+      "subject": "Subject",
+      "delivered": "Delivered",
+      "heading": "Heading",
+      "intro": "Text",
+      "cta": "Button text",
+      "ctaPlaceholder": "Default: Visit the shop",
+      "products": "Products in the email (up to 12)",
+      "productsPlaceholder": "Choose products",
+      "langHint": "Armenian is required. Empty English/Russian fields fall back to Armenian.",
+      "testTitle": "Test send",
+      "testHint": "Send the email only to these addresses (up to 10) to check the design and texts. Subscribers do not get it.",
+      "sendTest": "Send test",
+      "allLanguages": "All 3 languages",
+      "refreshPreview": "Refresh preview",
+      "previewEmpty": "The preview will appear here",
+      "readOnly": "This email has already been sent and can no longer be edited.",
+      "close": "Close",
+      "saveDraft": "Save draft",
+      "sendAllAccept": "Send to {{count}} subscribers",
+      "sendAllTitle": "Send to all subscribers?",
+      "sendAllConfirm": "The email will go to {{count}} subscribers, each in their own language. This cannot be undone.",
+      "cancel": "Cancel",
+      "sendStarted": "Sending to {{count}} subscribers has started",
+      "sendFailed": "Could not start sending",
+      "testSent": "Test emails sent: {{count}}",
+      "testFailed": "Test email was not sent",
+      "tooManyTest": "Up to 10 test addresses",
+      "invalidEmail": "Enter a valid email address",
+      "subjectRequired": "Armenian subject is required",
+      "saved": "Saved",
+      "added": "Subscriber added",
+      "confirmDeleteSubscriber": "Delete {{email}} from the list?",
+      "confirmDeleteCampaign": "Delete this email?",
+      "error": "Something went wrong",
+      "st_draft": "Draft",
+      "st_sending": "Sending…",
+      "st_sent": "Sent",
+      "st_failed": "Failed"
     }
   },
   "customers": {
@@ -1789,7 +1850,10 @@
       "newsletter": {
         "title": "Stay in the loop",
         "placeholder": "Your email address",
-        "cta": "Subscribe"
+        "cta": "Subscribe",
+        "success": "Thank you! You are subscribed.",
+        "invalid": "Please enter a valid email address.",
+        "error": "Something went wrong. Please try again."
       },
       "links": {
         "shop": "Shop",
@@ -1830,6 +1894,10 @@
     },
     "home": {
       "title": "Shop",
+      "seo": {
+        "title": "Clozzet Shop — Hoodies, T-shirts & Polos Made in Yerevan",
+        "description": "Everyday clothing made in Yerevan. Free delivery over 30,000 AMD and exchanges within 14 days."
+      },
       "hero": {
         "title": "Clothing for your brand",
         "cta": "View collection",
@@ -1860,6 +1928,12 @@
     },
     "catalog": {
       "title": "Catalog",
+      "seo": {
+        "allTitle": "Shop All — Clozzet",
+        "allDescription": "Browse all clothing made in Yerevan. Free delivery over 30,000 AMD.",
+        "newTitle": "New Arrivals — Clozzet Shop",
+        "newDescription": "New clothing from Clozzet, made in Yerevan."
+      },
       "results": "results",
       "clearAll": "Clear all",
       "loadMore": "Load more",
@@ -2165,6 +2239,36 @@
       "remove": "Remove",
       "qty": "Quantity",
       "close": "Close bag"
+    },
+    "unsubscribe": {
+      "working": "One moment…",
+      "doneTitle": "You are unsubscribed",
+      "doneText": "You will no longer receive Clozzet newsletters. You can subscribe again at any time in the site footer.",
+      "errorTitle": "Link is not valid",
+      "errorText": "This unsubscribe link is invalid or has expired."
+    }
+  },
+  "landing": {
+    "srTitle": "Clozzet — online clothing shop and corporate apparel",
+    "or": "or",
+    "hint": "Choose your Clozzet",
+    "shop": {
+      "eyebrow": "Online shop",
+      "title": "Shop",
+      "text": "Everyday clothing cut and sewn in Yerevan — t-shirts, sweatshirts, hoodies and more, delivered to your door.",
+      "p1": "In stock or made to order",
+      "p2": "Free delivery in Yerevan",
+      "p3": "Secure card payment",
+      "cta": "Enter the shop"
+    },
+    "corp": {
+      "eyebrow": "For business",
+      "title": "Corporate",
+      "text": "Branded apparel for teams and companies: your logo embroidered or printed, from design to delivery.",
+      "s1": "businesses trust us",
+      "s2": "days to production",
+      "s3": "for a free quote",
+      "cta": "Corporate orders"
     }
   }
 }
