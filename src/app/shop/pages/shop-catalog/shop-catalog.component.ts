@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DOCUMENT } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Title, Meta } from '@angular/platform-browser';
@@ -19,6 +20,7 @@ import {
 } from '../../services/shop-api.service';
 import { ShopProductCardComponent } from '../../components/shop-product-card/shop-product-card.component';
 import { loc } from '../../utils/localize';
+import { BASE, setCanonical, setHreflang, setHtmlLang, shopLangToBcp47 } from '../../utils/shop-seo';
 
 type SortKey = 'newest' | 'price_asc' | 'price_desc';
 
@@ -49,6 +51,7 @@ export class ShopCatalogComponent implements OnInit {
   private titleSvc = inject(Title);
   private metaSvc = inject(Meta);
   private translate = inject(TranslateService);
+  private doc = inject(DOCUMENT);
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
   /** Category from the URL. A signal because Angular reuses this component
@@ -275,28 +278,73 @@ export class ShopCatalogComponent implements OnInit {
   }
 
   private updateSeo(): void {
+    // Language on <html> — crawlers read this to pick the right hreflang.
+    setHtmlLang(this.doc, shopLangToBcp47(this.lang));
+
+    // Filter/sort/search URLs are noindex — they produce duplicate content.
+    // ?page=N is indexable with canonical pointing to itself (each page has
+    // unique content and paginated pages are valid index targets).
+    const qp = this.route.snapshot.queryParamMap;
+    const hasFilter =
+      qp.has('size') ||
+      qp.has('color') ||
+      qp.has('availability') ||
+      qp.has('sort') ||
+      qp.has('q');
+    if (hasFilter || this.isSearchPage) {
+      this.metaSvc.updateTag({ name: 'robots', content: 'noindex,follow' });
+    } else {
+      this.metaSvc.removeTag('name="robots"');
+    }
+
     const q = this.searchQuery();
     if (q) {
-      // Localized "{{q}} — Clozzet Shop" title — no trailing space.
       this.titleSvc.setTitle(
         this.translate.instant('shop.search.tabTitle', { q }),
       );
+      const searchPath = '/shop/search';
+      setCanonical(this.doc, `${BASE}/${this.lang}${searchPath}`);
+      setHreflang(this.doc, this.lang, searchPath);
       return;
     }
     if (this.isSearchPage) {
       this.titleSvc.setTitle(
         this.translate.instant('shop.search.emptyQuery') + ' — Clozzet Shop',
       );
+      const searchPath = '/shop/search';
+      setCanonical(this.doc, `${BASE}/${this.lang}${searchPath}`);
+      setHreflang(this.doc, this.lang, searchPath);
       return;
     }
+
     const cat = this.category();
     if (cat) {
-      this.titleSvc.setTitle(`${loc(cat.name, this.lang)} | Clozzet Shop`);
+      const title = `${loc(cat.name, this.lang)} | Clozzet Shop`;
+      this.titleSvc.setTitle(title);
       const desc =
         loc(cat.description, this.lang) ||
         `Browse ${loc(cat.name, this.lang)} at Clozzet Shop`;
       this.metaSvc.updateTag({ name: 'description', content: desc });
+      const catPath = `/shop/${this.categorySlug}`;
+      setCanonical(this.doc, `${BASE}/${this.lang}${catPath}`);
+      // Category pages: hreflang points to the same slug for each language
+      // (the API uses the same slug across languages unless localized).
+      setHreflang(this.doc, this.lang, catPath);
+      return;
     }
+
+    // "Shop all" / "New arrivals" — same component, no :categorySlug.
+    const isNew = this.isNewOnly();
+    const titleKey = isNew ? 'shop.catalog.seo.newTitle' : 'shop.catalog.seo.allTitle';
+    const descKey = isNew ? 'shop.catalog.seo.newDescription' : 'shop.catalog.seo.allDescription';
+    this.titleSvc.setTitle(this.translate.instant(titleKey));
+    this.metaSvc.updateTag({
+      name: 'description',
+      content: this.translate.instant(descKey),
+    });
+    const canonicalSegment = isNew ? '/shop/new' : '/shop/all';
+    setCanonical(this.doc, `${BASE}/${this.lang}${canonicalSegment}`);
+    setHreflang(this.doc, this.lang, canonicalSegment);
   }
 
   private updateUrl(): void {

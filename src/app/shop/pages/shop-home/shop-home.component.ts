@@ -5,9 +5,10 @@ import {
   computed,
   inject,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Title, Meta } from '@angular/platform-browser';
 import { map } from 'rxjs/operators';
 import {
@@ -19,6 +20,7 @@ import {
 } from '../../services/shop-api.service';
 import { ShopProductCardComponent } from '../../components/shop-product-card/shop-product-card.component';
 import { loc } from '../../utils/localize';
+import { BASE, setCanonical, setHreflang, setHtmlLang, shopLangToBcp47 } from '../../utils/shop-seo';
 
 interface HeadlineSegment {
   text: string;
@@ -38,6 +40,8 @@ export class ShopHomeComponent implements OnInit {
   private api = inject(ShopApiService);
   private titleSvc = inject(Title);
   private metaSvc = inject(Meta);
+  private translate = inject(TranslateService);
+  private doc = inject(DOCUMENT);
 
   readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
 
@@ -107,12 +111,23 @@ export class ShopHomeComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.titleSvc.setTitle('Shop | Clozzet');
-    this.metaSvc.updateTag({
-      name: 'description',
-      content:
-        'Browse custom branded apparel — T-shirts, hoodies, polos and more.',
-    });
+    this.applySeo();
+  }
+
+  private applySeo(): void {
+    const bcp47 = shopLangToBcp47(this.lang);
+    setHtmlLang(this.doc, bcp47);
+
+    const title = this.translate.instant('shop.home.seo.title');
+    const description = this.translate.instant('shop.home.seo.description');
+
+    this.titleSvc.setTitle(title);
+    this.metaSvc.updateTag({ name: 'description', content: description });
+    this.metaSvc.updateTag({ property: 'og:title', content: title });
+    this.metaSvc.updateTag({ property: 'og:description', content: description });
+
+    setCanonical(this.doc, `${BASE}/${this.lang}/shop`);
+    setHreflang(this.doc, this.lang, '/shop');
   }
 
   readonly loc = loc;

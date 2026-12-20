@@ -4,6 +4,7 @@ import { DOCUMENT } from '@angular/common';
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
 import { TranslationService, LANG_TO_BCP47 } from './translation.service';
+import { environment } from '../../environments/environment';
 
 export interface SeoData {
   title: string;
@@ -15,7 +16,7 @@ export interface SeoData {
   noIndex?: boolean;
 }
 
-const BASE_URL = 'https://clozzet.am';
+const BASE_URL = environment.siteOrigin;
 const DEFAULT_IMAGE = `${BASE_URL}/images/share.jpg`;
 const ORG_NAME = 'Clozzet';
 const PHONE = '+37444010744';
@@ -27,7 +28,7 @@ const SOCIAL_URLS = [
 ];
 
 /** Maps each public path (without locale prefix) to its canonical path segment */
-const PUBLIC_PATHS = ['', 'about', 'products', 'services', 'portfolio', 'contact', 'privacy', 'terms', 'cookies'];
+const PUBLIC_PATHS = ['', 'corporate', 'about', 'products', 'services', 'portfolio', 'contact', 'privacy', 'terms', 'cookies'];
 
 const JSON_LD_SCRIPT_ID = 'structured-data';
 const HREFLANG_IDS = { en: 'hreflang-en', hy: 'hreflang-hy', xd: 'hreflang-xdefault' };
@@ -173,6 +174,7 @@ export class SeoService {
           name: ORG_NAME,
           url: BASE_URL,
           inLanguage: bcp47,
+          foundingDate: '2025-10',
           logo: {
             '@type': 'ImageObject',
             url: `${BASE_URL}/images/logo-black.png`,
