@@ -8,9 +8,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs/operators';
+import { forkJoin } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 import { cartCount, loadCartFromStorage } from '../../store/cart.store';
 import { ShopAuthService, isShopLoggedIn } from '../../services/shop-auth.service';
@@ -30,6 +31,7 @@ export class ShopHeaderComponent {
   private readonly shopAuth = inject(ShopAuthService);
   private readonly api = inject(ShopApiService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly langSlugs = inject(ShopLangSlugService);
 
   readonly lang = signal<string>('hy');
@@ -46,6 +48,16 @@ export class ShopHeaderComponent {
   // Search input: focused on open, closed on Escape.
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
+  /** Category slugs in every language, to switch language on a category page. */
+  private readonly allLangCategories = toSignal(
+    forkJoin({
+      hy: this.api.getCategories('hy'),
+      en: this.api.getCategories('en'),
+      ru: this.api.getCategories('ru'),
+    }),
+    { initialValue: null },
+  );
+
   readonly categories = toSignal(
     toObservable(this.lang).pipe(switchMap(l => this.api.getCategories(l))),
     { initialValue: [] as ShopCategory[] },
@@ -57,8 +69,9 @@ export class ShopHeaderComponent {
   readonly hasFreeDelivery = () => (this.settings()?.freeDeliveryThreshold ?? 0) > 0;
 
   constructor() {
-    // Determine lang from URL segment
-    const urlLang = this.router.url.split('/')[1];
+    // Language from the shop route (:lang). The layout re-creates the header
+    // on every language switch, so reading it once here is enough.
+    const urlLang = this.route.snapshot.paramMap.get('lang') ?? this.router.url.split('/')[1];
     if (urlLang === 'hy' || urlLang === 'en' || urlLang === 'ru') {
       this.lang.set(urlLang);
     }
@@ -68,10 +81,6 @@ export class ShopHeaderComponent {
       this.shopAuth.loadFromStorage();
       this.cartCount.set(cartCount());
       this.isLoggedIn.set(isShopLoggedIn());
-      const seg = this.router.url.split('/')[1];
-      if (seg === 'en' || seg === 'ru' || seg === 'hy') {
-        this.lang.set(seg as 'hy' | 'en' | 'ru');
-      }
     });
 
     effect(() => {
@@ -91,6 +100,14 @@ export class ShopHeaderComponent {
     const segments = path.split('/').filter(Boolean);
     if (segments.length > 0 && ['hy', 'en', 'ru'].includes(segments[0])) {
       segments[0] = targetLang;
+    }
+    // Category page (/:lang/shop/:categorySlug): category slugs differ per
+    // language, so translate the slug instead of keeping the old one.
+    const all = this.allLangCategories();
+    if (all && segments[1] === 'shop' && segments.length === 3) {
+      const current = all[this.lang() as 'hy' | 'en' | 'ru']?.find((c) => c.slug === segments[2]);
+      const target = current && all[targetLang as 'hy' | 'en' | 'ru']?.find((c) => c._id === current._id);
+      if (target) segments[2] = target.slug;
     }
     return ['/', ...segments];
   }

@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import { TranslateLoader } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 import { readFileSync } from 'fs';
@@ -12,7 +13,8 @@ export class TranslateFsLoader implements TranslateLoader {
     try {
       const filePath = join(
         process.cwd(),
-        'dist/clozzet_v2/browser/assets/i18n',
+        // `ng serve` must read the sources: dist holds the previous build's texts
+        isDevMode() ? 'src/assets/i18n' : 'dist/clozzet_v2/browser/assets/i18n',
         `${lang}.json`
       );
       const data = JSON.parse(readFileSync(filePath, 'utf8'));

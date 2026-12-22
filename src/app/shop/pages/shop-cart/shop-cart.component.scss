@@ -139,10 +139,12 @@
 
 .line-remove {
   @include s.icon-btn;
-  width: 36px;
-  height: 36px;
-  margin: -6px -6px 0 0;
-  color: var(--c-muted);
+  & {
+    width: 36px;
+    height: 36px;
+    margin: -6px -6px 0 0;
+    color: var(--c-muted);
+  }
 
   @media (hover: hover) and (pointer: fine) {
     &:hover { color: #B42318; background: #FEF3F2; }
@@ -283,12 +285,14 @@
 
 .btn-checkout {
   @include s.btn-primary;
-  width: 100%;
-  height: 54px;
-  gap: 10px;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 700;
+  & {
+    width: 100%;
+    height: 54px;
+    gap: 10px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+  }
 }
 
 .summary-secure {

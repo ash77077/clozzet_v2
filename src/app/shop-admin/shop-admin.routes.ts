@@ -55,6 +55,13 @@ export const SHOP_ADMIN_ROUTES: Routes = [
       ),
   },
   {
+    path: 'newsletter',
+    loadComponent: () =>
+      import('./pages/shop-admin-newsletter/shop-admin-newsletter.component').then(
+        (m) => m.ShopAdminNewsletterComponent,
+      ),
+  },
+  {
     path: 'customers',
     loadComponent: () =>
       import('./pages/shop-admin-customers/shop-admin-customers.component').then(
@@ -97,3 +104,4 @@ export const SHOP_ADMIN_ROUTES: Routes = [
       ),
   },
 ];
+

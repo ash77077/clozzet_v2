@@ -448,7 +448,7 @@
 
 .empty-clear-btn {
   @include s.btn-primary;
-  margin-top: 8px;
+  & { margin-top: 8px; }
 }
 
 // ── Load more ─────────────────────────────────────────────────────────────────

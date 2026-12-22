@@ -54,7 +54,7 @@ export class NavbarComponent implements OnInit {
   productsLoading = false;
 
   navItems: NavItem[] = [
-    { labelKey: 'navbar.home', route: '/' },
+    { labelKey: 'navbar.home', route: '/corporate' },
     { labelKey: 'navbar.about', route: '/about' },
     // {
     //   labelKey: 'navbar.products',

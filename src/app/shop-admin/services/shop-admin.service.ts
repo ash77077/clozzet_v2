@@ -337,6 +337,42 @@ export interface ShopReportSummary {
   lowStockVariants: { productId: string; productName: string; sku: string; colorKey: string; size: string; stock: number }[];
 }
 
+// ─── Newsletter ──────────────────────────────────────────────────────────────
+export type NewsletterLang = 'hy' | 'en' | 'ru';
+
+export interface AdminSubscriber {
+  _id: string;
+  email: string;
+  lang: NewsletterLang;
+  status: 'active' | 'unsubscribed';
+  source?: string;
+  createdAt?: string;
+  unsubscribedAt?: string;
+}
+
+export interface AdminSubscriberList {
+  items: AdminSubscriber[];
+  counts: { active: number; unsubscribed: number; total: number };
+}
+
+export interface AdminCampaignInput {
+  subject: Localized;
+  heading: Localized;
+  intro: Localized;
+  ctaLabel: Localized;
+  productIds: string[];
+}
+
+export interface AdminCampaign extends AdminCampaignInput {
+  _id: string;
+  status: 'draft' | 'sending' | 'sent' | 'failed';
+  recipientsCount: number;
+  sentCount: number;
+  failedCount: number;
+  sentAt?: string;
+  createdAt?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ShopAdminService {
   private readonly http = inject(HttpClient);
@@ -351,6 +387,7 @@ export class ShopAdminService {
   private get bannersUrl()    { return `${this.baseUrl}/shop-admin/banners`; }
   private get pagesUrl()      { return `${this.baseUrl}/shop-admin/pages`; }
   private get reportsUrl()    { return `${this.baseUrl}/shop-admin/reports`; }
+  private get newsletterUrl() { return `${this.baseUrl}/shop-admin/newsletter`; }
 
   // ─── Categories ────────────────────────────────────────────────────────
   getCategories(): Observable<ShopCategory[]> {
@@ -580,5 +617,53 @@ export class ShopAdminService {
 
   getLowStockCsvUrl(): string {
     return `${this.reportsUrl}/low-stock-csv`;
+  }
+
+  // ─── Newsletter ────────────────────────────────────────────────────────
+  getSubscribers(q = '', status = ''): Observable<AdminSubscriberList> {
+    let params = new HttpParams();
+    if (q) params = params.set('q', q);
+    if (status) params = params.set('status', status);
+    return this.http.get<AdminSubscriberList>(`${this.newsletterUrl}/subscribers`, { params });
+  }
+
+  addSubscriber(email: string, lang: NewsletterLang): Observable<{ ok: true }> {
+    return this.http.post<{ ok: true }>(`${this.newsletterUrl}/subscribers`, { email, lang });
+  }
+
+  deleteSubscriber(id: string): Observable<{ ok: true }> {
+    return this.http.delete<{ ok: true }>(`${this.newsletterUrl}/subscribers/${id}`);
+  }
+
+  exportSubscribersCsv(): Observable<Blob> {
+    return this.http.get(`${this.newsletterUrl}/subscribers/export`, { responseType: 'blob' });
+  }
+
+  getCampaigns(): Observable<AdminCampaign[]> {
+    return this.http.get<AdminCampaign[]>(`${this.newsletterUrl}/campaigns`);
+  }
+
+  createCampaign(dto: AdminCampaignInput): Observable<AdminCampaign> {
+    return this.http.post<AdminCampaign>(`${this.newsletterUrl}/campaigns`, dto);
+  }
+
+  updateCampaign(id: string, dto: AdminCampaignInput): Observable<AdminCampaign> {
+    return this.http.patch<AdminCampaign>(`${this.newsletterUrl}/campaigns/${id}`, dto);
+  }
+
+  deleteCampaign(id: string): Observable<{ ok: true }> {
+    return this.http.delete<{ ok: true }>(`${this.newsletterUrl}/campaigns/${id}`);
+  }
+
+  previewCampaign(dto: AdminCampaignInput, lang: NewsletterLang): Observable<{ subject: string; html: string }> {
+    return this.http.post<{ subject: string; html: string }>(`${this.newsletterUrl}/campaigns/preview`, { ...dto, lang });
+  }
+
+  sendCampaignTest(id: string, emails: string[], lang: NewsletterLang | 'all'): Observable<{ sent: number; errors: string[] }> {
+    return this.http.post<{ sent: number; errors: string[] }>(`${this.newsletterUrl}/campaigns/${id}/test`, { emails, lang });
+  }
+
+  sendCampaign(id: string): Observable<{ queued: number }> {
+    return this.http.post<{ queued: number }>(`${this.newsletterUrl}/campaigns/${id}/send`, {});
   }
 }

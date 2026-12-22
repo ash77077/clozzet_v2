@@ -29,9 +29,10 @@ code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/hy/this-page-does-not-exist
 if [ "$code" = 404 ]; then ok "unknown page -> 404"; else bad "unknown page -> $code, expected 404"; fi
 code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/hy/shop/x/this-product-does-not-exist")
 if [ "$code" = 404 ]; then ok "unknown product -> 404"; else bad "unknown product -> $code, expected 404"; fi
-# / → /hy/ 301 redirect must work (corporate home exists now)
-read -r code loc < <(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE/")
-if [ "$code" = 301 ] && [[ "$loc" == */hy/* ]]; then ok "/ -> 301 /hy/"; else bad "/ -> $code $loc, expected 301 to /hy/"; fi
+# / renders the shop / corporate split landing page (no redirect)
+out=$(curl -s -w $'\n%{http_code}' "$BASE/")
+code=${out##*$'\n'}
+if [ "$code" = 200 ] && grep -q '<app-landing' <<<"$out"; then ok "/ -> 200 (landing page)"; else bad "/ -> $code, expected 200 with the landing page"; fi
 # Legacy unprefixed corporate paths redirect to /hy/
 for oldpath in /about /services /portfolio /contact; do
   read -r ocode oloc < <(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE$oldpath")

@@ -851,13 +851,13 @@
       "reopenRequiresAdmin": "Միայն ադմինները կարող են վերաբացել հաղթած կամ կորցրած գործարքը:",
       "reopenNoteRequired": "Վերաբացման համար նշում է պահանջվում:",
       "reopenInvalidStage": "Վերաբացման համար նպատակային փուլը պետք է լինի բաց փուլ:",
-      "loadFailed": "Չհաջողվեց բեռնել վաճառqի փուlери tвялнерn",
-      "useWonButton": "Ogoтаgорseq «Haghthač» կоճаkа gorçarqi drawer-um.",
-      "moveFailed": "Çh аjołвеtс теxаfoxеl gorçarqe",
-      "newDealOpenStage": "Nor gorçarqnеrе petq е sksel baç phоuloum",
-      "createFailed": "Çhajołvеtс stехçеl gorçarqе",
-      "markLostFailed": "Çhajołvеtс nšеl orpеs kortçrаç",
-      "createQuoteFailed": "Çhajołvеtс stехçеl gnаṙаĵarke"
+      "loadFailed": "Չհաջողվեց բեռնել վաճառքի փուլերի տվյալները",
+      "useWonButton": "Օգտագործեք «Հաղթած» կոճակը գործարքի վահանակում:",
+      "moveFailed": "Չհաջողվեց տեղափոխել գործարքը",
+      "newDealOpenStage": "Նոր գործարքները պետք է սկսվեն բաց փուլից",
+      "createFailed": "Չհաջողվեց ստեղծել գործարքը",
+      "markLostFailed": "Չհաջողվեց նշել որպես կորցրած",
+      "createQuoteFailed": "Չհաջողվեց ստեղծել գնառաջարկը"
     },
     "terminal": {
       "won": "Հաղթած",
@@ -1260,8 +1260,8 @@
   },
   "services": {
     "page": {
-      "title": "TODO: Our Services",
-      "subtitle": "TODO: Comprehensive B2B textile solutions designed to elevate your brand"
+      "title": "Մեր ծառայությունները",
+      "subtitle": "Համալիր B2B տեքստիլ լուծումներ՝ ձեր բրենդն ավելի ճանաչելի դարձնելու համար"
     },
     "title": "Ինչու՞ ընտրել մեզ",
     "mostPopular": "Ամենահայտնի",
@@ -1480,8 +1480,8 @@
         "browse": "ընտրեք ֆայլեր",
         "supportedFormats": "PNG, JPG, GIF առավելագույնը 5MB",
         "button": "Ընտրել Ֆայլեր",
-        "dropzoneLabel": "TODO: Upload files: drag and drop or click to browse",
-        "filesLabel": "TODO: {{count}} files uploaded",
+        "dropzoneLabel": "Վերբեռնեք ֆայլեր. քաշեք և գցեք կամ սեղմեք՝ ընտրելու համար",
+        "filesLabel": "Վերբեռնված է {{count}} ֆայլ",
         "info": "{{count}} / {{max}} ֆայլ վերբեռնված է",
         "remove": "Հեռացնել ֆայլը",
         "maxFilesError": "Թույլատրվում է առավելագույնը {{max}} ֆայլ",
@@ -1534,7 +1534,7 @@
   },
   "portfolio": {
     "grid": {
-      "heading": "TODO: Portfolio Projects"
+      "heading": "Պորտֆոլիոյի նախագծեր"
     },
     "hero": {
       "title": "Մեր <strong>Պորտֆոլիոն</strong>",

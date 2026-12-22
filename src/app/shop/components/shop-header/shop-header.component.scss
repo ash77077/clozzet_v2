@@ -125,23 +125,20 @@
 // Hamburger — only visible < 1024px
 .shop-hamburger {
   @include s.icon-btn;
-  margin-left: -8px;
-  display: none;
+  & {
+    margin-left: -8px;
+    display: none;
+  }
 
   @media (max-width: 1100px) { display: inline-flex; }
 }
 
 .shop-wordmark {
-  text-decoration: none;
-  color: var(--c-ink);
   display: flex;
   align-items: center;
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: .01em;
-  white-space: nowrap;
-  text-transform: uppercase;
-  line-height: 1;
+  flex-shrink: 0;
+
+  img { display: block; width: auto; height: 24px; }
 }
 
 .shop-right {
@@ -292,12 +289,7 @@
 }
 
 .shop-mobile-wordmark {
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: .28em;
-  text-transform: uppercase;
-  color: var(--c-ink);
-  text-decoration: none;
+  img { display: block; width: auto; height: 22px; }
 }
 
 .shop-mobile-cats {

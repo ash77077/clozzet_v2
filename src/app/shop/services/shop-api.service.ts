@@ -297,6 +297,19 @@ export class ShopApiService {
     );
   }
 
+  // ─── Newsletter ──────────────────────────────────────────────────────────
+  subscribeNewsletter(email: string, lang: string): Observable<{ ok: true }> {
+    return this.http.post<{ ok: true }>(`${this.base}/shop/newsletter/subscribe`, {
+      email,
+      lang,
+      source: 'footer',
+    });
+  }
+
+  unsubscribeNewsletter(token: string): Observable<{ ok: true }> {
+    return this.http.post<{ ok: true }>(`${this.base}/shop/newsletter/unsubscribe`, { token });
+  }
+
   getPage(slug: string, lang: string): Observable<ShopPageContent> {
     return this.http.get<ShopPageContent>(
       `${this.base}/shop/pages/${encodeURIComponent(slug)}`,

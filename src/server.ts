@@ -33,7 +33,8 @@ function xmlUrl(loc: string, lastmod?: string): string {
 /**
  * 301 redirects for language canonicalisation and legacy corporate URLs.
  *
- *   `/`             → `/hy/`      (root → Armenian home)
+ *   `/` is NOT redirected: it renders the shop / corporate split landing page.
+ *
  *   `/am/*`         → `/hy/*`     (legacy internal lang code → BCP-47)
  *   `/corporate`    → `/hy/corporate`
  *   `/about`        → `/hy/about`
@@ -59,11 +60,6 @@ const CORP_REDIRECTS: Record<string, string> = {
 };
 
 app.use((req, res, next) => {
-  // / → /hy/ (root → Armenian corporate home)
-  if (req.path === '/') {
-    const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
-    return res.redirect(301, `/hy/${qs}`);
-  }
   // /am/* → /hy/* (legacy internal language code → BCP-47)
   if (/^\/am(\/|$)/.test(req.path)) {
     return res.redirect(301, req.originalUrl.replace(/^\/am/, '/hy'));

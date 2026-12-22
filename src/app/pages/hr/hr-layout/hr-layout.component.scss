@@ -26,16 +26,17 @@
   margin-bottom: 8px;
 }
 
-.hr-logo-text {
-  font-size: 16px;
-  font-weight: 700;
-  color: #fff;
+.hr-logo {
+  display: block;
+  align-self: flex-start;
+  width: auto;
+  height: 20px;
 }
 
 .hr-logo-sub {
   font-size: 11px;
   color: #9ca3af;
-  margin-top: 2px;
+  margin-top: 6px;
 }
 
 .hr-nav {

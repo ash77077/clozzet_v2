@@ -32,20 +32,36 @@
 
       <!-- Brand block: wordmark + blurb + newsletter -->
       <div class="shop-footer-brand">
-        <a [routerLink]="'/' + lang + '/shop'" class="shop-footer-wordmark">CLOZZET</a>
+        <a [routerLink]="'/' + lang + '/shop'" class="shop-footer-wordmark"><img src="/images/logo-white.webp" alt="Clozzet" width="412" height="80" /></a>
         <p class="shop-footer-blurb">{{ 'shop.footer.blurbShort' | translate }}</p>
-        <form class="shop-footer-newsletter-form" (submit)="$event.preventDefault()">
-          <label class="sr-only" for="ft-email">{{ 'shop.footer.newsletter.placeholder' | translate }}</label>
-          <input
-            id="ft-email"
-            type="email"
-            class="shop-footer-newsletter-input"
-            [placeholder]="'shop.footer.newsletter.placeholder' | translate"
-          />
-          <button type="submit" class="shop-footer-newsletter-btn">
-            {{ 'shop.footer.newsletter.cta' | translate }}
-          </button>
-        </form>
+        @if (nlState() === 'done') {
+          <p class="shop-footer-nl-msg shop-footer-nl-msg--ok" role="status">
+            {{ 'shop.footer.newsletter.success' | translate }}
+          </p>
+        } @else {
+          <form class="shop-footer-newsletter-form" (submit)="subscribe($event)" novalidate>
+            <label class="sr-only" for="ft-email">{{ 'shop.footer.newsletter.placeholder' | translate }}</label>
+            <input
+              id="ft-email"
+              type="email"
+              name="email"
+              autocomplete="email"
+              class="shop-footer-newsletter-input"
+              [placeholder]="'shop.footer.newsletter.placeholder' | translate"
+              [value]="nlEmail()"
+              (input)="nlEmail.set($any($event.target).value); nlState() !== 'sending' && nlState.set('idle')"
+              [attr.aria-invalid]="nlState() === 'invalid'"
+              aria-describedby="ft-email-msg"
+            />
+            <button type="submit" class="shop-footer-newsletter-btn" [disabled]="nlState() === 'sending'">
+              {{ 'shop.footer.newsletter.cta' | translate }}
+            </button>
+          </form>
+          <p id="ft-email-msg" class="shop-footer-nl-msg" role="status" aria-live="polite">
+            @if (nlState() === 'invalid') { {{ 'shop.footer.newsletter.invalid' | translate }} }
+            @if (nlState() === 'error') { {{ 'shop.footer.newsletter.error' | translate }} }
+          </p>
+        }
       </div>
 
       <!-- 3 link columns: SHOP / HELP / CLOZZET -->
@@ -92,7 +108,7 @@
             <a [routerLink]="'/' + lang + '/shop/page/about'" class="shop-footer-link">
               {{ 'shop.footer.links.workshop' | translate }}
             </a>
-            <a routerLink="/" class="shop-footer-link">
+            <a routerLink="/corporate" class="shop-footer-link">
               {{ 'shop.footer.links.teams' | translate }}
             </a>
             <a [routerLink]="'/' + lang + '/shop/page/contact'" class="shop-footer-link">

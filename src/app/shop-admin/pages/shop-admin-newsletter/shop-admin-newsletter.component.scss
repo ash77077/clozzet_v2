@@ -1,0 +1,181 @@
+@use '../../styles/shop-admin-shared' as *;
+
+:host {
+  display: block;
+  padding: 1.5rem;
+  background: var(--p-surface-50, #f9fafb);
+  min-height: 100%;
+}
+
+.nl-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 200px));
+  gap: 0.75rem;
+
+  @media (max-width: 640px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.nl-stat {
+  background: var(--p-surface-0, #fff);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.nl-stat-value { font-size: 1.5rem; font-weight: 700; }
+.nl-stat-label { font-size: 0.8rem; color: var(--p-text-muted-color, #6b7280); }
+
+.nl-toolbar, .nl-add {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+
+  input { min-width: 240px; }
+}
+
+.nl-spacer { flex: 1; }
+.nl-email { font-weight: 500; }
+.nl-empty { text-align: center; padding: 2rem !important; }
+.nl-failed { color: var(--p-red-500, #ef4444); margin-left: 4px; }
+
+:host ::ng-deep .nl-lang { min-width: 9rem; }
+:host ::ng-deep .nl-status { min-width: 10rem; }
+
+// ── Editor ──────────────────────────────────────────────────────────────────
+.nl-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 70vh;
+
+  @media (max-width: 960px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.nl-form {
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  border-right: 1px solid var(--p-surface-200, #e5e7eb);
+  overflow-y: auto;
+}
+
+.nl-readonly {
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: var(--p-surface-100, #f3f4f6);
+  font-size: 0.85rem;
+  color: var(--p-text-muted-color, #6b7280);
+}
+
+.nl-langs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--p-surface-100, #f3f4f6);
+  align-self: flex-start;
+}
+
+.nl-lang-btn {
+  position: relative;
+  border: 0;
+  background: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: var(--p-text-muted-color, #6b7280);
+
+  &.is-active {
+    background: var(--p-surface-0, #fff);
+    color: var(--p-text-color, #111);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.nl-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--p-orange-400, #fb923c);
+}
+
+.nl-hint {
+  margin: -0.4rem 0 0;
+  font-size: 0.78rem;
+  color: var(--p-text-muted-color, #6b7280);
+}
+
+.nl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  > span { font-size: 0.85rem; font-weight: 600; }
+  input, textarea { width: 100%; }
+}
+
+:host ::ng-deep .nl-field .p-multiselect { width: 100%; }
+
+.nl-box {
+  margin-top: 0.25rem;
+  padding: 1rem;
+  border-radius: 10px;
+  border: 1px dashed var(--p-surface-300, #d1d5db);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.nl-box-title { margin: 0; font-weight: 600; font-size: 0.9rem; }
+
+.nl-test-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  input { flex: 1 1 220px; min-width: 0; }
+}
+
+.nl-preview {
+  background: var(--p-surface-100, #f3f4f6);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.nl-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--p-surface-200, #e5e7eb);
+}
+
+.nl-subject-line {
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+  background: var(--p-surface-0, #fff);
+  border-bottom: 1px solid var(--p-surface-200, #e5e7eb);
+}
+
+.nl-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 60vh;
+  border: 0;
+  background: #fff;
+
+  &--empty { display: flex; align-items: center; justify-content: center; }
+}

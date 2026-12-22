@@ -5,7 +5,7 @@
 <div class="left-drawer" [class.open]="showDrawer">
   <div class="drawer-header">
     <div class="drawer-logo">
-      <span class="drawer-logo-text">Clozzet</span>
+      <img class="drawer-logo-image" src="/images/logo-white.webp" alt="Clozzet" width="412" height="80" />
     </div>
     <button class="drawer-close-btn" aria-label="Close menu" (click)="closeDrawer()">
       <i class="pi pi-times"></i>
@@ -81,6 +81,9 @@
     </a>
     <a routerLink="/shop-admin/promo-codes" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-ticket"></i><span>{{ 'secondaryNav.shopPromoCodes' | translate }}</span>
+    </a>
+    <a routerLink="/shop-admin/newsletter" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
+      <i class="pi pi-envelope"></i><span>{{ 'secondaryNav.shopNewsletter' | translate }}</span>
     </a>
     <a routerLink="/shop-admin/customers" class="drawer-nav-item" routerLinkActive="active" (click)="closeDrawer()">
       <i class="pi pi-users"></i><span>{{ 'secondaryNav.shopCustomers' | translate }}</span>

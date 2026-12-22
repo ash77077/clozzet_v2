@@ -20,7 +20,6 @@ export class TrustedBrandsComponent {
     { name: 'Holiday Inn', logo: 'https://digital.ihg.com/is/content/ihg/hi_logo' },
     { name: 'Team Telecom', logo: 'https://www.telecomarmenia.am/img/logo.svg?v=1' },
     { name: 'UWC', logo: 'https://resources.finalsite.net/images/v1695647157/uwcdilijanorg/zgr5ydn6oqnoyghprchl/UWCD-logo.svg' },
-    { name: 'UATE', logo: 'https://uate.org/wp-content/uploads/2024/05/UATE-LogoType-Main-1024x574.png' },
     { name: 'Fastshift', logo: 'https://static.ucraft.net/fs/ucraft/userFiles/fastshif/images/logo.png?v=1678703970' },
     { name: 'Valan Group', logo: 'https://www.valangroup.am/image/logo/logo-25.webp' },
     { name: 'Drive Motors', logo: 'https://drivemotors.am/wp-content/uploads/2021/02/Drive_logo-01-e1613744824999.png' },

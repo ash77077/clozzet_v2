@@ -460,12 +460,14 @@
 
 .add-btn {
   @include s.btn-primary;
-  flex: 1;
-  height: 56px;
-  gap: 12px;
-  border-radius: 14px;
-  font-size: 16px;
-  font-weight: 700;
+  & {
+    flex: 1;
+    height: 56px;
+    gap: 12px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+  }
 
   &:disabled, &[disabled] {
     background: var(--c-card);
@@ -665,7 +667,7 @@
 
 .mobile-cta-btn {
   @include s.btn-primary;
-  flex: 1;
+  & { flex: 1; }
 
   &:disabled {
     background: var(--c-card);
@@ -789,8 +791,7 @@
 
 .size-guide-close {
   @include s.icon-btn;
-  font-size: 26px;
-  color: var(--c-ink);
+  & { font-size: 26px; }
 }
 
 .size-guide-body {

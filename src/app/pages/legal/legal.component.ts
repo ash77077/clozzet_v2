@@ -5,15 +5,15 @@ import { applyCorporateSeo, isCorpLang } from '../corporate-seo';
 
 const LEGAL_SEO: Record<string, Record<string, { title: string; description: string; path: string }>> = {
   privacy: {
-    hy: { title: 'Andznayin Tvalyalneri Pashttpanuttyun | Clozzet', description: 'Inch angdznayin tvalyalner enk havatakum, inchpes kirarrumek ev kochu iravunknerı:', path: '/privacy' },
+    hy: { title: 'Գաղտնիության քաղաքականություն | Clozzet', description: 'Ինչպես է Clozzet-ը հավաքում, օգտագործում և պաշտպանում ձեր անձնական տվյալները։', path: '/privacy' },
     en: { title: 'Privacy Policy | Clozzet', description: 'How Clozzet collects, uses and protects your personal data.', path: '/privacy' },
   },
   terms: {
-    hy: { title: 'Tsarrayluttyun | Clozzet', description: 'Clozzet kayqi ev pattvarrrutyunneri vyababanumı karregavorogh batannerre:', path: '/terms' },
+    hy: { title: 'Օգտագործման պայմաններ | Clozzet', description: 'Clozzet կայքի օգտագործումը և պատվերները կարգավորող պայմանները։', path: '/terms' },
     en: { title: 'Terms of Service | Clozzet', description: 'The terms that govern your use of the Clozzet website and any order placed with Clozzet.', path: '/terms' },
   },
   cookies: {
-    hy: { title: 'Cookie-nerrri Kayser | Clozzet', description: 'Inch cookie-ner enk kirarrumek Clozzet kayqum:', path: '/cookies' },
+    hy: { title: 'Cookie-ների քաղաքականություն | Clozzet', description: 'Ինչպես է Clozzet-ը օգտագործում cookie-ներ և նմանատիպ տեխնոլոգիաներ այս կայքում։', path: '/cookies' },
     en: { title: 'Cookie Policy | Clozzet', description: 'How Clozzet uses cookies and similar technologies on this website.', path: '/cookies' },
   },
 };

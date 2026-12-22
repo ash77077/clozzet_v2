@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ActivatedRoute, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs/operators';
 import { TranslateModule } from '@ngx-translate/core';
 import { ShopHeaderComponent } from '../components/shop-header/shop-header.component';
 import { ShopFooterComponent } from '../components/shop-footer/shop-footer.component';
@@ -11,6 +13,13 @@ import { ShopBagDrawerComponent } from '../components/shop-bag-drawer/shop-bag-d
   imports: [RouterOutlet, TranslateModule, ShopHeaderComponent, ShopFooterComponent, ShopBagDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <!--
+      Keyed by language: Angular reuses this layout (and the page inside it)
+      when only :lang changes, so header, footer and pages would keep the
+      category names, slugs and API data of the previous language. Re-creating
+      the subtree on a language switch reloads everything in the new language.
+    -->
+    @for (l of [lang()]; track l) {
     <div class="shop-layout">
       <!-- Skip link: visually hidden until focused via Tab. Lets keyboard
            users jump past the header/nav straight into page content. -->
@@ -23,7 +32,13 @@ import { ShopBagDrawerComponent } from '../components/shop-bag-drawer/shop-bag-d
       <!-- Bag drawer: rendered at layout level so it overlays all pages -->
       <app-shop-bag-drawer />
     </div>
+    }
   `,
   styleUrls: ['./shop-layout.component.scss'],
 })
-export class ShopLayoutComponent {}
+export class ShopLayoutComponent {
+  private readonly route = inject(ActivatedRoute);
+  readonly lang = toSignal(this.route.paramMap.pipe(map((p) => p.get('lang') ?? 'hy')), {
+    initialValue: this.route.snapshot.paramMap.get('lang') ?? 'hy',
+  });
+}

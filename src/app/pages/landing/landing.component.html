@@ -1,0 +1,83 @@
+<main class="landing" [attr.data-focus]="focus()" (mouseleave)="focus.set('none')">
+  <h1 class="sr-only">{{ 'landing.srTitle' | translate }}</h1>
+
+  <!-- Top bar: wordmark (inverts over both halves) + language -->
+  <header class="landing-top">
+    <img class="landing-logo" src="/images/logo-white.webp" alt="" width="412" height="80" />
+    <nav class="landing-lang" aria-label="Language">
+      <button type="button" [class.is-active]="lang() === 'am'" (click)="setLang('am')" lang="hy">ՀԱՅ</button>
+      <span aria-hidden="true">/</span>
+      <button type="button" [class.is-active]="lang() === 'en'" (click)="setLang('en')" lang="en">EN</button>
+    </nav>
+  </header>
+
+  <!-- ── SHOP (left) ─────────────────────────────────────────────────────── -->
+  <a class="panel panel--shop" [routerLink]="shopUrl()"
+     (mouseenter)="focus.set('shop')" (focus)="focus.set('shop')"
+     [attr.aria-label]="('landing.shop.title' | translate) + ' — ' + ('landing.shop.cta' | translate)">
+    <div class="panel-bg panel-bg--shop" aria-hidden="true">
+      <div class="showcase">
+        <div class="showcase-track">
+          @for (item of showcaseLoop(); track $index) {
+            <figure class="showcase-card">
+              <img [src]="item.url" [alt]="item.alt" decoding="async" />
+            </figure>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-content panel-content--shop">
+      <span class="eyebrow">
+        <span class="eyebrow-dot"></span>{{ 'landing.shop.eyebrow' | translate }}
+      </span>
+      <h2 class="panel-title">{{ 'landing.shop.title' | translate }}</h2>
+      <p class="panel-text">{{ 'landing.shop.text' | translate }}</p>
+      <ul class="panel-points">
+        <li>{{ 'landing.shop.p1' | translate }}</li>
+        <li>{{ 'landing.shop.p2' | translate }}</li>
+        <li>{{ 'landing.shop.p3' | translate }}</li>
+      </ul>
+      <span class="panel-cta panel-cta--dark">
+        {{ 'landing.shop.cta' | translate }}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </span>
+    </div>
+  </a>
+
+  <!-- ── CORPORATE (right) ───────────────────────────────────────────────── -->
+  <a class="panel panel--corp" [routerLink]="corpUrl()"
+     (mouseenter)="focus.set('corp')" (focus)="focus.set('corp')"
+     [attr.aria-label]="('landing.corp.title' | translate) + ' — ' + ('landing.corp.cta' | translate)">
+    <div class="panel-bg panel-bg--corp" aria-hidden="true">
+      <picture>
+        <source type="image/webp" srcset="assets/landing-pics/img-4427@2x.webp" />
+        <img src="assets/landing-pics/img-4427@2x.jpg" alt="" decoding="async" />
+      </picture>
+    </div>
+
+    <div class="panel-content panel-content--corp">
+      <span class="eyebrow eyebrow--light">
+        <span class="eyebrow-dot"></span>{{ 'landing.corp.eyebrow' | translate }}
+      </span>
+      <h2 class="panel-title">{{ 'landing.corp.title' | translate }}</h2>
+      <p class="panel-text">{{ 'landing.corp.text' | translate }}</p>
+      <dl class="panel-stats">
+        <div><dt>150+</dt><dd>{{ 'landing.corp.s1' | translate }}</dd></div>
+        <div><dt>7</dt><dd>{{ 'landing.corp.s2' | translate }}</dd></div>
+        <div><dt>24h</dt><dd>{{ 'landing.corp.s3' | translate }}</dd></div>
+      </dl>
+      <span class="panel-cta panel-cta--light">
+        {{ 'landing.corp.cta' | translate }}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </span>
+    </div>
+  </a>
+
+  <!-- Centre seal on the diagonal -->
+  <div class="seal" aria-hidden="true">
+    <span>{{ 'landing.or' | translate }}</span>
+  </div>
+
+  <p class="landing-hint" aria-hidden="true">{{ 'landing.hint' | translate }}</p>
+</main>

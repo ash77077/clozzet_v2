@@ -7,8 +7,8 @@ import { applyCorporateSeo, isCorpLang } from '../corporate-seo';
 
 const CONTACT_SEO: Record<string, { title: string; description: string }> = {
   hy: {
-    title: 'Կापtsaktaktsuttyun | Clozzet — Երgevanum',
-    description: 'Kapass Clozzet-i het hartsumov, bayts kattarrketsek anHamar kokkpoorattiv hagust pattvarrrutyun։ Lsumank 24 jam ynttatskyum.',
+    title: 'Կապ Clozzet-ի հետ | Կորպորատիվ հագուստի անվճար գնառաջարկ',
+    description: 'Կապվեք Clozzet-ի թիմի հետ։ Ստացեք կորպորատիվ հագուստի անվճար գնառաջարկ, հարցրեք մեծաքանակ պատվերների մասին կամ այցելեք մեզ Երևանում։ Պատասխանում ենք 24 ժամվա ընթացքում։',
   },
   en: {
     title: 'Contact Clozzet | Get a Free Quote on Corporate Apparel',

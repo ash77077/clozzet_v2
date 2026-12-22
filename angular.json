@@ -18,6 +18,10 @@
           "builder": "@angular/build:application",
           "options": {
             "outputPath": "dist/clozzet_v2",
+            "allowedCommonJsDependencies": [
+              "debug",
+              "xmlhttprequest-ssl"
+            ],
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [

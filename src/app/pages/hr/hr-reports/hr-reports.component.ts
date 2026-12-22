@@ -167,7 +167,7 @@ export class HrReportsComponent implements OnInit {
       header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #111827; padding-bottom: 8px; margin-bottom: 12px; }
       h1 { font-size: 17px; margin: 0 0 2px; }
       .meta { color: #4b5563; font-size: 11px; }
-      .brand { font-weight: 700; letter-spacing: .04em; font-size: 13px; }
+      .brand { display: block; width: auto; height: 18px; }
       table { width: 100%; border-collapse: collapse; }
       th { text-align: left; font-weight: 600; background: #f3f4f6; border-bottom: 1px solid #d1d5db; padding: 6px 8px; }
       td { padding: 5px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
@@ -176,7 +176,7 @@ export class HrReportsComponent implements OnInit {
       thead { display: table-header-group; } tr { page-break-inside: avoid; }
       footer { margin-top: 10px; color: #6b7280; font-size: 10px; }
     </style></head><body>
-      <header><div><h1>${title}</h1><div class="meta">${period}</div></div><div class="brand">CLOZZET</div></header>
+      <header><div><h1>${title}</h1><div class="meta">${period}</div></div><img class="brand" src="${window.location.origin}/images/logo-black.png" alt="Clozzet"></header>
       ${d.rows.length ? `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody>${foot}</table>` : `<p>${esc(this.translate.instant('hr.reports.noData'))}</p>`}
       <footer>${generated}</footer>
     </body></html>`;
@@ -190,7 +190,14 @@ export class HrReportsComponent implements OnInit {
     w.document.close();
     w.onafterprint = () => w.close();
     // give the browser a moment to lay out fonts before opening the print dialog
-    setTimeout(() => { w.focus(); w.print(); }, 250);
+    const print = () => setTimeout(() => { w.focus(); w.print(); }, 250);
+    // wait for the logo, otherwise it can be missing from the printed page
+    const logo = w.document.querySelector<HTMLImageElement>('.brand');
+    if (!logo || logo.complete) {
+      print();
+    } else {
+      logo.onload = logo.onerror = print;
+    }
   }
 
   isDownloading(key: string, format: string): boolean {

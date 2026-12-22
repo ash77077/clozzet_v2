@@ -217,8 +217,7 @@
                 rows="6"
                 [placeholder]="'quoteForm.form.placeholders.message' | translate"
                 [attr.aria-describedby]="getFieldError('message') ? 'message-error' : null"
-                [class.error]="f['message'].invalid && !f['message'].untouched">
-              </textarea>
+                [class.error]="f['message'].invalid && !f['message'].untouched"></textarea>
               <div id="message-error" class="error-message" role="alert" *ngIf="getFieldError('message')">
                 {{ getFieldError('message') }}
               </div>

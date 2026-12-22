@@ -66,7 +66,7 @@ export class AppComponent implements OnInit {
 
   private checkRoute(url: string) {
     const path = url.split('?')[0];
-    const noNavbarRoutes = [/^\/login$/, /^\/register$/, /^\/reset-password$/, /^\/invitation$/, /^\/invitation2$/];
+    const noNavbarRoutes = [/^\/$/, /^\/login$/, /^\/register$/, /^\/reset-password$/, /^\/invitation$/, /^\/invitation2$/];
     this.isShopRoute = /^\/(hy|en|ru)\/shop(\/|$)/.test(path);
     this.hideNavbars = this.isShopRoute || noNavbarRoutes.some(pattern => pattern.test(path));
   }

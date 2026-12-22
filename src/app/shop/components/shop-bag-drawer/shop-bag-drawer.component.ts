@@ -9,7 +9,6 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NgOptimizedImage } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -41,7 +40,7 @@ export class ShopBagDrawerComponent implements OnDestroy {
   readonly items = cartItems;
   readonly total = cartTotal;
 
-  readonly lang = this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
+  readonly lang = this.route.snapshot.paramMap.get('lang') ?? this.route.snapshot.parent?.paramMap.get('lang') ?? 'hy';
 
   /** Threshold comes from the admin settings (same value the cart uses). */
   private readonly settings = toSignal(inject(ShopApiService).getPublicSettings(), { initialValue: null });
@@ -63,6 +62,7 @@ export class ShopBagDrawerComponent implements OnDestroy {
 
   // Focus management: element to return focus to after drawer closes.
   private triggerEl: HTMLElement | null = null;
+  private listenerAdded = false;
 
   // Drawer panel ref for focus trap
   readonly panelRef = viewChild<ElementRef<HTMLElement>>('drawerPanel');
@@ -70,11 +70,14 @@ export class ShopBagDrawerComponent implements OnDestroy {
   constructor() {
     afterNextRender(() => {
       document.addEventListener('keydown', this.onKeydown);
+      this.listenerAdded = true;
     });
   }
 
   ngOnDestroy(): void {
-    document.removeEventListener('keydown', this.onKeydown);
+    if (this.listenerAdded) {
+      document.removeEventListener('keydown', this.onKeydown);
+    }
   }
 
   open(trigger?: HTMLElement): void {

@@ -86,11 +86,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 .btn-primary {
   @include s.btn-primary;
-  width: 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  & {
+    width: 100%;
+    gap: 8px;
+  }
 
   &:disabled { opacity: 0.5; cursor: default; }
 }

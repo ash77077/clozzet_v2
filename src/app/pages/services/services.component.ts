@@ -10,7 +10,7 @@ const SERVICES_SEO: Record<string, { title: string; description: string; intro: 
   hy: {
     title: 'Կորպորատիվ հագուստի ծառայություններ | Clozzet',
     description: 'Կարում ենք համազգեստ, արտահագուստ, լոգոյով շապիկներ, պոլոներ, հուդիներ ընկերությունների համար։ Ասեղնագործություն, տպագրություն, դիզայն, արտադրություն, առաքում Երևանում։',
-    intro: 'Clozzet-ը ընկերությունների համար պատրաստում է կորպորատիվ հագուստ Երևանի սեփական արտադրամասում՝ դիզայնից մինչև առաքում։ Ծառայությունները ներառում են համազգեստ, արտահագուստ, լոգոյով շապիկներ, պոlոeներ, հուդիներ, ասեղնագործություն և տpagirrutyun։',
+    intro: 'Clozzet-ը ընկերությունների համար պատրաստում է կորպորատիվ հագուստ Երևանի սեփական արտադրամասում՝ դիզայնից մինչև առաքում։ Ծառայությունները ներառում են համազգեստ, արտահագուստ, լոգոյով շապիկներ, պոլոներ, հուդիներ, ասեղնագործություն և տպագրություն։',
   },
   en: {
     title: 'Custom Apparel Services — Uniforms, Workwear & Logo Clothing | Clozzet',
@@ -29,7 +29,7 @@ function buildServiceJsonLd(lang: 'hy' | 'en', intro: string): object[] {
       '@type': 'Service',
       '@id': `${url}#service`,
       name: lang === 'hy' ? 'Կորպորատիվ հագուստի արտադրություն' : 'Corporate apparel manufacturing',
-      serviceType: lang === 'hy' ? 'Կորպoorattiv hagust' : 'Corporate apparel',
+      serviceType: lang === 'hy' ? 'Կորպորատիվ հագուստ' : 'Corporate apparel',
       description: intro,
       url,
       provider: { '@id': `${BASE}/#organization` },
@@ -42,12 +42,12 @@ function buildServiceJsonLd(lang: 'hy' | 'en', intro: string): object[] {
         {
           '@type': 'Question',
           name: 'Ի՞նչ է անում Clozzet-ը',
-          acceptedAnswer: { '@type': 'Answer', text: 'Clozzet-ը կorpoorattiv hagust-ի արttadrich է Երevanum։ Sefast arttuadrramassum karum enk hamazgest, artahagust, logoyov shapikner, poloner, hudiner ev eco payusakner entkeruttyunneri hamar։' }
+          acceptedAnswer: { '@type': 'Answer', text: 'Clozzet-ը կորպորատիվ հագուստի արտադրող է Երևանում։ Սեփական արտադրամասում կարում ենք համազգեստ, արտահագուստ, լոգոյով շապիկներ, պոլոներ, հուդիներ և էկո պայուսակներ ընկերությունների համար՝ դիզայնից մինչև առաքում։' }
         },
         {
           '@type': 'Question',
-          name: 'Ի՞նչ բrrendavorrman eghanakner kirarrumek',
-          acceptedAnswer: { '@type': 'Answer', text: 'Kirarrumek aseghnagortzyun (embroidery) ev tapagruttyun (printing)։ Aseghnagorttzyune avel dimatstun e ev harmar e poloneri, hudinerrri ev hamazgesti hamar։ Tapagruttyune harmar e mets kam bazmaguyn patkerrnerrri ev mets kanakneri hamar։' }
+          name: 'Բրենդավորման ի՞նչ եղանակներ եք առաջարկում',
+          acceptedAnswer: { '@type': 'Answer', text: 'Առաջարկում ենք ասեղնագործություն և տպագրություն։ Ասեղնագործությունն ավելի դիմացկուն է և հարմար է պոլոների, հուդիների և համազգեստի համար։ Տպագրությունը հարմար է մեծ կամ բազմագույն պատկերների և մեծ քանակների համար։' }
         },
       ] : [
         {

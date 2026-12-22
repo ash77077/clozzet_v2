@@ -1,0 +1,226 @@
+<div class="shop-admin-page">
+  <p-toast position="top-right"></p-toast>
+  <p-confirmdialog [style]="{ width: '440px' }"></p-confirmdialog>
+
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'shopAdmin.newsletter.title' | translate }}</h1>
+      <p class="page-subtitle">{{ 'shopAdmin.newsletter.subtitle' | translate }}</p>
+    </div>
+    <p-button icon="pi pi-plus" [label]="'shopAdmin.newsletter.newCampaign' | translate" (onClick)="openNew()"></p-button>
+  </header>
+
+  <div class="nl-stats">
+    <div class="nl-stat">
+      <span class="nl-stat-value">{{ counts().active }}</span>
+      <span class="nl-stat-label">{{ 'shopAdmin.newsletter.statusActive' | translate }}</span>
+    </div>
+    <div class="nl-stat">
+      <span class="nl-stat-value">{{ counts().unsubscribed }}</span>
+      <span class="nl-stat-label">{{ 'shopAdmin.newsletter.statusUnsubscribed' | translate }}</span>
+    </div>
+    <div class="nl-stat">
+      <span class="nl-stat-value">{{ campaigns().length }}</span>
+      <span class="nl-stat-label">{{ 'shopAdmin.newsletter.campaigns' | translate }}</span>
+    </div>
+  </div>
+
+  <p-tabs [value]="tab()" (valueChange)="tab.set($any($event))">
+    <p-tablist>
+      <p-tab value="subscribers"><i class="pi pi-users"></i> {{ 'shopAdmin.newsletter.subscribers' | translate }}</p-tab>
+      <p-tab value="campaigns"><i class="pi pi-envelope"></i> {{ 'shopAdmin.newsletter.campaigns' | translate }}</p-tab>
+    </p-tablist>
+    <p-tabpanels>
+      <!-- ── Subscribers ─────────────────────────────────────────────── -->
+      <p-tabpanel value="subscribers">
+        <div class="nl-toolbar">
+          <span class="p-input-icon-left nl-search">
+            <input pInputText type="search" [(ngModel)]="search" (keyup.enter)="loadSubscribers()"
+                   [placeholder]="'shopAdmin.newsletter.searchEmail' | translate" />
+          </span>
+          <p-select [options]="statusOptions" [(ngModel)]="statusFilter" optionLabel="label" optionValue="value"
+                    (onChange)="loadSubscribers()" styleClass="nl-status">
+            <ng-template let-o pTemplate="item">{{ o.label | translate }}</ng-template>
+            <ng-template let-o pTemplate="selectedItem">{{ o?.label | translate }}</ng-template>
+          </p-select>
+          <p-button icon="pi pi-search" [outlined]="true" (onClick)="loadSubscribers()"></p-button>
+          <span class="nl-spacer"></span>
+          <p-button icon="pi pi-download" [label]="'shopAdmin.newsletter.exportCsv' | translate" [outlined]="true" (onClick)="exportCsv()"></p-button>
+        </div>
+
+        <div class="nl-add">
+          <input pInputText type="email" [(ngModel)]="newEmail" (keyup.enter)="addSubscriber()"
+                 [placeholder]="'shopAdmin.newsletter.addPlaceholder' | translate" />
+          <p-select [options]="langOptions" [(ngModel)]="newLang" optionLabel="label" optionValue="value" styleClass="nl-lang"></p-select>
+          <p-button icon="pi pi-user-plus" [label]="'shopAdmin.newsletter.add' | translate" severity="secondary" (onClick)="addSubscriber()"></p-button>
+        </div>
+
+        <p-table [value]="subscribers()" [loading]="subsLoading()" dataKey="_id" [paginator]="subscribers().length > 25" [rows]="25"
+                 styleClass="p-datatable-sm shop-admin-table">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ 'shopAdmin.newsletter.email' | translate }}</th>
+              <th style="width: 6rem">{{ 'shopAdmin.newsletter.lang' | translate }}</th>
+              <th style="width: 10rem">{{ 'shopAdmin.newsletter.status' | translate }}</th>
+              <th style="width: 8rem">{{ 'shopAdmin.newsletter.source' | translate }}</th>
+              <th style="width: 10rem">{{ 'shopAdmin.newsletter.date' | translate }}</th>
+              <th style="width: 4rem"></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-s>
+            <tr>
+              <td class="nl-email">{{ s.email }}</td>
+              <td>{{ s.lang | uppercase }}</td>
+              <td>
+                <p-tag [severity]="statusSeverity(s.status)"
+                       [value]="(s.status === 'active' ? 'shopAdmin.newsletter.statusActive' : 'shopAdmin.newsletter.statusUnsubscribed') | translate"></p-tag>
+              </td>
+              <td class="muted">{{ s.source || '—' }}</td>
+              <td class="muted">{{ s.createdAt | date: 'yyyy-MM-dd HH:mm' }}</td>
+              <td class="actions-cell">
+                <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" (onClick)="removeSubscriber(s)"></p-button>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="6" class="muted nl-empty">{{ 'shopAdmin.newsletter.noSubscribers' | translate }}</td></tr>
+          </ng-template>
+        </p-table>
+      </p-tabpanel>
+
+      <!-- ── Campaigns ───────────────────────────────────────────────── -->
+      <p-tabpanel value="campaigns">
+        <p-table [value]="campaigns()" [loading]="campLoading()" dataKey="_id" styleClass="p-datatable-sm shop-admin-table">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ 'shopAdmin.newsletter.subject' | translate }}</th>
+              <th style="width: 9rem">{{ 'shopAdmin.newsletter.status' | translate }}</th>
+              <th style="width: 11rem">{{ 'shopAdmin.newsletter.delivered' | translate }}</th>
+              <th style="width: 11rem">{{ 'shopAdmin.newsletter.date' | translate }}</th>
+              <th style="width: 7rem"></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-c>
+            <tr>
+              <td class="name-cell">
+                <button type="button" class="name-link" (click)="openEdit(c)">{{ c.subject?.hy || '—' }}</button>
+              </td>
+              <td><p-tag [severity]="statusSeverity(c.status)" [value]="('shopAdmin.newsletter.st_' + c.status) | translate"></p-tag></td>
+              <td>
+                @if (c.status === 'draft') { <span class="muted">—</span> }
+                @else {
+                  {{ c.sentCount }} / {{ c.recipientsCount }}
+                  @if (c.failedCount) { <span class="nl-failed">· {{ c.failedCount }} ✕</span> }
+                }
+              </td>
+              <td class="muted">{{ (c.sentAt || c.createdAt) | date: 'yyyy-MM-dd HH:mm' }}</td>
+              <td class="actions-cell">
+                <p-button [icon]="c.status === 'draft' ? 'pi pi-pencil' : 'pi pi-eye'" [rounded]="true" [text]="true" (onClick)="openEdit(c)"></p-button>
+                @if (c.status !== 'sending') {
+                  <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" (onClick)="deleteCampaign(c)"></p-button>
+                }
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="5" class="muted nl-empty">{{ 'shopAdmin.newsletter.noCampaigns' | translate }}</td></tr>
+          </ng-template>
+        </p-table>
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+
+  <!-- ── Campaign editor ──────────────────────────────────────────────── -->
+  <p-dialog [visible]="editorOpen()" (visibleChange)="editorOpen.set($event)" [modal]="true" [maximizable]="true"
+            [draggable]="false" [style]="{ width: 'min(1200px, 96vw)' }" [contentStyle]="{ padding: '0' }"
+            [header]="(editingId() ? 'shopAdmin.newsletter.editCampaign' : 'shopAdmin.newsletter.newCampaign') | translate">
+    <div class="nl-editor">
+      <!-- Left: form -->
+      <div class="nl-form">
+        @if (isReadOnly()) {
+          <div class="nl-readonly"><i class="pi pi-lock"></i> {{ 'shopAdmin.newsletter.readOnly' | translate }}</div>
+        }
+
+        <div class="nl-langs" role="tablist">
+          @for (l of langOptions; track l.value) {
+            <button type="button" class="nl-lang-btn" [class.is-active]="editLang === l.value"
+                    (click)="setEditLang(l.value)">
+              {{ l.label }}
+              @if (l.value !== 'hy' && isMissing(l.value)) { <span class="nl-dot" title="—"></span> }
+            </button>
+          }
+        </div>
+        <p class="nl-hint">{{ 'shopAdmin.newsletter.langHint' | translate }}</p>
+
+        <label class="nl-field">
+          <span>{{ 'shopAdmin.newsletter.subject' | translate }} @if (editLang === 'hy') { * }</span>
+          <input pInputText [(ngModel)]="form.subject[editLang]" [disabled]="isReadOnly()" maxlength="200" />
+        </label>
+        <label class="nl-field">
+          <span>{{ 'shopAdmin.newsletter.heading' | translate }}</span>
+          <input pInputText [(ngModel)]="form.heading[editLang]" [disabled]="isReadOnly()" maxlength="200" />
+        </label>
+        <label class="nl-field">
+          <span>{{ 'shopAdmin.newsletter.intro' | translate }}</span>
+          <textarea pTextarea rows="5" [(ngModel)]="form.intro[editLang]" [disabled]="isReadOnly()" maxlength="2000"></textarea>
+        </label>
+        <label class="nl-field">
+          <span>{{ 'shopAdmin.newsletter.cta' | translate }}</span>
+          <input pInputText [(ngModel)]="form.ctaLabel[editLang]" [disabled]="isReadOnly()" maxlength="60"
+                 [placeholder]="'shopAdmin.newsletter.ctaPlaceholder' | translate" />
+        </label>
+
+        <label class="nl-field">
+          <span>{{ 'shopAdmin.newsletter.products' | translate }}</span>
+          <p-multiselect [options]="productOptions()" [(ngModel)]="form.productIds" optionLabel="label" optionValue="value"
+                         [filter]="true" [showToggleAll]="false" [selectionLimit]="12" display="chip" appendTo="body"
+                         [disabled]="isReadOnly()" [placeholder]="'shopAdmin.newsletter.productsPlaceholder' | translate"
+                         styleClass="w-full"></p-multiselect>
+        </label>
+
+        <!-- Test send -->
+        <div class="nl-box">
+          <p class="nl-box-title"><i class="pi pi-send"></i> {{ 'shopAdmin.newsletter.testTitle' | translate }}</p>
+          <p class="nl-hint">{{ 'shopAdmin.newsletter.testHint' | translate }}</p>
+          <div class="nl-test-row">
+            <input pInputText [(ngModel)]="testEmails" placeholder="you@clozzet.am, team@clozzet.am" />
+            <p-select [options]="testLangOptions" [(ngModel)]="testLang" optionLabel="label" optionValue="value" styleClass="nl-lang" appendTo="body">
+              <ng-template let-o pTemplate="item">{{ o.label | translate }}</ng-template>
+              <ng-template let-o pTemplate="selectedItem">{{ o?.label | translate }}</ng-template>
+            </p-select>
+            <p-button icon="pi pi-send" [label]="'shopAdmin.newsletter.sendTest' | translate" severity="secondary"
+                      [loading]="sendingTest()" (onClick)="sendTest()"></p-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: preview -->
+      <div class="nl-preview">
+        <div class="nl-preview-bar">
+          <p-select [options]="langOptions" [(ngModel)]="previewLang" optionLabel="label" optionValue="value"
+                    (onChange)="refreshPreview()" styleClass="nl-lang" appendTo="body"></p-select>
+          <p-button icon="pi pi-refresh" [label]="'shopAdmin.newsletter.refreshPreview' | translate" [text]="true"
+                    [loading]="previewLoading()" (onClick)="refreshPreview()"></p-button>
+        </div>
+        <div class="nl-subject-line">
+          <span class="muted">{{ 'shopAdmin.newsletter.subject' | translate }}:</span> {{ previewSubject() || '—' }}
+        </div>
+        @if (previewHtml(); as html) {
+          <iframe class="nl-frame" [srcdoc]="html" title="Email preview" sandbox="allow-popups"></iframe>
+        } @else {
+          <div class="nl-frame nl-frame--empty muted">{{ 'shopAdmin.newsletter.previewEmpty' | translate }}</div>
+        }
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <p-button [label]="'shopAdmin.newsletter.close' | translate" [text]="true" (onClick)="editorOpen.set(false)"></p-button>
+      @if (!isReadOnly()) {
+        <p-button icon="pi pi-save" [label]="'shopAdmin.newsletter.saveDraft' | translate" [outlined]="true"
+                  [loading]="saving()" (onClick)="save()"></p-button>
+        <p-button icon="pi pi-send" [label]="'shopAdmin.newsletter.sendAllAccept' | translate: { count: counts().active }"
+                  [disabled]="!counts().active" (onClick)="sendToAll()"></p-button>
+      }
+    </ng-template>
+  </p-dialog>
+</div>

@@ -31,7 +31,7 @@
           </a>
           <span class="shop-switch-sep" aria-hidden="true">/</span>
           <a #corporateSwitchTab
-             routerLink="/"
+             routerLink="/corporate"
              class="shop-switch-link"
              role="tab"
              aria-selected="false"
@@ -86,7 +86,7 @@
         <a [routerLink]="'/' + lang() + '/shop'"
            class="shop-wordmark"
            aria-label="Clozzet Shop">
-          CLOZZET
+          <img src="/images/logo-black.webp" alt="" width="412" height="80" />
         </a>
       </div>
 
@@ -191,7 +191,7 @@
       <div class="shop-mobile-header">
         <a [routerLink]="'/' + lang() + '/shop'"
            class="shop-mobile-wordmark"
-           (click)="closeMobileMenu()">CLOZZET</a>
+           (click)="closeMobileMenu()"><img src="/images/logo-black.webp" alt="Clozzet" width="412" height="80" /></a>
         <button class="shop-icon-btn"
                 [attr.aria-label]="'common.close' | translate"
                 (click)="closeMobileMenu()">
@@ -236,7 +236,7 @@
            (click)="closeMobileMenu()">
           {{ 'shop.switch.shop' | translate }}
         </a>
-        <a routerLink="/"
+        <a routerLink="/corporate"
            class="shop-mobile-switch-link"
            role="tab" aria-selected="false"
            (click)="closeMobileMenu()">
